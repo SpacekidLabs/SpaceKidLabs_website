@@ -13,9 +13,9 @@ import { z } from 'zod';
 import {
   addTextSketch, changeSketch, cleanEnv, content, deletePost, deleteSamples, editPost, editSamples, getPost, GitHub, HttpError,
   driveFolderStatus, linkDriveIds, listDrafts, listPosts, listSamples, nextPostIndex, promoteIdea, publishDrafts, publishPost, setVisibility,
-  startRelease, removeSketchById, BRANCH, type DevEnv,
+  startRelease, removeSketchById, BRANCH, fromIdeaLine, type DevEnv,
 } from './dev';
-import { addIdea, getIdea, IdeaError, listIdeas, mergeIdeas, readIdeaFile, updateIdea, type Idea } from './ideas';
+import { addIdea, getIdea, IdeaError, linkIssue, listIdeas, mergeIdeas, readIdeaFile, updateIdea, type Idea } from './ideas';
 import { listMessages, markMessage, MessageError } from './messages';
 import { momentum, type MomentumEvent } from './momentum';
 import { releaseNotes, releases, SKIP, ShipError, tickPromo } from './ship';
@@ -166,13 +166,20 @@ export function buildServer(rawEnv: DevEnv): McpServer {
       labels: z.array(z.string()).max(20).optional(),
       size: SIZE.optional(),
       priority: PRIORITY.optional(),
+      from_idea: z.string().optional().describe(
+        'The id of the inbox idea this issue comes from. Links them both ways (the idea lists the issue; the issue ends with a "From an idea" line). ' +
+        'The idea stays where it is; use promote_idea instead to turn the idea itself into this issue.'),
     },
     annotations: WRITE,
-  }, ({ repo, title, body, labels, size, priority }) => run(async () => {
+  }, ({ repo, title, body, labels, size, priority, from_idea }) => run(async () => {
     const full = ownRepo(repo, owner);
+    const idea = from_idea ? await getIdea(env, from_idea) : null;
     const all = [...new Set([...(labels ?? []), ...focusLabels(size, priority)])];
     await ensureLabels(rest, full, all);
-    return saveIssue(rest, full, { title, body: body ?? '', labels: all });
+    const text = idea ? `${body ?? ''}\n\n_${fromIdeaLine(idea.created)}_`.trim() : body ?? '';
+    const r = await saveIssue(rest, full, { title, body: text, labels: all });
+    if (idea) await linkIssue(env, idea.id, `${r.issue.repo}#${r.issue.number}`);
+    return idea ? { ...r, linkedIdea: idea.id } : r;
   }));
 
   server.registerTool('update_issue', {
@@ -533,6 +540,7 @@ export function buildServer(rawEnv: DevEnv): McpServer {
     ageDays: Math.floor((Date.now() - i.created) / DAY), via: i.source === 'mcp' ? 'claude' : undefined,
     files: i.files.map(f => ({ id: f.id, name: f.name, type: f.type, kb: Math.round(f.size / 1000) })),
     promotedTo: i.promotedTo ?? undefined,
+    issues: i.issues.length ? i.issues : undefined,
   });
 
   server.registerTool('capture_idea', {
@@ -601,12 +609,14 @@ export function buildServer(rawEnv: DevEnv): McpServer {
       project: z.string().nullable().optional().describe('null removes it'),
       tags: z.array(z.string().max(30)).max(8).optional(),
       status: z.enum(['inbox', 'binned']).optional(),
+      link_issue: z.string().regex(/^[A-Za-z0-9._-]+#\d+$/).optional().describe('"repo#number" of an existing issue that came from this idea'),
     },
     annotations: { ...WRITE, idempotentHint: true },
-  }, ({ id, ...patch }) => run(async () => {
+  }, ({ id, link_issue, ...patch }) => run(async () => {
     const input: Record<string, unknown> = { id };
     for (const [k, v] of Object.entries(patch)) if (v !== undefined) input[k] = v;
-    return ideaOut(await updateIdea(env, input));
+    if (link_issue) await linkIssue(env, id, link_issue);
+    return ideaOut(Object.keys(input).length > 1 ? await updateIdea(env, input) : await getIdea(env, id));
   }));
 
   server.registerTool('merge_ideas', {

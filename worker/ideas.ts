@@ -24,6 +24,8 @@ export interface Idea {
   status: IdeaStatus;
   /** Where it went when promoted: { kind: "issue" | "sketch" | "post", label, url }. */
   promotedTo: { kind: string; label: string; url: string } | null;
+  /** GitHub issues made from this idea, as "repo#number" (one from promoting it, more made by Claude with from_idea). */
+  issues: string[];
   source: string;
   created: number;
   updated: number;
@@ -66,7 +68,10 @@ const SCHEMA = [
 ];
 
 /** Columns added after the table first went live. ALTER fails with "duplicate column" once it's done: that's fine. */
-const COLUMNS = ["ALTER TABLE ideas ADD COLUMN tags TEXT NOT NULL DEFAULT '[]'"];
+const COLUMNS = [
+  "ALTER TABLE ideas ADD COLUMN tags TEXT NOT NULL DEFAULT '[]'",
+  "ALTER TABLE ideas ADD COLUMN issues TEXT NOT NULL DEFAULT '[]'",
+];
 
 /** Tables are created on first use in each Worker instance (cheap: IF NOT EXISTS), so no migration step is needed. */
 let ready: Promise<unknown> | null = null;
@@ -117,11 +122,25 @@ export function cleanTags(v: unknown): string[] {
 const cleanName = (s: string) => s.replace(/[\x00-\x1f"\\/]+/g, ' ').trim().slice(0, 120) || 'file';
 const cleanType = (s: string) => (/^[a-z]+\/[a-z0-9.+-]+$/i.test(s) ? s.toLowerCase() : 'application/octet-stream');
 
-type Row = { id: string; text: string; project: string | null; tags: string | null; status: IdeaStatus; promoted_to: string | null; source: string; created: number; updated: number };
+type Row = { id: string; text: string; project: string | null; tags: string | null; issues: string | null; status: IdeaStatus; promoted_to: string | null; source: string; created: number; updated: number };
 type FileRow = IdeaFile & { idea_id: string };
+
+const ISSUE_REF = /^[A-Za-z0-9._-]{1,100}#[1-9]\d{0,9}$/;
+
+/**
+ * Linked issues: the stored ones plus the one an idea was promoted to before links were stored (its label is
+ * "repo#number"), so older promoted ideas show their issue too.
+ */
+function issueRefs(r: Pick<Row, 'issues' | 'promoted_to'>): string[] {
+  const stored = JSON.parse(r.issues || '[]') as string[];
+  const promoted = r.promoted_to ? (JSON.parse(r.promoted_to) as { kind: string; label: string }) : null;
+  const fromPromotion = promoted?.kind === 'issue' && ISSUE_REF.test(promoted.label) ? [promoted.label] : [];
+  return [...new Set([...fromPromotion, ...stored])];
+}
 
 function toIdea(r: Row, files: FileRow[]): Idea {
   return {
+    issues: issueRefs(r),
     id: r.id, text: r.text, project: r.project, tags: JSON.parse(r.tags || '[]') as string[], status: r.status, source: r.source, created: r.created, updated: r.updated,
     promotedTo: r.promoted_to ? JSON.parse(r.promoted_to) : null,
     files: files.filter(f => f.idea_id === r.id).map(({ id, name, type, size }) => ({ id, name, type, size })),
@@ -226,13 +245,37 @@ export async function mergeIdeas(env: IdeasEnv, input: { into?: unknown; ids?: u
   const tags = cleanTags([...target.tags, ...others.flatMap(o => o.tags)]);
   const project = target.project ?? others.find(o => o.project)?.project ?? null;
   const created = Math.min(target.created, ...others.map(o => o.created));
+  const issues = [...new Set([target, ...others].flatMap(i => i.issues))];
   await db.batch([
-    db.prepare('UPDATE ideas SET text = ?, project = ?, tags = ?, created = ?, updated = ? WHERE id = ?')
-      .bind(text, project, JSON.stringify(tags), created, Date.now(), target.id),
+    db.prepare('UPDATE ideas SET text = ?, project = ?, tags = ?, issues = ?, created = ?, updated = ? WHERE id = ?')
+      .bind(text, project, JSON.stringify(tags), JSON.stringify(issues), created, Date.now(), target.id),
     ...others.map(o => db.prepare('UPDATE idea_files SET idea_id = ? WHERE idea_id = ?').bind(target.id, o.id)),
     ...others.map(o => db.prepare('DELETE FROM ideas WHERE id = ?').bind(o.id)),
   ]);
   return getIdea(env, target.id);
+}
+
+/** Records that an issue ("repo#number") was made from an idea. The idea keeps its status. */
+export async function linkIssue(env: IdeasEnv, ideaId: unknown, ref: string): Promise<Idea> {
+  if (!ISSUE_REF.test(ref)) throw new IdeaError(400, 'An issue is "repo#number"');
+  const db = ideasDb(env);
+  const idea = await getIdea(env, ideaId);
+  if (!idea.issues.includes(ref)) {
+    await db.prepare('UPDATE ideas SET issues = ?, updated = ? WHERE id = ?').bind(JSON.stringify([...idea.issues, ref]), Date.now(), idea.id).run();
+  }
+  return getIdea(env, idea.id);
+}
+
+/** Every linked issue and the idea it came from (for the Issues tab): "repo#number" → idea. */
+export async function issueLinks(env: IdeasEnv) {
+  const db = ideasDb(env);
+  await ready;
+  const rows = (await db.prepare(
+    `SELECT id, text, status, issues, promoted_to, created FROM ideas WHERE issues != '[]' OR promoted_to LIKE '%"kind":"issue"%'`,
+  ).all<Row>()).results;
+  const links: Record<string, { id: string; text: string; status: IdeaStatus; created: number }> = {};
+  for (const r of rows) for (const ref of issueRefs(r)) links[ref] = { id: r.id, text: r.text.slice(0, 300), status: r.status, created: r.created };
+  return { links };
 }
 
 /** Deletes an idea and its files for good. Only binned ideas, so nothing in the inbox goes by accident. */

@@ -1,5 +1,5 @@
 import { useEffect, useState, type FormEvent } from 'react';
-import { CheckCircle2, CircleDot, CircleSlash, ExternalLink, MessageSquare, Plus, RefreshCw } from 'lucide-react';
+import { CheckCircle2, CircleDot, CircleSlash, ExternalLink, Lightbulb, MessageSquare, Plus, RefreshCw } from 'lucide-react';
 import { cn } from '../../lib/utils';
 import { api, postJson } from '../../lib/devApi';
 import { button, errorText, Field, ghostButton, input, label } from './ui';
@@ -22,6 +22,26 @@ interface Issue {
 interface Comment { id: number; body: string; url: string; created: string; author: string }
 
 const keyOf = (i: Pick<Issue, 'repo' | 'number'>) => `${i.repo}#${i.number}`;
+
+/** The inbox idea an issue was made from (worker/ideas.ts issueLinks), by "repo#number". */
+interface IdeaLink { id: string; text: string; status: 'inbox' | 'promoted' | 'binned'; created: number }
+type IdeaLinks = Record<string, IdeaLink>;
+const firstLine = (t: string) => t.split('\n').find(l => l.trim())?.trim() ?? 'An idea with files';
+
+function FromIdea({ link }: { link: IdeaLink }) {
+  return (
+    <a href="/dev#launchpad" className="flex gap-2.5 border border-brand-orange/30 bg-brand-orange/5 px-3 py-2.5 hover:border-brand-orange/60 transition-colors">
+      <Lightbulb className="w-4 h-4 text-brand-orange shrink-0 mt-0.5" aria-hidden />
+      <span className="min-w-0">
+        <span className="block font-mono text-[10px] uppercase tracking-widest text-zinc-500">
+          From an idea · captured {new Date(link.created).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' })}
+          {link.status !== 'promoted' && ` · ${link.status === 'inbox' ? 'still in the inbox' : 'binned'}`}
+        </span>
+        <span className="block text-sm text-zinc-200 whitespace-pre-wrap break-words line-clamp-4">{link.text || 'An idea with files'}</span>
+      </span>
+    </a>
+  );
+}
 
 function StateIcon({ issue, className }: { issue: Pick<Issue, 'state' | 'stateReason'>; className?: string }) {
   if (issue.state === 'open') return <CircleDot className={cn('text-emerald-400', className)} aria-label="open" />;
@@ -137,7 +157,7 @@ function NewIssue({ repo, labels, projects, onCreated }: { repo: string; labels:
   );
 }
 
-function EditIssue({ repo, number, onChanged }: { repo: string; number: number; onChanged: (i: Issue) => void; key?: string }) {
+function EditIssue({ repo, number, onChanged, idea }: { repo: string; number: number; onChanged: (i: Issue) => void; idea?: IdeaLink; key?: string }) {
   const [issue, setIssue] = useState<Issue | null>(null);
   const [labels, setLabels] = useState<Label[]>([]);
   const [comments, setComments] = useState<Comment[]>([]);
@@ -203,6 +223,7 @@ function EditIssue({ repo, number, onChanged }: { repo: string; number: number; 
           GitHub <ExternalLink className="w-3 h-3" aria-hidden />
         </a>
       </div>
+      {idea && <FromIdea link={idea} />}
 
       <form onSubmit={e => { e.preventDefault(); save({ title, body, labels: picked }, 'Saved.'); }} className="space-y-5">
         <Field name="Title"><input className={input} value={title} onChange={e => setTitle(e.target.value)} required maxLength={256} /></Field>
@@ -260,7 +281,12 @@ export function IssuesTab({ repo, onRepo }: { repo: string; onRepo: (repo: strin
   const [error, setError] = useState('');
   const [selected, setSelected] = useState<{ repo: string; number: number } | 'new' | null>(null);
   const [reload, setReload] = useState(0);
+  const [ideaLinks, setIdeaLinks] = useState<IdeaLinks>({});
   const all = repo === ALL;
+
+  useEffect(() => {
+    api<{ links: IdeaLinks }>('idea-links').then(r => setIdeaLinks(r.links)).catch(() => {});
+  }, [reload]);
 
   useEffect(() => {
     setIssues(null); setError('');
@@ -322,6 +348,11 @@ export function IssuesTab({ repo, onRepo }: { repo: string; onRepo: (repo: strin
                         <span className="block text-sm text-zinc-200 leading-snug">{i.title}</span>
                         <span className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 font-mono text-[10px] text-zinc-500">
                           #{i.number} · {ago(i.updated)}
+                          {ideaLinks[keyOf(i)] && (
+                            <span className="inline-flex items-center text-brand-orange" title={`From an idea: ${firstLine(ideaLinks[keyOf(i)].text)}`}>
+                              <Lightbulb className="w-3 h-3" aria-label="From an idea" />
+                            </span>
+                          )}
                           {i.comments > 0 && <span className="inline-flex items-center gap-0.5"><MessageSquare className="w-3 h-3" aria-hidden />{i.comments}</span>}
                           {i.labels.map(l => <LabelChip key={l.name} l={l} />)}
                         </span>
@@ -337,7 +368,7 @@ export function IssuesTab({ repo, onRepo }: { repo: string; onRepo: (repo: strin
           {selected === 'new' ? (
             <NewIssue key={repo} repo={repo} labels={labels} projects={projects} onCreated={i => { upsert(i); setSelected({ repo: i.repo, number: i.number }); }} />
           ) : selected !== null ? (
-            <EditIssue key={selectedKey} repo={selected.repo} number={selected.number} onChanged={upsert} />
+            <EditIssue key={selectedKey} repo={selected.repo} number={selected.number} onChanged={upsert} idea={ideaLinks[selectedKey]} />
           ) : (
             <p className="text-sm text-zinc-500">Pick an issue to read, edit, comment on or close, or start a new one.</p>
           )}

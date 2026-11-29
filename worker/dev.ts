@@ -21,7 +21,7 @@ import {
 import { githubStats, projects } from './stats';
 import { cloudflareAnalytics, type AnalyticsEnv } from './analytics';
 import { eventCounts } from './events';
-import { commentIssue, IssueError, listAllIssues, listIssues, ownRepo, readIssue, saveIssue } from './issues';
+import { commentIssue, IssueError, issueStates, listAllIssues, listIssues, ownRepo, readIssue, saveIssue } from './issues';
 import { momentum } from './momentum';
 import { captureStatus, newCaptureKey, removeCaptureKey } from './capture';
 import { MilestoneError, milestoneOverview, repoMilestones, saveMilestone, setIssueMilestone } from './milestones';
@@ -32,7 +32,7 @@ import {
 } from './drive';
 import { deleteMessage, listMessages, markMessage, MessageError } from './messages';
 import { releaseNotes, releases, setChannels, ShipError, tickPromo } from './ship';
-import { addIdea, deleteIdea, getIdea, IdeaError, ideaFileResponse, listIdeas, mergeIdeas, readIdeaFile, updateIdea, type IdeasEnv } from './ideas';
+import { addIdea, deleteIdea, getIdea, IdeaError, ideaFileResponse, issueLinks, linkIssue, listIdeas, mergeIdeas, readIdeaFile, updateIdea, type IdeasEnv } from './ideas';
 
 export interface DevEnv extends AnalyticsEnv, IdeasEnv, DriveEnv {
   DEV_PASSWORD?: string;
@@ -591,11 +591,13 @@ export async function promoteIdea(
   let promotedTo: { kind: string; label: string; url: string };
   if (input.target === 'issue') {
     const repo = ownRepo(input.repo, owner);
-    const files = idea.files.length ? `\n\n_${idea.files.length} file${idea.files.length > 1 ? 's' : ''} in the /dev idea inbox: ${idea.files.map(f => f.name).join(', ')}_` : '';
+    const files = idea.files.length ? ` ${idea.files.length} file${idea.files.length > 1 ? 's' : ''}: ${idea.files.map(f => f.name).join(', ')}.` : '';
+    const from = `\n\n_${fromIdeaLine(idea.created)}${files}_`;
     const labels = Array.isArray(input.labels) ? input.labels.map(String) : [];
     await ensureLabels(rest, repo, labels);
-    const { issue } = await saveIssue(rest, repo, { title, body: `${text}${files}`, ...(labels.length && { labels }) });
+    const { issue } = await saveIssue(rest, repo, { title, body: `${text}${from}`, ...(labels.length && { labels }) });
     promotedTo = { kind: 'issue', label: `${issue.repo}#${issue.number}`, url: issue.url };
+    await linkIssue(env, idea.id, promotedTo.label);
   } else if (input.target === 'sketch') {
     const audioFile = idea.files.find(f => f.type === 'audio/mpeg');
     const audio = audioFile ? (await readIdeaFile(env, audioFile.id)).bytes : null;
@@ -622,6 +624,10 @@ export async function promoteIdea(
   }
   return { idea: await updateIdea(env, { id: idea.id, status: 'promoted', promotedTo }) };
 }
+
+/** The line an issue made from an idea ends with, so GitHub shows where it came from. */
+export const fromIdeaLine = (created: number) =>
+  `From an idea in the /dev inbox, captured ${new Date(created).toISOString().slice(0, 10)}.`;
 
 // ---------- Google Drive: samples ----------
 
@@ -766,6 +772,7 @@ export async function handleDev(request: Request, rawEnv: DevEnv, pathname: stri
       }
       if (action === 'idea-update' && method === 'POST') return json(200, { idea: await updateIdea(env, (await request.json()) as Record<string, unknown>) });
       if (action === 'idea-merge' && method === 'POST') return json(200, { idea: await mergeIdeas(env, (await request.json()) as Record<string, unknown>) });
+      if (action === 'idea-links' && method === 'GET') return json(200, await issueLinks(env));
       if (action === 'idea-delete' && method === 'POST') return json(200, await deleteIdea(env, ((await request.json()) as { id: string }).id));
     } catch (err) {
       if (err instanceof IdeaError) return json(err.status, { error: err.message });
@@ -884,6 +891,9 @@ export async function handleDev(request: Request, rawEnv: DevEnv, pathname: stri
         if (action === 'issue-save' && Array.isArray(input.labels)) await ensureLabels(rest, repo, input.labels.map(String));
         return json(200, action === 'issue-save' ? await saveIssue(rest, repo, input) : await commentIssue(rest, repo, input));
       }
+    }
+    if (action === 'issue-states' && method === 'GET') {
+      return json(200, await issueStates((q, v) => pg.graphql(q, v), owner, (url.searchParams.get('refs') ?? '').split(',')));
     }
     if (action === 'milestones' && method === 'GET') {
       const name = url.searchParams.get('repo');

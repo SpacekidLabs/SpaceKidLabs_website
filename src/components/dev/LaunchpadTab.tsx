@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState, type ClipboardEvent, type DragEve
 import { PhoneCapture } from './PhoneCapture';
 import { IdeasBoard } from './IdeasBoard';
 import { Link } from 'react-router-dom';
-import { ArrowUpRight, Combine, FileText, Github, Lightbulb, Mic, Paperclip, Pencil, RotateCcw, Square, Trash2, X } from 'lucide-react';
+import { ArrowUpRight, CircleCheck, CircleDot, Combine, FileText, Github, Lightbulb, Mic, Paperclip, Pencil, RotateCcw, Square, Trash2, X } from 'lucide-react';
 import { cn } from '../../lib/utils';
 import { api, postJson } from '../../lib/devApi';
 import { analyse, encodeMp3 } from '../../lib/devAudio';
@@ -21,9 +21,26 @@ import { button, errorText, ghostButton, input, label } from './ui';
 export interface IdeaFile { id: string; name: string; type: string; size: number }
 export interface Idea {
   id: string; text: string; project: string | null; tags: string[]; status: 'inbox' | 'promoted' | 'binned';
-  promotedTo: { kind: string; label: string; url: string } | null; source: string; created: number; updated: number; files: IdeaFile[];
+  promotedTo: { kind: string; label: string; url: string } | null; issues: string[]; source: string; created: number; updated: number; files: IdeaFile[];
 }
 type Status = 'inbox' | 'promoted' | 'binned';
+/** Linked issues' state from GitHub, by "repo#number" (worker/issues.ts issueStates). */
+export type IssueStates = Record<string, { title: string; url: string; state: 'open' | 'closed'; stateReason: string | null }>;
+
+/** One linked issue: open (green), done (grey tick) or closed as not planned (struck out). Before GitHub answers, just the number. */
+function IssueChip({ issueRef, info }: { issueRef: string; info?: IssueStates[string]; key?: string }) {
+  const [repo, n] = issueRef.split('#');
+  const url = info?.url ?? `https://github.com/SpacekidLabs/${repo}/issues/${n}`;
+  const notPlanned = info?.state === 'closed' && info.stateReason === 'not_planned';
+  return (
+    <a href={url} target="_blank" rel="noreferrer" title={info ? `${info.title} (${info.state === 'open' ? 'open' : notPlanned ? 'not planned' : 'done'})` : issueRef}
+      className={cn('inline-flex items-center gap-1 px-1.5 py-0.5 border normal-case tracking-normal transition-colors',
+        !info ? 'border-zinc-800 text-zinc-400' : info.state === 'open' ? 'border-emerald-900 text-emerald-400 hover:border-emerald-600' : 'border-zinc-800 text-zinc-500 hover:text-zinc-300')}>
+      {info?.state === 'closed' ? <CircleCheck className="w-3 h-3" aria-hidden /> : <CircleDot className="w-3 h-3" aria-hidden />}
+      <span className={cn(notPlanned && 'line-through')}>{issueRef}</span>
+    </a>
+  );
+}
 interface ListResult { ideas: Idea[]; count: Record<Status, number>; oldestInbox: number | null; tags: Array<{ tag: string; n: number }> }
 
 /** Handed to the Archive tab when an idea becomes a post; the Archive tab marks the idea once the post is published. */
@@ -241,9 +258,9 @@ type Panel = null | 'edit' | 'issue' | 'sketch' | 'merge';
 const tagList = (s: string) => s.split(',').map(t => t.trim().toLowerCase().replace(/^#/, '')).filter(Boolean);
 const firstLine = (i: Idea) => (i.text.split('\n')[0] || i.files[0]?.name || 'Idea with files').slice(0, 70);
 
-function IdeaCard({ idea, projects, site, onChange, onPost, others, knownTags, onTag }: {
+function IdeaCard({ idea, projects, site, onChange, onPost, others, knownTags, onTag, issueStates }: {
   key?: string;
-  idea: Idea; projects: string[]; site: string; onChange: () => void; onPost: (idea: Idea) => void;
+  idea: Idea; projects: string[]; site: string; onChange: () => void; onPost: (idea: Idea) => void; issueStates: IssueStates;
   /** Other inbox ideas, to merge into. */
   others: Idea[]; knownTags: string[]; onTag: (tag: string) => void;
 }) {
@@ -282,7 +299,7 @@ function IdeaCard({ idea, projects, site, onChange, onPost, others, knownTags, o
 
   return (
     <li id={`idea-${idea.id}`} className={cn('border bg-zinc-950/40 p-4 scroll-mt-24', idea.status === 'inbox' && age > 14 * DAY ? 'border-amber-900/60' : 'border-zinc-900')}>
-      <div className="flex items-center gap-2 font-mono text-[10px] uppercase tracking-widest text-zinc-500 mb-2">
+      <div className="flex flex-wrap items-center gap-2 font-mono text-[10px] uppercase tracking-widest text-zinc-500 mb-2">
         <span className={cn(idea.status === 'inbox' && age > 14 * DAY && 'text-amber-400')} title={new Date(idea.created).toLocaleString()}>{ago(idea.created)}</span>
         {idea.project && <span className="px-1.5 py-0.5 border border-zinc-800 text-zinc-300 normal-case tracking-normal">{idea.project}</span>}
         {idea.source === 'mcp' && <span>via Claude</span>}
@@ -291,7 +308,12 @@ function IdeaCard({ idea, projects, site, onChange, onPost, others, knownTags, o
           <button key={t} type="button" onClick={() => onTag(t)} title={`Show only #${t}`}
             className="px-1.5 py-0.5 border border-brand-orange/30 text-brand-orange/90 normal-case tracking-normal hover:border-brand-orange">#{t}</button>
         ))}
-        {idea.promotedTo && (
+        {idea.issues.length > 0 && (
+          <span className="ml-auto inline-flex flex-wrap items-center gap-1.5" aria-label="Issues from this idea">
+            {idea.issues.map(r => <IssueChip key={r} issueRef={r} info={issueStates[r]} />)}
+          </span>
+        )}
+        {idea.promotedTo && idea.promotedTo.kind !== 'issue' && (
           idea.promotedTo.url.startsWith('/')
             ? <Link to={idea.promotedTo.url} className="ml-auto inline-flex items-center gap-1 text-emerald-400 normal-case tracking-normal hover:text-emerald-300">→ {idea.promotedTo.kind}: {idea.promotedTo.label}</Link>
             : <a href={idea.promotedTo.url} target="_blank" rel="noreferrer" className="ml-auto inline-flex items-center gap-1 text-emerald-400 normal-case tracking-normal hover:text-emerald-300">→ {idea.promotedTo.label} <ArrowUpRight className="w-3 h-3" aria-hidden /></a>
@@ -446,6 +468,15 @@ export function LaunchpadTab({ onPost, onIssues, onShip, onMessages, onSamples, 
   }, [focus, view]);
   const moveIdea = (id: string, project: string | null) =>
     postJson('idea-update', { id, project }).then(() => load()).catch(e => setError(errorText(e)));
+  // Linked issues' open/closed state, fetched for the ideas on screen.
+  const [issueStates, setIssueStates] = useState<IssueStates>({});
+  const refs = useMemo(() => [...new Set((data?.ideas ?? []).flatMap(i => i.issues))].sort().join(','), [data]);
+  useEffect(() => {
+    if (!refs) return;
+    let live = true;
+    api<{ issues: IssueStates }>(`issue-states?refs=${encodeURIComponent(refs)}`).then(r => live && setIssueStates(s => ({ ...s, ...r.issues }))).catch(() => {});
+    return () => { live = false; };
+  }, [refs]);
   const shown = data ? (tag ? data.ideas.filter(i => i.tags.includes(tag)) : data.ideas) : [];
   const knownTags = data?.tags.map(t => t.tag) ?? [];
 
@@ -524,7 +555,7 @@ export function LaunchpadTab({ onPost, onIssues, onShip, onMessages, onSamples, 
           ) : (
             <ul className="space-y-3">
               {shown.map(i => (
-                <IdeaCard key={i.id} idea={i} projects={projects} site={site} onChange={changed}
+                <IdeaCard key={i.id} idea={i} projects={projects} site={site} onChange={changed} issueStates={issueStates}
                   others={status === 'inbox' ? data.ideas.filter(o => o.id !== i.id) : []} knownTags={knownTags} onTag={setTag}
                   onPost={idea => {
                     const s = split(idea.text || '');
