@@ -9,6 +9,24 @@
   --color-brand-gold: #ffcc66;
   --color-brand-dark: #0a0a0a;
 
+  /* Accent colours: each archive post (and its lab) picks one as its `accentColor`, and its links and
+     highlights follow it through --post-accent (set by ArchivePost). Every one passes WCAG AA (4.5:1) as
+     text on brand-dark and on zinc-900 cards. Keep this list in sync with src/lib/accents.ts. */
+  --color-accent-indigo: #7375f2;
+  --color-accent-blue: #3b82f6;
+  --color-accent-sky: #38bdf8;
+  --color-accent-cyan: #00e5ff;
+  --color-accent-mint: #00ffbb;
+  --color-accent-teal: #14b8a6;
+  --color-accent-lime: #aaff00;
+  --color-accent-orange: #f97316;
+  --color-accent-vermilion: #ff5500;
+  --color-accent-rose: #f43f5e;
+  --color-accent-pink: #ec4899;
+  --color-accent-fuchsia: #d946ef;
+  --color-accent-purple: #ab5cf7;
+  --color-accent-electric: #d71aff;
+
   /* Lighter than Tailwind's defaults (#71717a / #52525b) so small grey text passes WCAG AA (4.5:1)
      on the near-black and zinc-900 backgrounds. 400 > 500 > 600 still go from bright to dim. */
   --color-zinc-500: #8b8b94;

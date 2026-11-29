@@ -8,7 +8,7 @@ export const meta: PostMeta = {
   date: "2026-06-10",
   tags: ["ACOUSTICS", "REFERENCE", "SYNTHESIS"],
   index: 6,
-  accentColor: "#aa00ff",
+  accentColor: "#d71aff",
   description: "A reference table of the first three formant frequencies for nine English vowels, with a simple synthesizer for each.",
 };
 
@@ -57,7 +57,7 @@ export default function Post() {
       <div className="overflow-x-auto border border-zinc-800 rounded-sm bg-[#111]">
         <div className="p-4 bg-white/5 border-b border-zinc-800 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
           <div className="flex items-center gap-3">
-            <span className="font-mono text-[10px] text-[#aa00ff] uppercase tracking-wider font-semibold">
+            <span className="font-mono text-[10px] text-[var(--post-accent)] uppercase tracking-wider font-semibold">
               Formant table
             </span>
             {(activeFreq !== null || activeVowel !== null) && (
@@ -79,7 +79,7 @@ export default function Post() {
             <tr className="border-b border-zinc-800 bg-white/5">
               <th className="p-4 font-display font-medium text-white text-sm tracking-wider uppercase">Vowel</th>
               <th className="p-4 font-display font-medium text-white text-sm tracking-wider uppercase text-center">IPA</th>
-              <th className="p-4 font-mono text-[#00e5ff] text-sm tracking-wider uppercase text-right">F1 (Hz)</th>
+              <th className="p-4 font-mono text-accent-cyan text-sm tracking-wider uppercase text-right">F1 (Hz)</th>
               <th className="p-4 font-mono text-brand-orange text-sm tracking-wider uppercase text-right">F2 (Hz)</th>
               <th className="p-4 font-mono text-brand-orange text-sm tracking-wider uppercase text-right">F3 (Hz)</th>
             </tr>

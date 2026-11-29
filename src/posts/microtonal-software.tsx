@@ -10,11 +10,11 @@ export const meta: PostMeta = {
   date: "2026-06-11",
   tags: ["MICROTONAL", "XENHARMONIC", "SYNTHESIS", "TUNING", "CATALOG"],
   index: 13,
-  accentColor: "#d200ff",
+  accentColor: "#d71aff",
   description: "An incomplete list of synths, plugins and tools that can play in tunings other than 12 EDO.",
 };
 
-const link = "text-[#d200ff] hover:underline";
+const link = "text-[var(--post-accent)] hover:underline";
 
 export default function Post() {
   return (

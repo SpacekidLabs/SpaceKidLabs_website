@@ -13,7 +13,7 @@ export const meta: PostMeta = {
   description: "Harmonics without their fundamental still sound like a note at the fundamental's pitch.",
 };
 
-const link = "text-[#3b82f6] hover:underline";
+const link = "text-[var(--post-accent)] hover:underline";
 
 export default function Post() {
   return (

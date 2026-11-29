@@ -14,7 +14,7 @@ export const meta: PostMeta = {
   description: "Pinging means hitting a resonant process with a short impulse so it rings at its own pitch, and it works on delays, flangers and reverbs as well as filters.",
 };
 
-const link = "text-[#38bdf8] hover:underline";
+const link = "text-[var(--post-accent)] hover:underline";
 
 export default function Post() {
   return (
@@ -52,7 +52,7 @@ export default function Post() {
         A micro-delay string:
       </p>
 
-      <ul className="list-disc pl-6 space-y-1.5 text-zinc-400 marker:text-[#38bdf8]/60">
+      <ul className="list-disc pl-6 space-y-1.5 text-zinc-400 marker:text-[var(--post-accent)]/60">
         <li>Set a delay between 1 and 30 ms. The pitch is roughly 1 / delay time, so this covers about 1000 Hz down to 33 Hz.</li>
         <li>Push the feedback as high as you can without it running away.</li>
         <li>Put a low-pass filter inside the feedback loop. A lower cutoff gives a darker, shorter-ringing string.</li>
@@ -64,7 +64,7 @@ export default function Post() {
         A resonating flanger:
       </p>
 
-      <ul className="list-disc pl-6 space-y-1.5 text-zinc-400 marker:text-[#38bdf8]/60">
+      <ul className="list-disc pl-6 space-y-1.5 text-zinc-400 marker:text-[var(--post-accent)]/60">
         <li>Set the flanger's modulation depth or rate to zero so the delay time stays fixed.</li>
         <li>Turn the feedback up high.</li>
         <li>Send a short burst of noise through it.</li>
@@ -75,7 +75,7 @@ export default function Post() {
         A feedback plate:
       </p>
 
-      <ul className="list-disc pl-6 space-y-1.5 text-zinc-400 marker:text-[#38bdf8]/60">
+      <ul className="list-disc pl-6 space-y-1.5 text-zinc-400 marker:text-[var(--post-accent)]/60">
         <li>Start with a plate reverb with a long decay.</li>
         <li>Route its output back into its input through a filter, for example a band-pass or low-pass on a return that feeds its own send.</li>
         <li>Hit it with a short click.</li>

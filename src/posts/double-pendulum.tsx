@@ -13,7 +13,7 @@ export const meta: PostMeta = {
   description: "An audio effect that drives a simulated double pendulum with an input signal and listens to the lower weight.",
 };
 
-const link = "text-[#ff5500] hover:underline";
+const link = "text-[var(--post-accent)] hover:underline";
 
 export default function Post() {
   return (
@@ -42,7 +42,7 @@ export default function Post() {
         realistic:
       </p>
 
-      <ul className="list-disc pl-6 space-y-1.5 text-zinc-400 marker:text-[#ff5500]/60">
+      <ul className="list-disc pl-6 space-y-1.5 text-zinc-400 marker:text-[var(--post-accent)]/60">
         <li><span className="text-zinc-200">Gravity</span> is turned up by orders of magnitude so the rods move at audio rate.</li>
         <li><span className="text-zinc-200">Rod length</span> sets the pitch alongside gravity: shorter rods swing faster.</li>
         <li><span className="text-zinc-200">Friction</span> becomes the decay envelope. Too little and the pendulum rings forever; too much and it barely responds.</li>

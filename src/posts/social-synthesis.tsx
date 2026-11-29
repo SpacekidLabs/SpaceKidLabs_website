@@ -6,7 +6,7 @@ export const meta: PostMeta = {
   date: "2026-06-17",
   tags: ["SYNTHESIS", "POLYPHONY", "DSP", "CREATIVE PROCESS", "SYSTEMS"],
   index: 19,
-  accentColor: "#a855f7",
+  accentColor: "#ab5cf7",
   description: "An idea for a polyphonic synth whose voices influence each other instead of being summed independently.",
 };
 
@@ -25,7 +25,7 @@ export default function Post() {
         a modulation level, and other voices can read them. Some of the relationships I want to try:
       </p>
 
-      <ul className="list-disc pl-6 space-y-1.5 text-zinc-400 marker:text-[#a855f7]/60">
+      <ul className="list-disc pl-6 space-y-1.5 text-zinc-400 marker:text-[var(--post-accent)]/60">
         <li><span className="text-zinc-200">Imitation:</span> a voice slowly drifts toward the parameter values of the voices around it, so a held chord gradually converges on one timbre.</li>
         <li><span className="text-zinc-200">Competition:</span> voices share a fixed budget, for example of amplitude or brightness, so a new note takes something away from the ones already sounding.</li>
         <li><span className="text-zinc-200">Cooperation:</span> voices reinforce each other, for example opening each other's filters when they're sounding together.</li>

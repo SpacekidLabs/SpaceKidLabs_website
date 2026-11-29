@@ -14,7 +14,7 @@ export const meta: PostMeta = {
   description: "A small experiment in audio negatives: carving white noise with the spectrum of another sound.",
 };
 
-const link = "text-[#f97316] hover:underline";
+const link = "text-[var(--post-accent)] hover:underline";
 
 export default function Post() {
   return (

@@ -14,7 +14,7 @@ export const meta: PostMeta = {
   description: "The basic parts of physical modeling synthesis, an exciter, a resonator and damping, can be built from delays, filters and feedback in any DAW.",
 };
 
-const link = "text-[#ec4899] hover:underline";
+const link = "text-[var(--post-accent)] hover:underline";
 
 export default function Post() {
   return (

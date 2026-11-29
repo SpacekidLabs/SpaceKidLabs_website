@@ -9,11 +9,11 @@ export const meta: PostMeta = {
   date: "2026-06-11",
   tags: ["GLITCH", "ART", "IMAGES", "DATABEND"],
   index: 11,
-  accentColor: "#d200ff",
+  accentColor: "#d71aff",
   description: "A browser sketchbook for glitching images, with notes on how JPEG files are structured and why editing them breaks them.",
 };
 
-const link = "text-[#d200ff] hover:underline";
+const link = "text-[var(--post-accent)] hover:underline";
 
 export default function Post() {
   return (
@@ -42,7 +42,7 @@ export default function Post() {
         This is why where you edit matters so much:
       </p>
 
-      <ul className="list-disc pl-6 space-y-1.5 text-zinc-400 marker:text-[#d200ff]/60">
+      <ul className="list-disc pl-6 space-y-1.5 text-zinc-400 marker:text-[var(--post-accent)]/60">
         <li><span className="text-zinc-200">Frame header or Huffman tables.</span> Changing the image size, component layout or code tables usually leaves a file the decoder refuses to open.</li>
         <li><span className="text-zinc-200">Quantization tables.</span> The file still decodes, but every block's frequency coefficients are scaled differently, so contrast, colour and blockiness change across the whole image.</li>
         <li><span className="text-zinc-200">Scan data after FFDA.</span> A changed byte throws the Huffman decoder out of step. Because each block's DC (average) value is stored as a difference from the previous block, the error carries forward: everything after the edit can shift in colour and brightness, and blocks slide sideways.</li>
@@ -62,7 +62,7 @@ export default function Post() {
         glitch looks:
       </p>
 
-      <ul className="list-disc pl-6 space-y-1.5 text-zinc-400 marker:text-[#d200ff]/60">
+      <ul className="list-disc pl-6 space-y-1.5 text-zinc-400 marker:text-[var(--post-accent)]/60">
         <li><span className="text-zinc-200">Slice shift</span> moves horizontal bands sideways by different amounts, like a damaged videotape.</li>
         <li><span className="text-zinc-200">Colour separation</span> offsets the red and blue channels horizontally in opposite directions.</li>
         <li><span className="text-zinc-200">Pixel melt</span> smears pixels down some columns.</li>

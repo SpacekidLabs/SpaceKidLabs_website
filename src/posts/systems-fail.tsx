@@ -6,7 +6,7 @@ export const meta: PostMeta = {
   date: "2026-06-13",
   tags: ["DEGRADATION", "GLITCH", "DSP", "ARTIFACTS", "AESTHETICS"],
   index: 15,
-  accentColor: "#ef4444",
+  accentColor: "#f43f5e",
   description: "A short note on why the sounds equipment makes when it breaks are often more interesting than the sounds it was designed to make.",
 };
 

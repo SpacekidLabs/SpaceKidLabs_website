@@ -16,7 +16,7 @@ export const meta: PostMeta = {
   description: "How 31, 22 and 41 EDO, the Bohlen-Pierce scale and just intonation approximate simple frequency ratios, with playable intervals.",
 };
 
-const link = "text-[#aaff00] hover:underline";
+const link = "text-[var(--post-accent)] hover:underline";
 
 export default function Post() {
   // Sound stops automatically when the post is closed (the hook cleans up on unmount).
@@ -57,7 +57,7 @@ export default function Post() {
           details="8 steps"
           activeRatioId={activeRatioId}
           onToggle={handleToggleRatio}
-          accentColor="#ff8c00"
+          accentColor="#f97316"
         />
         <RatioItem
           id="31edo-major3rd"
@@ -67,7 +67,7 @@ export default function Post() {
           details="10 steps"
           activeRatioId={activeRatioId}
           onToggle={handleToggleRatio}
-          accentColor="#ff8c00"
+          accentColor="#f97316"
         />
         <RatioItem
           id="31edo-perfect5th"
@@ -77,7 +77,7 @@ export default function Post() {
           details="18 steps"
           activeRatioId={activeRatioId}
           onToggle={handleToggleRatio}
-          accentColor="#ff8c00"
+          accentColor="#f97316"
         />
         <RatioItem
           id="31edo-harmonic7th"
@@ -87,13 +87,13 @@ export default function Post() {
           details="25 steps"
           activeRatioId={activeRatioId}
           onToggle={handleToggleRatio}
-          accentColor="#ff8c00"
+          accentColor="#f97316"
         />
       </ul>
 
       <div className="bg-[#111] p-4 border border-zinc-800 flex items-center justify-between rounded-sm">
         <div className="font-mono text-sm text-zinc-400">31edo.scl</div>
-        <a href="/scales/31edo.scl" download className="font-mono text-xs text-brand-orange hover:text-white transition-colors flex items-center gap-2 border border-brand-orange/30 px-3 py-1 bg-brand-orange/10 hover:bg-brand-orange/20 rounded-sm">DOWNLOAD (.SCL)</a>
+        <a href="/scales/31edo.scl" download className="font-mono text-xs text-accent-orange hover:text-white transition-colors flex items-center gap-2 border border-accent-orange/30 px-3 py-1 bg-accent-orange/10 hover:bg-accent-orange/20 rounded-sm">DOWNLOAD (.SCL)</a>
       </div>
 
       <h3 className="text-white font-display font-medium text-lg pt-2">22 EDO</h3>
@@ -151,7 +151,7 @@ export default function Post() {
 
       <div className="bg-[#111] p-4 border border-zinc-800 flex items-center justify-between rounded-sm">
         <div className="font-mono text-sm text-zinc-400">22edo.scl</div>
-        <a href="/scales/22edo.scl" download className="font-mono text-xs text-[#00e5ff] hover:text-white transition-colors flex items-center gap-2 border border-[#00e5ff]/30 px-3 py-1 bg-[#00e5ff]/10 hover:bg-[#00e5ff]/20 rounded-sm">DOWNLOAD (.SCL)</a>
+        <a href="/scales/22edo.scl" download className="font-mono text-xs text-accent-cyan hover:text-white transition-colors flex items-center gap-2 border border-accent-cyan/30 px-3 py-1 bg-accent-cyan/10 hover:bg-accent-cyan/20 rounded-sm">DOWNLOAD (.SCL)</a>
       </div>
 
       <h3 className="text-white font-display font-medium text-lg pt-2">41 EDO</h3>
@@ -276,7 +276,7 @@ export default function Post() {
           details="3 steps"
           activeRatioId={activeRatioId}
           onToggle={handleToggleRatio}
-          accentColor="#ff0055"
+          accentColor="#f43f5e"
         />
         <RatioItem
           id="bp-major3rd"
@@ -286,7 +286,7 @@ export default function Post() {
           details="4 steps"
           activeRatioId={activeRatioId}
           onToggle={handleToggleRatio}
-          accentColor="#ff0055"
+          accentColor="#f43f5e"
         />
         <RatioItem
           id="bp-fifth"
@@ -296,7 +296,7 @@ export default function Post() {
           details="6 steps"
           activeRatioId={activeRatioId}
           onToggle={handleToggleRatio}
-          accentColor="#ff0055"
+          accentColor="#f43f5e"
         />
         <RatioItem
           id="bp-tritave"
@@ -306,13 +306,13 @@ export default function Post() {
           details="13 steps"
           activeRatioId={activeRatioId}
           onToggle={handleToggleRatio}
-          accentColor="#ff0055"
+          accentColor="#f43f5e"
         />
       </ul>
 
       <div className="bg-[#111] p-4 border border-zinc-800 flex items-center justify-between rounded-sm">
         <div className="font-mono text-sm text-zinc-400">bohlen_pierce.scl</div>
-        <a href="/scales/bohlen_pierce.scl" download className="font-mono text-xs text-[#ff0055] hover:text-white transition-colors flex items-center gap-2 border border-[#ff0055]/30 px-3 py-1 bg-[#ff0055]/10 hover:bg-[#ff0055]/20 rounded-sm">DOWNLOAD (.SCL)</a>
+        <a href="/scales/bohlen_pierce.scl" download className="font-mono text-xs text-accent-rose hover:text-white transition-colors flex items-center gap-2 border border-accent-rose/30 px-3 py-1 bg-accent-rose/10 hover:bg-accent-rose/20 rounded-sm">DOWNLOAD (.SCL)</a>
       </div>
 
       <h3 className="text-white font-display font-medium text-lg pt-2">Just Intonation</h3>
@@ -387,7 +387,7 @@ export default function Post() {
           details="11th Harmonic"
           activeRatioId={activeRatioId}
           onToggle={handleToggleRatio}
-          accentColor="#d200ff"
+          accentColor="#d71aff"
         />
         <RatioItem
           id="high-limit-11-6"
@@ -397,7 +397,7 @@ export default function Post() {
           details="11th Harmonic"
           activeRatioId={activeRatioId}
           onToggle={handleToggleRatio}
-          accentColor="#d200ff"
+          accentColor="#d71aff"
         />
         <RatioItem
           id="high-limit-13-8"
@@ -407,7 +407,7 @@ export default function Post() {
           details="13th Harmonic"
           activeRatioId={activeRatioId}
           onToggle={handleToggleRatio}
-          accentColor="#d200ff"
+          accentColor="#d71aff"
         />
         <RatioItem
           id="high-limit-13-10"
@@ -417,7 +417,7 @@ export default function Post() {
           details="13th Harmonic"
           activeRatioId={activeRatioId}
           onToggle={handleToggleRatio}
-          accentColor="#d200ff"
+          accentColor="#d71aff"
         />
       </ul>
 

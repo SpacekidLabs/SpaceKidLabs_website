@@ -7,11 +7,11 @@ export const meta: PostMeta = {
   date: "2026-06-16",
   tags: ["SYNTHESIS", "CDP", "DSP", "WAVESETS", "SOUND DESIGN", "CREATIVE PROCESS"],
   index: 18,
-  accentColor: "#00ffcc",
+  accentColor: "#00ffbb",
   description: "An oscillator that splits its own output into wavesets and decides, one waveset at a time, whether to repeat, reverse, drop or replace it.",
 };
 
-const link = "text-[#00ffcc] hover:underline";
+const link = "text-[var(--post-accent)] hover:underline";
 
 export default function Post() {
   return (
@@ -31,7 +31,7 @@ export default function Post() {
         decision about what to do with it:
       </p>
 
-      <ul className="list-disc pl-6 space-y-1.5 text-zinc-400 marker:text-[#00ffcc]/60">
+      <ul className="list-disc pl-6 space-y-1.5 text-zinc-400 marker:text-[var(--post-accent)]/60">
         <li><span className="text-zinc-200">Repeat</span> the waveset one or more times.</li>
         <li><span className="text-zinc-200">Reverse</span> it in time.</li>
         <li><span className="text-zinc-200">Skip</span> it, replacing it with silence of the same length.</li>

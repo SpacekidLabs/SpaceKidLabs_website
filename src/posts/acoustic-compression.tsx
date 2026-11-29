@@ -9,7 +9,7 @@ export const meta: PostMeta = {
   date: "2026-06-23",
   tags: ["DSP", "PSYCHOACOUSTICS", "COMPRESSION", "INFORMATION THEORY", "REACTIVE SYNTHESIS"],
   index: 25,
-  accentColor: "#6366f1",
+  accentColor: "#7375f2",
   description: "An experiment in compressing spectral detail instead of dynamic range.",
 };
 
@@ -28,7 +28,7 @@ export default function Post() {
         1.2, 2.2, 4, 7 and 12 kHz, and measures the level in each. Three controls then remove information:
       </p>
 
-      <ul className="list-disc pl-6 space-y-1.5 text-zinc-400 marker:text-[#6366f1]/60">
+      <ul className="list-disc pl-6 space-y-1.5 text-zinc-400 marker:text-[var(--post-accent)]/60">
         <li><span className="text-zinc-200">Band cap</span>: only the 1 to 8 loudest bands are let through, and the rest are muted. Bands below a small threshold are muted regardless.</li>
         <li><span className="text-zinc-200">Amplitude resolution</span>: band levels are rounded to a smaller number of steps (from 15 down to 2) as the control goes up.</li>
         <li><span className="text-zinc-200">Update speed</span>: band levels are held and only recalculated every 100 ms to 1.5 s, so the spectrum changes in steps.</li>

@@ -11,7 +11,7 @@ export const meta: PostMeta = {
   description: "Writing these posts keeps changing the next tool I build.",
 };
 
-const link = "text-[#f43f5e] hover:underline";
+const link = "text-[var(--post-accent)] hover:underline";
 
 export default function Post() {
   return (

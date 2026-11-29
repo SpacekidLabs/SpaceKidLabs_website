@@ -6,11 +6,11 @@ export const meta: PostMeta = {
   date: "2026-06-14",
   tags: ["WARPING", "STRETCHING", "ABLETON", "ALGORITHMS", "SOUND DESIGN"],
   index: 16,
-  accentColor: "#a855f7",
+  accentColor: "#ab5cf7",
   description: "Ableton Live's six warp modes each leave their own artefacts, and I treat the choice between them as a sound design decision rather than a technical one.",
 };
 
-const link = "text-[#a855f7] hover:underline";
+const link = "text-[var(--post-accent)] hover:underline";
 
 export default function Post() {
   return (
@@ -38,7 +38,7 @@ export default function Post() {
         the result most:
       </p>
 
-      <ul className="list-disc pl-6 space-y-1.5 text-zinc-400 marker:text-[#a855f7]/60">
+      <ul className="list-disc pl-6 space-y-1.5 text-zinc-400 marker:text-[var(--post-accent)]/60">
         <li>
           <span className="text-zinc-200">Beats</span> cuts the audio into segments at transients (or at a grid
           division set by Preserve) and loops or fades each one to fill the gap. On a vocal this sounds choppy and

@@ -28,7 +28,7 @@ export default function Post() {
 
       <h3 className="text-white font-display font-medium text-lg pt-2">The parameters, as drum controls</h3>
 
-      <ul className="list-disc pl-6 space-y-1.5 text-zinc-400 marker:text-[#f97316]/60">
+      <ul className="list-disc pl-6 space-y-1.5 text-zinc-400 marker:text-[var(--post-accent)]/60">
         <li><span className="text-zinc-200">Grain size</span> shapes the body of the transient. Very short grains (a few ms) sound like clicks whatever the source is; longer grains let more of the source's pitch and tone through.</li>
         <li><span className="text-zinc-200">Density over time</span> becomes the decay. Start with a dense burst and let the grain rate fall off over the length of the hit, alongside an ordinary amplitude envelope with a fast attack.</li>
         <li><span className="text-zinc-200">Grain position</span> chooses which part of the source the grains come from, and so the texture of the hit.</li>

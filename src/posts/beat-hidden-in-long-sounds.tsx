@@ -27,7 +27,7 @@ export default function Post() {
 
       <h3 className="text-white font-display font-medium text-lg pt-2">How I do it</h3>
 
-      <ul className="list-disc pl-6 space-y-1.5 text-zinc-400 marker:text-[#f43f5e]/60">
+      <ul className="list-disc pl-6 space-y-1.5 text-zinc-400 marker:text-[var(--post-accent)]/60">
         <li>Set the DAW or sampler to loop 2, 4 or 8 bars at the tempo you want to end up with.</li>
         <li>Scrub the loop region slowly through the recording and listen for repetition: transients that line up with the loop, resonances that seem to answer each other, details that start to sound placed.</li>
         <li>When something appears, keep the loop and adjust it. Move the start point by a few ms and try slightly different loop lengths; small changes can move a transient on or off the beat.</li>

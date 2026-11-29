@@ -10,10 +10,10 @@ export const meta: PostMeta = {
   date: "2026-06-10",
   tags: ["DSP", "EXPERIMENTAL", "CDP", "GLITCH"],
   index: 8,
-  accentColor: "#00ffaa",
+  accentColor: "#00ffbb",
 };
 
-const link = "text-[#00ffaa] hover:underline";
+const link = "text-[var(--post-accent)] hover:underline";
 
 export default function Post() {
   return (
@@ -40,7 +40,7 @@ export default function Post() {
         instead:
       </p>
 
-      <ul className="list-disc pl-6 space-y-1.5 text-zinc-400 marker:text-[#00ffaa]/60">
+      <ul className="list-disc pl-6 space-y-1.5 text-zinc-400 marker:text-[var(--post-accent)]/60">
         <li><span className="text-zinc-200">Repeat</span> each waveset a few times, which stretches the sound in time with a buzzy, stepped quality.</li>
         <li><span className="text-zinc-200">Omit</span> every nth waveset, or replace it with silence.</li>
         <li><span className="text-zinc-200">Reverse</span> each waveset in place.</li>

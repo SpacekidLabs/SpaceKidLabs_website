@@ -35,7 +35,7 @@ export default function Post() {
         is unreliable, so rather than relying on one stream I combined several, each answering a different question:
       </p>
 
-      <ul className="list-disc pl-6 space-y-1.5 text-zinc-400 marker:text-[#3b82f6]/60">
+      <ul className="list-disc pl-6 space-y-1.5 text-zinc-400 marker:text-[var(--post-accent)]/60">
         <li><span className="text-zinc-200">Wavelet decomposition</span> splits the image into scales, so structure that persists across scales can be separated from noise that lives mostly in the finest ones.</li>
         <li><span className="text-zinc-200">A polarization channel</span> (labelled DoLP, degree of linear polarization, in the diagram) carries information about surface texture that brightness alone doesn't.</li>
         <li><span className="text-zinc-200">Near-infrared albedo</span> is there for reflectance patterns that might point to ice.</li>

@@ -20,6 +20,7 @@ import { DriveConnection, DriveFolder, publishSamples, QueuedReleases, uploadOri
 import { LaunchpadTab, POST_HANDOFF, type PostHandoff } from '../components/dev/LaunchpadTab';
 import { PostPreview } from '../components/dev/PostPreview';
 import { button, errorText, Field, ghostButton, input, label } from '../components/dev/ui';
+import { ACCENTS } from '../lib/accents';
 
 /**
  * /dev: the owner's dashboard, from any browser: the Launchpad (quick capture and the private idea inbox), all GitHub
@@ -738,8 +739,17 @@ function ArchiveTab() {
         </div>
         <div className="flex flex-wrap items-end gap-6">
           <Field name="Accent color" hint={editing && 'accentColor' in editing.fixed ? 'Set in the post\'s code' : undefined}>
-            <input type="color" value={accent} onChange={e => setAccent(e.target.value)} disabled={Boolean(editing && 'accentColor' in editing.fixed)}
-              className="h-9 w-16 bg-transparent border border-zinc-800 cursor-pointer disabled:opacity-40" />
+            <div className="flex flex-wrap items-center gap-1.5">
+              {/* The site's accent palette (src/lib/accents.ts); the colour input is still there for anything else. */}
+              {ACCENTS.map(a => (
+                <button key={a.hex} type="button" title={a.name} aria-label={`Accent: ${a.name}`} aria-pressed={accent.toLowerCase() === a.hex}
+                  onClick={() => setAccent(a.hex)} disabled={Boolean(editing && 'accentColor' in editing.fixed)}
+                  className={cn('w-6 h-6 border-2 disabled:opacity-40', accent.toLowerCase() === a.hex ? 'border-white' : 'border-transparent hover:border-zinc-500')}
+                  style={{ background: a.hex }} />
+              ))}
+              <input type="color" value={accent} onChange={e => setAccent(e.target.value)} disabled={Boolean(editing && 'accentColor' in editing.fixed)}
+                aria-label="Other accent colour" className="ml-1 h-7 w-10 bg-transparent border border-zinc-800 cursor-pointer disabled:opacity-40" />
+            </div>
           </Field>
           {editing && (
             <>

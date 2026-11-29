@@ -3,7 +3,7 @@ import type { PostMeta } from './types';
 import { RESOURCE_LINKS } from '../data/resources';
 import FAVICONS from '../data/favicons.json';
 
-const ACCENT = '#ffcc00';
+const ACCENT = '#ffcc66'; // brand-gold
 
 /** The site's own icon (downloaded by `npm run favicons`), or its first letter when it has none. */
 function SiteIcon({ url, title }: { url: string; title: string }) {

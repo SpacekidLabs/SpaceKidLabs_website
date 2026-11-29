@@ -11,7 +11,7 @@ export const meta: PostMeta = {
   description: "Shift a sound's spectrum around in a circle, process it, then shift it back, and keep the traces the processing leaves.",
 };
 
-const link = "text-[#00e5ff] hover:underline";
+const link = "text-[var(--post-accent)] hover:underline";
 
 export default function Post() {
   return (
@@ -47,7 +47,7 @@ export default function Post() {
         kind of effect:
       </p>
 
-      <ul className="list-disc pl-6 space-y-1.5 text-zinc-400 marker:text-[#00e5ff]/60">
+      <ul className="list-disc pl-6 space-y-1.5 text-zinc-400 marker:text-[var(--post-accent)]/60">
         <li><span className="text-zinc-200">Filters and EQ</span> are linear, so after rotating back you get the same filter with its response moved, and possibly wrapped, along the frequency axis. Useful, but predictable.</li>
         <li><span className="text-zinc-200">Distortion and saturation</span> add harmonics and intermodulation products of the rotated partials. Rotating back shifts these by the same amount as everything else, so they no longer sit on the harmonics of the original.</li>
         <li><span className="text-zinc-200">Compression</span> reacts to the envelope of the rotated signal, which isn't the envelope of the original, so the gain changes land in unexpected places.</li>
@@ -115,7 +115,7 @@ export default function Post() {
         </p>
 
         <div className="flex justify-center">
-          <a href="https://spectralrotator.spacekidlabs.com" target="_blank" rel="noreferrer" className="inline-flex items-center gap-2 text-[#00e5ff] hover:text-[#00e5ff]/80 transition-colors font-mono text-sm border border-[#00e5ff]/20 px-4 py-2 rounded-sm bg-[#00e5ff]/5">
+          <a href="https://spectralrotator.spacekidlabs.com" target="_blank" rel="noreferrer" className="inline-flex items-center gap-2 text-[var(--post-accent)] hover:text-[var(--post-accent)]/80 transition-colors font-mono text-sm border border-[var(--post-accent)]/20 px-4 py-2 rounded-sm bg-[var(--post-accent)]/5">
             Open Spectral Rotator FX <ExternalLink className="w-4 h-4" />
           </a>
         </div>

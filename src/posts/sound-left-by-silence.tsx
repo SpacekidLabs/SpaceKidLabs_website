@@ -13,7 +13,7 @@ export const meta: PostMeta = {
   description: "A faint tone heard after broadband noise with a spectral gap is switched off.",
 };
 
-const link = "text-[#14b8a6] hover:underline";
+const link = "text-[var(--post-accent)] hover:underline";
 
 export default function Post() {
   return (
