@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState, type ClipboardEvent, type DragEvent, type KeyboardEvent, type ReactNode } from 'react';
+import { PhoneCapture } from './PhoneCapture';
 import { Link } from 'react-router-dom';
 import { ArrowUpRight, Combine, FileText, Github, Lightbulb, Mic, Paperclip, Pencil, RotateCcw, Square, Trash2, X } from 'lucide-react';
 import { cn } from '../../lib/utils';
@@ -283,6 +284,7 @@ function IdeaCard({ idea, projects, site, onChange, onPost, others, knownTags, o
         <span className={cn(idea.status === 'inbox' && age > 14 * DAY && 'text-amber-400')} title={new Date(idea.created).toLocaleString()}>{ago(idea.created)}</span>
         {idea.project && <span className="px-1.5 py-0.5 border border-zinc-800 text-zinc-300 normal-case tracking-normal">{idea.project}</span>}
         {idea.source === 'mcp' && <span>via Claude</span>}
+        {idea.source === 'phone' && <span>from phone</span>}
         {idea.tags.map(t => (
           <button key={t} type="button" onClick={() => onTag(t)} title={`Show only #${t}`}
             className="px-1.5 py-0.5 border border-brand-orange/30 text-brand-orange/90 normal-case tracking-normal hover:border-brand-orange">#{t}</button>
@@ -507,9 +509,11 @@ export function LaunchpadTab({ onPost, onIssues, onShip, onMessages, onSamples, 
           <p className="mt-3 font-mono text-[11px] text-zinc-600">Binned ideas stay until you delete them for good.</p>
         )}
       </section>
+      <PhoneCapture />
+
       <p className="font-mono text-[11px] text-zinc-600">
         Private: ideas live in Cloudflare, not on the site. Press <kbd className="text-zinc-400">N</kbd> on any tab to jump here.
-        Claude can save ideas too (<code>capture_idea</code> in the spacekidlabs connector).
+        Claude can save ideas too (<code>capture_idea</code> in the spacekidlabs connector), and so can your phone (Phone capture above).
       </p>
     </div>
   );

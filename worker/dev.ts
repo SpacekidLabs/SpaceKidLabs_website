@@ -23,6 +23,7 @@ import { cloudflareAnalytics, type AnalyticsEnv } from './analytics';
 import { eventCounts } from './events';
 import { commentIssue, IssueError, listAllIssues, listIssues, ownRepo, readIssue, saveIssue } from './issues';
 import { momentum } from './momentum';
+import { captureStatus, newCaptureKey, removeCaptureKey } from './capture';
 import { MilestoneError, milestoneOverview, repoMilestones, saveMilestone, setIssueMilestone } from './milestones';
 import { ensureLabels, FocusError, latestReview, setFocusLabels, todayPick } from './focus';
 import {
@@ -738,6 +739,19 @@ export async function handleDev(request: Request, rawEnv: DevEnv, pathname: stri
     return json(200, { loggedIn, configured: Boolean(env.DEV_PASSWORD && env.GITHUB_TOKEN && env.GITHUB_REPO) });
   }
   if (!loggedIn) return json(401, { error: 'Log in first' });
+
+  // Phone capture's key (worker/capture.ts).
+  if (action === 'capture-key') {
+    try {
+      if (method === 'GET') return json(200, await captureStatus(env));
+      const input = (await request.json().catch(() => ({}))) as { remove?: boolean };
+      if (method === 'POST') return json(200, input.remove ? await removeCaptureKey(env) : await newCaptureKey(env));
+    } catch (err) {
+      if (err instanceof IdeaError) return json(err.status, { error: err.message });
+      console.error('Capture key:', err instanceof Error ? err.message : String(err));
+      return json(500, { error: 'Saving the key failed. See the Worker logs.' });
+    }
+  }
 
   // The idea inbox only needs its database, so it works even before the GitHub tokens are set up.
   if (action.startsWith('idea') && !(action === 'idea-promote')) {
