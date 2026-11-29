@@ -86,8 +86,8 @@ export async function repoMilestones(rest: Rest, repo: string) {
   return {
     milestones: [...open, ...closed].map(m => ({
       ...m,
-      // Open issues first; the closed ones show what's done.
-      issues: list.filter(i => i.milestone === m.number).sort((a, b) => (a.state === b.state ? 0 : a.state === 'open' ? -1 : 1)),
+      // Open issues first, in the order they were opened; the closed ones show what's done.
+      issues: list.filter(i => i.milestone === m.number).sort((a, b) => (a.state === b.state ? a.number - b.number : a.state === 'open' ? -1 : 1)),
     })),
     unassigned: list.filter(i => i.milestone === null && i.state === 'open'),
   };
