@@ -1,6 +1,6 @@
-import { Link } from 'react-router-dom';
 import { lazyLab } from '../lib/lazyNamed';
 import type { PostMeta } from './types';
+import { TextLink } from '../components/ui/Button';
 
 const WavesetsVisualizer = lazyLab(() => import('../components/WavesetsVisualizer'), 'WavesetsVisualizer');
 
@@ -13,7 +13,6 @@ export const meta: PostMeta = {
   accentColor: "#00ffbb",
 };
 
-const link = "text-[var(--post-accent)] hover:underline";
 
 export default function Post() {
   return (
@@ -21,7 +20,7 @@ export default function Post() {
       <p>
         A waveset is the stretch of a signal between two consecutive upward zero crossings. Trevor Wishart introduced
         the idea in <em>Audible Design</em> (1994), and waveset processes are some of the oldest tools in the{' '}
-        <a href="https://www.composersdesktop.com/" target="_blank" rel="noreferrer" className={link}>Composers Desktop Project</a>,
+        <TextLink href="https://www.composersdesktop.com/">Composers Desktop Project</TextLink>,
         the set of command-line sound programs he and others have maintained since the 1980s.
       </p>
 
@@ -70,11 +69,11 @@ export default function Post() {
 
       <p>
         For a more involved take, Nathan Ho's{' '}
-        <a href="https://nathanho.me/posts/wavesets-clustering/" target="_blank" rel="noreferrer" className={link}>
+        <TextLink href="https://nathanho.me/posts/wavesets-clustering/">
           Audio Effects with Wavesets and K-Means Clustering
-        </a>{' '}
+        </TextLink>{' '}
         groups wavesets by length and loudness and replaces each one with a representative from its group. The{' '}
-        <Link to="/waveset-quantizer" className={link}>Waveset Quantizer</Link> on this site is built on the same idea.
+        <TextLink to="/waveset-quantizer">Waveset Quantizer</TextLink> on this site is built on the same idea.
       </p>
 
       {/* Interactive Lab Segment */}

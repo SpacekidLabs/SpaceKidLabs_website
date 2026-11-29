@@ -12,6 +12,7 @@ import { container } from '../components/ui/Page';
 import { cn } from '../lib/utils';
 import { Link } from 'react-router-dom';
 import { ArrowRight, Code2, Mic, SlidersHorizontal, Terminal, Download } from 'lucide-react';
+import { ButtonLink } from '../components/ui/Button';
 
 const CornerAccents = () => (
   <>
@@ -65,12 +66,12 @@ export function Landing() {
             </p>
 
             <div className="flex flex-wrap gap-4">
-              <a href="#featured" className="group px-6 py-3 bg-white text-black font-display font-bold tracking-widest uppercase hover:bg-brand-orange transition-colors flex items-center gap-2">
+              <ButtonLink href="#featured" size="lg" className="group">
                 Listen: Trypophobia (EP) <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
-              </a>
-              <Link to="/download" className="group px-6 py-3 border border-zinc-600 text-white font-display font-bold tracking-widest uppercase hover:border-brand-orange hover:text-brand-orange transition-colors flex items-center gap-2 box-glow hover:box-glow-intense">
+              </ButtonLink>
+              <ButtonLink to="/download" variant="secondary" size="lg">
                 Get DATABEND App <Download className="w-4 h-4" />
-              </Link>
+              </ButtonLink>
             </div>
           </div>
 
@@ -201,12 +202,12 @@ export function Landing() {
               <AudioComparison type="DATABEND" color="#ff8c00" />
 
               <div className="flex flex-wrap gap-4 mt-4">
-                <Link to="/download" className="inline-flex items-center gap-3 px-8 py-4 border border-brand-orange bg-brand-orange/10 text-brand-orange font-bold uppercase tracking-widest hover:bg-brand-orange hover:text-black transition-colors box-glow">
+                <ButtonLink to="/download" size="lg">
                   Download App <ArrowRight className="w-5 h-5" />
-                </Link>
-                <a href="https://databend.spacekidlabs.com/" target="_blank" rel="noreferrer" className="inline-flex items-center gap-3 px-8 py-4 border border-zinc-600 text-white font-bold uppercase tracking-widest hover:border-brand-orange hover:text-brand-orange transition-colors">
+                </ButtonLink>
+                <ButtonLink href="https://databend.spacekidlabs.com/" variant="secondary" size="lg">
                   Try Web Version
-                </a>
+                </ButtonLink>
               </div>
             </div>
 

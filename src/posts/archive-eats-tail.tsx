@@ -1,5 +1,5 @@
-import { Link } from 'react-router-dom';
 import type { PostMeta } from './types';
+import { TextLink } from '../components/ui/Button';
 
 export const meta: PostMeta = {
   title: "Writing Feeds Back Into the Tools",
@@ -11,7 +11,6 @@ export const meta: PostMeta = {
   description: "Writing these posts keeps changing the next tool I build.",
 };
 
-const link = "text-[var(--post-accent)] hover:underline";
 
 export default function Post() {
   return (
@@ -24,9 +23,9 @@ export default function Post() {
       <p>
         Putting an idea into words forces me to be specific about it, and the more specific version is usually
         narrower and more extreme than what I started with. Writing{' '}
-        <Link to="/archive/systems-fail" className={link}>Listening to Systems Fail</Link> made{' '}
-        <a href="https://noiseforge.spacekidlabs.com" target="_blank" rel="noreferrer" className={link}>Noise Forge</a>{' '}
-        harsher. After the <Link to="/archive/databend" className={link}>databend.jpg</Link> post I started treating
+        <TextLink to="/archive/systems-fail">Listening to Systems Fail</TextLink> made{' '}
+        <TextLink href="https://noiseforge.spacekidlabs.com">Noise Forge</TextLink>{' '}
+        harsher. After the <TextLink to="/archive/databend">databend.jpg</TextLink> post I started treating
         almost any signal as something that could be corrupted.
       </p>
 

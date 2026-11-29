@@ -11,6 +11,7 @@ import type { Service } from '../data/contact';
 import { Eyebrow, PageTitle, SectionTitle } from '../components/ui/Heading';
 import { container, pageTop } from '../components/ui/Page';
 import { cn } from '../lib/utils';
+import { ButtonLink, TextLink } from '../components/ui/Button';
 
 const ORANGE = 'text-brand-orange';
 const GREEN = 'text-[#1DB954]';
@@ -102,7 +103,7 @@ export function ServicesPage() {
           <p className={`${prose} max-w-2xl`}>
             I produce, mix and master music for artists, make sounds and samples, and build audio software. Below is
             what each of those involves, some of the work, and how a project runs. If you have something in mind,{' '}
-            <a href="#contact" className="text-brand-orange hover:underline">send me a message</a>.
+            <TextLink href="#contact">send me a message</TextLink>.
           </p>
         </ScrollReveal>
 
@@ -232,7 +233,7 @@ export function ServicesPage() {
               <p className="text-zinc-400 font-sans font-light leading-relaxed mb-5">
                 My released packs, including the DataBend Process Pack. Every sample can be previewed in the browser.
               </p>
-              <Link to="/samples" className="font-mono text-sm text-brand-orange hover:underline">Browse the samples →</Link>
+              <ButtonLink to="/samples" variant="quiet" accent="brand-orange">Browse the samples →</ButtonLink>
             </Panel>
             <AskAbout what="sound design" onAsk={() => setService('sound-design')} />
           </ScrollReveal>

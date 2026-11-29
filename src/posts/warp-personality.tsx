@@ -1,4 +1,5 @@
 import type { PostMeta } from './types';
+import { TextLink } from '../components/ui/Button';
 
 export const meta: PostMeta = {
   title: "Every Warp Mode Has a Personality",
@@ -10,7 +11,6 @@ export const meta: PostMeta = {
   description: "Ableton Live's six warp modes each leave their own artefacts, and I treat the choice between them as a sound design decision rather than a technical one.",
 };
 
-const link = "text-[var(--post-accent)] hover:underline";
 
 export default function Post() {
   return (
@@ -18,9 +18,9 @@ export default function Post() {
       <p>
         Ableton Live has six warp modes, the algorithms it uses to change the tempo or pitch of an audio clip:
         Beats, Tones, Texture, Re-Pitch, Complex and Complex Pro. The usual advice, and roughly what the{' '}
-        <a href="https://www.ableton.com/en/manual/audio-clips-tempo-and-warping/" target="_blank" rel="noreferrer" className={link}>
+        <TextLink href="https://www.ableton.com/en/manual/audio-clips-tempo-and-warping/">
           Live manual
-        </a>{' '}
+        </TextLink>{' '}
         recommends, is to match the mode to the material: Beats for drums, Tones for monophonic pitched parts like
         vocals and bass, Texture for pads and noise, Complex for full mixes.
       </p>

@@ -9,6 +9,7 @@ import { getConsolidatedTags } from '../lib/archiveTags';
 import { Eyebrow, PageTitle } from '../components/ui/Heading';
 import { container } from '../components/ui/Page';
 import { cn } from '../lib/utils';
+import { ButtonLink } from '../components/ui/Button';
 
 function getSlug(title: string): string {
   return title.toLowerCase()
@@ -79,12 +80,7 @@ function SortedPosts({ children, activeSlug }: SortedPostsProps) {
         <div className="space-y-16">
           {/* Standalone breadcrumbs/navigation */}
           <div className="flex items-center justify-between border-b border-zinc-900 pb-6">
-            <Link 
-              to="/archive"
-              className="inline-flex items-center gap-2 text-xs font-mono text-zinc-400 hover:text-white transition-all uppercase tracking-wider cursor-pointer border border-zinc-850 hover:border-zinc-700 px-4 py-2 bg-zinc-950/40 rounded-sm"
-            >
-              ← Back to Archive Index
-            </Link>
+            <ButtonLink to="/archive" variant="quiet">← Back to Archive Index</ButtonLink>
             <span className="font-mono text-[9px] text-zinc-600 uppercase tracking-widest hidden sm:inline-block">
               // SINGLE_POST: 0x{activeChild.props.index?.toString(16).toUpperCase() || 'F'}
             </span>
@@ -124,7 +120,7 @@ function SortedPosts({ children, activeSlug }: SortedPostsProps) {
     return (
       <div className="py-20 text-center border border-dashed border-zinc-900 rounded-sm">
         <p className="font-mono text-xs text-zinc-500 mb-4">// REQUESTED SYSTEM LOG NOT FOUND: {activeSlug}</p>
-        <Link to="/archive" className="font-mono text-xs text-brand-orange hover:underline">[ Return to Archive Index ]</Link>
+        <ButtonLink to="/archive" variant="quiet" accent="brand-orange">← Return to Archive Index</ButtonLink>
       </div>
     );
   }

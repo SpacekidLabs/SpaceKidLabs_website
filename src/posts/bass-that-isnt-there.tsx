@@ -1,5 +1,6 @@
 import { lazyLab } from '../lib/lazyNamed';
 import type { PostMeta } from './types';
+import { TextLink } from '../components/ui/Button';
 
 const MissingFundamental = lazyLab(() => import('../components/MissingFundamental'), 'MissingFundamental');
 
@@ -13,7 +14,6 @@ export const meta: PostMeta = {
   description: "Harmonics without their fundamental still sound like a note at the fundamental's pitch.",
 };
 
-const link = "text-[var(--post-accent)] hover:underline";
 
 export default function Post() {
   return (
@@ -23,7 +23,7 @@ export default function Post() {
         Sine waves at 200, 300, 400 and 500 Hz together sound like a note at 100 Hz, even though there is no energy at
         100 Hz in the signal. This is called the missing fundamental, or residue pitch, a term from Jan Schouten's work
         around 1940. The{' '}
-        <a href="https://en.wikipedia.org/wiki/Missing_fundamental" target="_blank" rel="noreferrer" className={link}>Wikipedia article</a>{' '}
+        <TextLink href="https://en.wikipedia.org/wiki/Missing_fundamental">Wikipedia article</TextLink>{' '}
         covers the history and the competing explanations.
       </p>
 

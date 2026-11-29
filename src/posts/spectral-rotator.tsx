@@ -1,5 +1,7 @@
 import { ExternalLink } from 'lucide-react';
 import type { PostMeta } from './types';
+import { ButtonLink } from '../components/ui/Button';
+import { TextLink } from '../components/ui/Button';
 
 export const meta: PostMeta = {
   title: "The Spectral Rotation Concept",
@@ -11,7 +13,6 @@ export const meta: PostMeta = {
   description: "Shift a sound's spectrum around in a circle, process it, then shift it back, and keep the traces the processing leaves.",
 };
 
-const link = "text-[var(--post-accent)] hover:underline";
 
 export default function Post() {
   return (
@@ -71,7 +72,7 @@ export default function Post() {
         The figure below shows a stronger form of the idea: rotating the whole time-frequency plane by 90°, which is what
         the Fourier transform does. Under that rotation a click, which is one instant at all frequencies, becomes a steady
         tone, which is one frequency at all times. The{' '}
-        <a href="https://en.wikipedia.org/wiki/Fractional_Fourier_transform" target="_blank" rel="noreferrer" className={link}>fractional Fourier transform</a>{' '}
+        <TextLink href="https://en.wikipedia.org/wiki/Fractional_Fourier_transform">fractional Fourier transform</TextLink>{' '}
         generalises this to any angle. The bin shift described above is much milder: it only slides the spectrum along the
         frequency axis.
       </p>
@@ -115,9 +116,9 @@ export default function Post() {
         </p>
 
         <div className="flex justify-center">
-          <a href="https://spectralrotator.spacekidlabs.com" target="_blank" rel="noreferrer" className="inline-flex items-center gap-2 text-[var(--post-accent)] hover:text-[var(--post-accent)]/80 transition-colors font-mono text-sm border border-[var(--post-accent)]/20 px-4 py-2 rounded-sm bg-[var(--post-accent)]/5">
+          <ButtonLink href="https://spectralrotator.spacekidlabs.com" variant="secondary" className="text-[var(--post-accent)]">
             Open Spectral Rotator FX <ExternalLink className="w-4 h-4" />
-          </a>
+          </ButtonLink>
         </div>
       </div>
     </div>

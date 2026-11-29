@@ -1,10 +1,12 @@
 import type { ReactNode } from 'react';
+import { buttonClass } from '../ui/Button';
+import { fieldClass, labelClass } from '../ui/Field';
 
-/** Form styles shared by the /dev tabs. */
-export const input = 'w-full bg-black/40 border border-zinc-800 focus:border-brand-orange px-3 py-2 text-zinc-100 font-sans text-sm outline-none transition-colors';
-export const label = 'block font-mono text-[11px] uppercase tracking-widest text-zinc-500 mb-1.5';
-export const button = 'px-5 py-2.5 bg-brand-orange text-black font-mono font-bold text-xs uppercase tracking-widest hover:bg-brand-gold disabled:opacity-40 disabled:cursor-not-allowed transition-colors';
-export const ghostButton = 'px-4 py-2.5 border border-zinc-800 text-zinc-300 font-mono text-xs uppercase tracking-widest hover:text-white hover:border-zinc-600 disabled:opacity-40 disabled:cursor-not-allowed transition-colors';
+/** Form styles shared by the /dev tabs: the site-wide ones from components/ui, at their /dev size. */
+export const input = fieldClass('sm');
+export const label = labelClass('sm');
+export const button = buttonClass({ variant: 'primary' });
+export const ghostButton = buttonClass({ variant: 'secondary' });
 
 export function Field({ name, children, hint }: { name: string; children: ReactNode; hint?: ReactNode }) {
   return (

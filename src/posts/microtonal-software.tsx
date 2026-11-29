@@ -1,6 +1,6 @@
-import { Link } from 'react-router-dom';
 import { lazyLab } from '../lib/lazyNamed';
 import type { PostMeta } from './types';
+import { TextLink } from '../components/ui/Button';
 
 const MicrotonalCatalog = lazyLab(() => import('../components/MicrotonalCatalog'), 'MicrotonalCatalog');
 
@@ -14,7 +14,6 @@ export const meta: PostMeta = {
   description: "An incomplete list of synths, plugins and tools that can play in tunings other than 12 EDO.",
 };
 
-const link = "text-[var(--post-accent)] hover:underline";
 
 export default function Post() {
   return (
@@ -33,7 +32,7 @@ export default function Post() {
         cents. Other step counts approximate different just ratios better or worse than 12 does. Take the major third,
         5/4 (386.3 cents): 12 EDO's is 13.7 cents too wide, 19 EDO's is 7.4 cents narrow, 22 EDO's 4.5 cents narrow,
         and 31 EDO's is within 1 cent. The{' '}
-        <Link to="/archive/tuning-systems" className={link}>tuning systems</Link> post goes through a few of these with
+        <TextLink to="/archive/tuning-systems">tuning systems</TextLink> post goes through a few of these with
         playable intervals.
       </p>
 
@@ -41,20 +40,20 @@ export default function Post() {
 
       <p>
         There are two common ways to retune a synth. The first is a scale file: most instruments in the list below can
-        load the <a href="https://www.huygens-fokker.org/scala/scl_format.html" target="_blank" rel="noreferrer" className={link}>Scala .scl format</a>,
+        load the <TextLink href="https://www.huygens-fokker.org/scala/scl_format.html">Scala .scl format</TextLink>,
         a plain text list of intervals in cents or ratios, usually together with a .kbm file that maps the scale onto
         MIDI keys. Manuel Op de Coul's{' '}
-        <a href="https://www.huygens-fokker.org/scala/" target="_blank" rel="noreferrer" className={link}>Scala</a>{' '}
+        <TextLink href="https://www.huygens-fokker.org/scala/">Scala</TextLink>{' '}
         program, which defined the format, comes with a large free archive of scales. The drawback is that you have to
         load the file into every instrument separately.
       </p>
 
       <p>
         The second is ODDSound's{' '}
-        <a href="https://github.com/ODDSound/MTS-ESP" target="_blank" rel="noreferrer" className={link}>MTS-ESP</a>,
+        <TextLink href="https://github.com/ODDSound/MTS-ESP">MTS-ESP</TextLink>,
         where a single master plugin sets the tuning for every compatible client plugin in the DAW session, and
         changes reach all of them in real time. The free{' '}
-        <a href="https://oddsound.com/mtsespmini.php" target="_blank" rel="noreferrer" className={link}>MTS-ESP Mini</a>{' '}
+        <TextLink href="https://oddsound.com/mtsespmini.php">MTS-ESP Mini</TextLink>{' '}
         master can load .scl and .kbm files, so you set up a tuning once instead of once per synth.
       </p>
 

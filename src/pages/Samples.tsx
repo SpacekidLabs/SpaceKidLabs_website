@@ -10,6 +10,7 @@ import { track } from '../lib/track';
 import { CardTitle, Eyebrow, PageTitle } from '../components/ui/Heading';
 import { container, pageTop } from '../components/ui/Page';
 import { cn } from '../lib/utils';
+import { ButtonLink } from '../components/ui/Button';
 
 const CornerAccents = () => (
   <>
@@ -187,9 +188,9 @@ function PackDetails({ pack }: { pack: SamplePack }) {
       <div className="w-full sm:w-52 shrink-0 flex flex-col justify-center gap-2">
         {pack.driveFolder ? (
           <>
-            <a href={pack.driveFolder} onClick={() => track('pack_download', pack.id)} target="_blank" rel="noreferrer" className="w-full flex items-center justify-center gap-2 px-4 py-3 bg-brand-orange text-black hover:bg-white transition-colors font-mono font-bold text-xs uppercase tracking-widest">
+            <ButtonLink href={pack.driveFolder} onClick={() => track('pack_download', pack.id)} block>
               <Archive className="w-4 h-4" /> Download pack
-            </a>
+            </ButtonLink>
             <span className="font-mono text-[10px] text-zinc-500 text-center">{formatBytes(totalBytes)} · via Google Drive</span>
           </>
         ) : (

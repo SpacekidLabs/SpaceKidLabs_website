@@ -1,6 +1,6 @@
-import { Link } from 'react-router-dom';
 import { lazyLab } from '../lib/lazyNamed';
 import type { PostMeta } from './types';
+import { TextLink } from '../components/ui/Button';
 
 const AudioPingPlayground = lazyLab(() => import('../components/AudioPingPlayground'), 'AudioPingPlayground');
 
@@ -14,7 +14,6 @@ export const meta: PostMeta = {
   description: "Pinging means hitting a resonant process with a short impulse so it rings at its own pitch, and it works on delays, flangers and reverbs as well as filters.",
 };
 
-const link = "text-[var(--post-accent)] hover:underline";
 
 export default function Post() {
   return (
@@ -42,7 +41,7 @@ export default function Post() {
         buzzy, clicky tone that either dies abruptly or runs away into oscillation. The fix is to put a low-pass
         filter inside the feedback path so each pass comes back slightly darker than the last. That is the core of
         the Karplus-Strong plucked-string algorithm (see{' '}
-        <Link to="/archive/impossible-instruments" className={link}>Physical Modeling With Ordinary Effects</Link>),
+        <TextLink to="/archive/impossible-instruments">Physical Modeling With Ordinary Effects</TextLink>),
         and with it a transient turns into a pluck and a burst of noise turns into a pitched tone.
       </p>
 

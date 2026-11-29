@@ -6,6 +6,7 @@ import { ScrollReveal } from '../components/ScrollReveal';
 import { track } from '../lib/track';
 import { CardTitle, Eyebrow, PageTitle, SectionTitle as SectionHeading } from '../components/ui/Heading';
 import { Page } from '../components/ui/Page';
+import { ButtonLink } from '../components/ui/Button';
 import {
   ARCH_LABEL,
   DATABEND_RELEASE as RELEASE,
@@ -156,23 +157,21 @@ export function DownloadPage() {
                 const label = buttons.length === 1 && asset.arch === 'unknown' ? `Download v${RELEASE.version}` : ARCH_LABEL[asset.arch];
                 return (
                   <div key={asset.name} className="space-y-1.5">
-                    <a
+                    <ButtonLink
                       href={asset.url}
                       onClick={() => track('databend_download', asset.name)}
                       rel="noreferrer"
-                      className={
-                        i === 0
-                          ? 'w-full flex items-center justify-between gap-3 px-4 py-3 bg-brand-orange text-black font-bold uppercase tracking-wider text-sm hover:bg-white transition-colors'
-                          : 'w-full flex items-center justify-between gap-3 px-4 py-3 border border-brand-orange/30 text-brand-orange font-bold uppercase tracking-wider text-sm hover:bg-brand-orange/10 transition-colors'
-                      }
+                      variant={i === 0 ? 'primary' : 'secondary'}
+                      block
+                      className="justify-between gap-3 px-4"
                     >
-                      <span>{label}</span>
-                      <span className="flex items-center gap-2 font-mono text-xs normal-case tracking-normal opacity-80">
+                      <span className="text-left">{label}</span>
+                      <span className="shrink-0 whitespace-nowrap flex items-center gap-2 font-mono text-xs normal-case tracking-normal opacity-80">
                         {asset.name.split('.').pop()}
                         {size && ` · ${size}`}
                         <Download className="w-4 h-4" />
                       </span>
-                    </a>
+                    </ButtonLink>
                     <Checksum asset={asset} />
                   </div>
                 );
@@ -195,10 +194,10 @@ export function DownloadPage() {
             <CardTitle className="mb-2">Web app</CardTitle>
             <p className="font-mono text-zinc-400 text-sm mb-8">Nothing to install · Chrome, Edge, Firefox or Safari · any OS</p>
             <div className="mt-auto space-y-3">
-              <a href={DATABEND_WEB_URL} target="_blank" rel="noreferrer" className="w-full flex items-center justify-between px-4 py-3 border border-brand-orange/30 text-brand-orange font-bold uppercase tracking-wider text-sm hover:bg-brand-orange/10 transition-colors">
+              <ButtonLink href={DATABEND_WEB_URL} variant="secondary" block className="justify-between px-4">
                 <span>Open in browser</span>
                 <ExternalLink className="w-4 h-4" />
-              </a>
+              </ButtonLink>
               <p className="font-mono text-xs text-zinc-500">Use this on Windows or Linux, or to try it before installing.</p>
             </div>
           </div>

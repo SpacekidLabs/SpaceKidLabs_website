@@ -1,5 +1,6 @@
 import { lazyLab } from '../lib/lazyNamed';
 import type { PostMeta } from './types';
+import { TextLink } from '../components/ui/Button';
 
 const DoublePendulum = lazyLab(() => import('../components/DoublePendulum'), 'DoublePendulum');
 
@@ -13,14 +14,13 @@ export const meta: PostMeta = {
   description: "An audio effect that drives a simulated double pendulum with an input signal and listens to the lower weight.",
 };
 
-const link = "text-[var(--post-accent)] hover:underline";
 
 export default function Post() {
   return (
     <div className="space-y-5 text-zinc-300 font-sans font-light leading-relaxed">
       <p>
         This effect feeds audio into a simulated{' '}
-        <a href="https://en.wikipedia.org/wiki/Double_pendulum" target="_blank" rel="noreferrer" className={link}>double pendulum</a>{' '}
+        <TextLink href="https://en.wikipedia.org/wiki/Double_pendulum">double pendulum</TextLink>{' '}
         and outputs the motion of the bottom weight. A double pendulum is two rods and two weights, one hanging from the
         other. At small swings it behaves almost linearly and settles into a mix of two regular modes, but with enough
         energy it becomes chaotic: tiny differences in the starting conditions grow until the two runs have nothing in

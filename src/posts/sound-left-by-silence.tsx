@@ -1,5 +1,6 @@
 import { lazyLab } from '../lib/lazyNamed';
 import type { PostMeta } from './types';
+import { TextLink } from '../components/ui/Button';
 
 const ZwickerToneLab = lazyLab(() => import('../components/ZwickerToneLab'), 'ZwickerToneLab');
 
@@ -13,7 +14,6 @@ export const meta: PostMeta = {
   description: "A faint tone heard after broadband noise with a spectral gap is switched off.",
 };
 
-const link = "text-[var(--post-accent)] hover:underline";
 
 export default function Post() {
   return (
@@ -36,7 +36,7 @@ export default function Post() {
         auditory system. One common explanation is lateral inhibition: neurons tuned to frequencies near the gap's
         edges are inhibited by their neighbours while the noise plays, and when it stops, the release of that
         inhibition shows up as activity heard as a tone. See the{' '}
-        <a href="https://en.wikipedia.org/wiki/Zwicker_tone" target="_blank" rel="noreferrer" className={link}>Wikipedia article</a>{' '}
+        <TextLink href="https://en.wikipedia.org/wiki/Zwicker_tone">Wikipedia article</TextLink>{' '}
         for references.
       </p>
 

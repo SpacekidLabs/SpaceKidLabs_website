@@ -1,6 +1,6 @@
-import { Link } from 'react-router-dom';
 import { lazyLab } from '../lib/lazyNamed';
 import type { PostMeta } from './types';
+import { TextLink } from '../components/ui/Button';
 
 const NoiseFossilLab = lazyLab(() => import('../components/NoiseFossilLab'), 'NoiseFossilLab');
 
@@ -14,7 +14,6 @@ export const meta: PostMeta = {
   description: "A small experiment in audio negatives: carving white noise with the spectrum of another sound.",
 };
 
-const link = "text-[var(--post-accent)] hover:underline";
 
 export default function Post() {
   return (
@@ -36,7 +35,7 @@ export default function Post() {
 
       <p>
         The idea came from the{' '}
-        <Link to="/archive/sound-left-by-silence" className={link}>Zwicker tone</Link>, where a gap cut into broadband
+        <TextLink to="/archive/sound-left-by-silence">Zwicker tone</TextLink>, where a gap cut into broadband
         noise leaves a faint tone after the noise stops. Here there are several gaps that move with the source instead
         of one fixed one. The gaps are shallow and broad, though: six overlapping bands at Q 2 can only make dips in
         the noise, not the deep, silent gap of half an octave or more that the Zwicker tone needs, so I wouldn't expect

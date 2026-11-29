@@ -1,5 +1,5 @@
-import { Link } from 'react-router-dom';
 import type { PostMeta } from './types';
+import { TextLink } from '../components/ui/Button';
 
 export const meta: PostMeta = {
   title: "A Waveset Oscillator With Memory",
@@ -11,7 +11,6 @@ export const meta: PostMeta = {
   description: "An oscillator that splits its own output into wavesets and decides, one waveset at a time, whether to repeat, reverse, drop or replace it.",
 };
 
-const link = "text-[var(--post-accent)] hover:underline";
 
 export default function Post() {
   return (
@@ -21,12 +20,12 @@ export default function Post() {
         filters and effects. I've been working on an oscillator that edits its own output as it goes, based on
         waveset distortion as Trevor Wishart describes it in <em>Audible Design</em> (1994) and as it's implemented in
         the{' '}
-        <a href="https://www.composersdesktop.com/" target="_blank" rel="noreferrer" className={link}>Composers Desktop Project</a>.
+        <TextLink href="https://www.composersdesktop.com/">Composers Desktop Project</TextLink>.
       </p>
 
       <p>
         A waveset is the stretch of signal between two consecutive upward zero crossings (there's a longer
-        explanation in the <Link to="/archive/wavesets" className={link}>waveset distortion</Link> post). The
+        explanation in the <TextLink to="/archive/wavesets">waveset distortion</TextLink> post). The
         oscillator watches its own output for those crossings, and each time one completes a waveset it makes a
         decision about what to do with it:
       </p>
@@ -40,9 +39,9 @@ export default function Post() {
 
       <p>
         The replace step borrows from Nathan Ho's{' '}
-        <a href="https://nathanho.me/posts/wavesets-clustering/" target="_blank" rel="noreferrer" className={link}>
+        <TextLink href="https://nathanho.me/posts/wavesets-clustering/">
           Audio Effects with Wavesets and K-Means Clustering
-        </a>
+        </TextLink>
         , which does the same thing to recorded audio. Here it's applied to the oscillator's own output, so material
         from earlier in a note can come back later in it.
       </p>

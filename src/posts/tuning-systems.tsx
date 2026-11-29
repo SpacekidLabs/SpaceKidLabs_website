@@ -1,8 +1,9 @@
-import { Link } from 'react-router-dom';
 import { lazyLab } from '../lib/lazyNamed';
 import { RatioItem } from '../components/archive/ToneTables';
 import { useToneEngine } from '../components/archive/useToneEngine';
 import type { PostMeta } from './types';
+import { ButtonLink } from '../components/ui/Button';
+import { TextLink } from '../components/ui/Button';
 
 const TuningComparator = lazyLab(() => import('../components/TuningComparator'), 'TuningComparator');
 
@@ -16,7 +17,6 @@ export const meta: PostMeta = {
   description: "How 31, 22 and 41 EDO, the Bohlen-Pierce scale and just intonation approximate simple frequency ratios, with playable intervals.",
 };
 
-const link = "text-[var(--post-accent)] hover:underline";
 
 export default function Post() {
   // Sound stops automatically when the post is closed (the hook cleans up on unmount).
@@ -93,7 +93,7 @@ export default function Post() {
 
       <div className="bg-[#111] p-4 border border-zinc-800 flex items-center justify-between rounded-sm">
         <div className="font-mono text-sm text-zinc-400">31edo.scl</div>
-        <a href="/scales/31edo.scl" download className="font-mono text-xs text-accent-orange hover:text-white transition-colors flex items-center gap-2 border border-accent-orange/30 px-3 py-1 bg-accent-orange/10 hover:bg-accent-orange/20 rounded-sm">DOWNLOAD (.SCL)</a>
+        <ButtonLink href="/scales/31edo.scl" download variant="secondary" size="sm" accent="orange">Download (.scl)</ButtonLink>
       </div>
 
       <h3 className="text-white font-display font-medium text-lg pt-2">22 EDO</h3>
@@ -151,7 +151,7 @@ export default function Post() {
 
       <div className="bg-[#111] p-4 border border-zinc-800 flex items-center justify-between rounded-sm">
         <div className="font-mono text-sm text-zinc-400">22edo.scl</div>
-        <a href="/scales/22edo.scl" download className="font-mono text-xs text-accent-cyan hover:text-white transition-colors flex items-center gap-2 border border-accent-cyan/30 px-3 py-1 bg-accent-cyan/10 hover:bg-accent-cyan/20 rounded-sm">DOWNLOAD (.SCL)</a>
+        <ButtonLink href="/scales/22edo.scl" download variant="secondary" size="sm" accent="cyan">Download (.scl)</ButtonLink>
       </div>
 
       <h3 className="text-white font-display font-medium text-lg pt-2">41 EDO</h3>
@@ -249,7 +249,7 @@ export default function Post() {
 
       <div className="bg-[#111] p-4 border border-zinc-800 flex items-center justify-between rounded-sm">
         <div className="font-mono text-sm text-zinc-400">41edo.scl</div>
-        <a href="/scales/41edo.scl" download className="font-mono text-xs text-brand-orange hover:text-white transition-colors flex items-center gap-2 border border-brand-orange/30 px-3 py-1 bg-brand-orange/10 hover:bg-brand-orange/20 rounded-sm">DOWNLOAD (.SCL)</a>
+        <ButtonLink href="/scales/41edo.scl" download variant="secondary" size="sm" accent="brand-orange">Download (.scl)</ButtonLink>
       </div>
 
       <h3 className="text-white font-display font-medium text-lg pt-2">Bohlen-Pierce Scale</h3>
@@ -312,7 +312,7 @@ export default function Post() {
 
       <div className="bg-[#111] p-4 border border-zinc-800 flex items-center justify-between rounded-sm">
         <div className="font-mono text-sm text-zinc-400">bohlen_pierce.scl</div>
-        <a href="/scales/bohlen_pierce.scl" download className="font-mono text-xs text-accent-rose hover:text-white transition-colors flex items-center gap-2 border border-accent-rose/30 px-3 py-1 bg-accent-rose/10 hover:bg-accent-rose/20 rounded-sm">DOWNLOAD (.SCL)</a>
+        <ButtonLink href="/scales/bohlen_pierce.scl" download variant="secondary" size="sm" accent="rose">Download (.scl)</ButtonLink>
       </div>
 
       <h3 className="text-white font-display font-medium text-lg pt-2">Just Intonation</h3>
@@ -426,9 +426,9 @@ export default function Post() {
         I don't really think of these tunings as alternatives to 12 EDO any more. Each one organises tension and
         release in its own way. If you've only worked in 12 EDO, my suggestion is to load one of them into a synth
         that reads Scala files, play some simple chords, and stay with it for a while before trying to write
-        anything. The <a href="https://www.huygens-fokker.org/scala/" target="_blank" rel="noreferrer" className={link}>Scala</a> 
+        anything. The <TextLink href="https://www.huygens-fokker.org/scala/">Scala</TextLink> 
         site has a large free archive of scale files, and 
-        <Link to="/archive/microtonal-software" className={link}>Microtonal Software and Synths</Link> lists synths that
+        <TextLink to="/archive/microtonal-software">Microtonal Software and Synths</TextLink> lists synths that
         can load them.
       </p>
 

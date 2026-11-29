@@ -1,5 +1,6 @@
 import { lazyLab } from '../lib/lazyNamed';
 import type { PostMeta } from './types';
+import { TextLink } from '../components/ui/Button';
 
 const WaveguidePlayground = lazyLab(() => import('../components/WaveguidePlayground'), 'WaveguidePlayground');
 const ImpossibleInstruments = lazyLab(() => import('../components/ImpossibleInstruments'), 'ImpossibleInstruments');
@@ -14,7 +15,6 @@ export const meta: PostMeta = {
   description: "The basic parts of physical modeling synthesis, an exciter, a resonator and damping, can be built from delays, filters and feedback in any DAW.",
 };
 
-const link = "text-[var(--post-accent)] hover:underline";
 
 export default function Post() {
   return (
@@ -43,13 +43,13 @@ export default function Post() {
         gets a little darker and quieter, and the noise settles into a plucked tone at a pitch of about f<sub>s</sub>{' '}
         / (N + ½), where f<sub>s</sub> is the sample rate. Julius O. Smith later showed it to be a simplified case of
         the digital waveguide; his book{' '}
-        <a href="https://ccrma.stanford.edu/~jos/pasp/" target="_blank" rel="noreferrer" className={link}>
+        <TextLink href="https://ccrma.stanford.edu/~jos/pasp/">
           Physical Audio Signal Processing
-        </a>{' '}
+        </TextLink>{' '}
         has a{' '}
-        <a href="https://ccrma.stanford.edu/~jos/pasp/Karplus_Strong_Algorithm.html" target="_blank" rel="noreferrer" className={link}>
+        <TextLink href="https://ccrma.stanford.edu/~jos/pasp/Karplus_Strong_Algorithm.html">
           clear section on it
-        </a>.
+        </TextLink>.
       </p>
 
       <p>

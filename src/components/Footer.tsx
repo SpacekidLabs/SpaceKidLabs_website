@@ -1,6 +1,7 @@
 import { Link } from 'react-router-dom';
 import { Github, Youtube, Cloud, Headphones, Instagram } from 'lucide-react';
 import { Eyebrow } from './ui/Heading';
+import { TextLink } from './ui/Button';
 
 export function Footer() {
   return (
@@ -21,7 +22,7 @@ export function Footer() {
             </p>
           </div>
           <p className="text-zinc-500 font-mono text-xs">
-            {'>'} SYSTEM_MSG: <a href="/#contact" className="text-brand-orange hover:underline">send a message</a>
+            {'>'} SYSTEM_MSG: <TextLink href="/#contact">send a message</TextLink>
           </p>
         </div>
         
