@@ -23,6 +23,7 @@ import { cloudflareAnalytics, type AnalyticsEnv } from './analytics';
 import { eventCounts } from './events';
 import { commentIssue, IssueError, listAllIssues, listIssues, ownRepo, readIssue, saveIssue } from './issues';
 import { momentum } from './momentum';
+import { MilestoneError, milestoneOverview, repoMilestones, saveMilestone, setIssueMilestone } from './milestones';
 import { ensureLabels, FocusError, latestReview, setFocusLabels, todayPick } from './focus';
 import {
   callback as driveCallback, connectUrl, disconnect as driveDisconnect, downloadFile, DriveError, driveStatus, folderIsPublic,
@@ -870,6 +871,18 @@ export async function handleDev(request: Request, rawEnv: DevEnv, pathname: stri
         return json(200, action === 'issue-save' ? await saveIssue(rest, repo, input) : await commentIssue(rest, repo, input));
       }
     }
+    if (action === 'milestones' && method === 'GET') {
+      const name = url.searchParams.get('repo');
+      return json(200, name ? await repoMilestones((m, p, b) => pg.rest(m, p, b), ownRepo(name, owner)) : await milestoneOverview((q, v) => pg.graphql(q, v), owner));
+    }
+    if (action === 'milestone-save' && method === 'POST') {
+      const input = (await request.json().catch(() => ({}))) as Record<string, unknown>;
+      return json(200, await saveMilestone((m, p, b) => pg.rest(m, p, b), ownRepo(input.repo, owner), input));
+    }
+    if (action === 'milestone-assign' && method === 'POST') {
+      const input = (await request.json().catch(() => ({}))) as { repo: string; issues: number[]; milestone: number | string | null };
+      return json(200, await setIssueMilestone((m, p, b) => pg.rest(m, p, b), ownRepo(input.repo, owner), (input.issues ?? []).map(Number), input.milestone ?? null));
+    }
     if (action === 'today' && method === 'GET') {
       const exclude = (url.searchParams.get('exclude') ?? '').split(',').filter(Boolean).slice(0, 50);
       return json(200, await todayPick((m, p, b) => pg.rest(m, p, b), owner, 3, exclude));
@@ -904,7 +917,7 @@ export async function handleDev(request: Request, rawEnv: DevEnv, pathname: stri
     if (action === 'samples' && method === 'POST') return json(200, await saveSamples(request, gh));
     if (action === 'post' && method === 'POST') return json(200, await savePost(request, gh));
   } catch (err) {
-    if (err instanceof HttpError || err instanceof IssueError || err instanceof IdeaError || err instanceof FocusError) return json(err.status, { error: err.message });
+    if (err instanceof HttpError || err instanceof IssueError || err instanceof IdeaError || err instanceof FocusError || err instanceof MilestoneError) return json(err.status, { error: err.message });
     // Errors from content.ts are input problems with plain messages; anything else stays in the log.
     const message = err instanceof Error ? err.message : String(err);
     console.error('Dev dashboard:', message);

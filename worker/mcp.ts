@@ -21,6 +21,7 @@ import { momentum, type MomentumEvent } from './momentum';
 import { releaseNotes, releases, SKIP, ShipError, tickPromo } from './ship';
 import { closeIssues, ensureLabels, focusLabels, FocusError, latestReview, saveReview, setFocusLabels, staleIssues, todayPick } from './focus';
 import { DriveError, listReleases } from './drive';
+import { MilestoneError, milestoneOverview, repoMilestones, saveMilestone, setIssueMilestone } from './milestones';
 import { commentIssue, IssueError, listAllIssues, listIssues, ownRepo, readIssue, saveIssue, type Rest } from './issues';
 import { githubStats, projects } from './stats';
 import { cloudflareAnalytics } from './analytics';
@@ -38,7 +39,7 @@ async function run(fn: () => Promise<unknown>): Promise<Result> {
     return ok(await fn());
   } catch (err) {
     const known = err instanceof HttpError || err instanceof IssueError || err instanceof IdeaError || err instanceof DriveError
-      || err instanceof MessageError || err instanceof ShipError || err instanceof FocusError;
+      || err instanceof MessageError || err instanceof ShipError || err instanceof FocusError || err instanceof MilestoneError;
     const message = err instanceof Error ? err.message : String(err);
     if (!known) console.error('MCP tool:', message);
     return { content: [{ type: 'text', text: message.slice(0, 500) }], isError: true };
@@ -261,6 +262,45 @@ export function buildServer(rawEnv: DevEnv): McpServer {
     for (const i of issues) ownRepo(i.repo, owner);
     return closeIssues(rest, owner, issues, reason ?? 'not_planned', comment);
   }));
+
+  // ---------- Milestones (roadmap) ----------
+
+  server.registerTool('list_milestones', {
+    title: 'Roadmap: milestones',
+    description:
+      'Without repo: the open milestones of every active project (title, due date, open/closed issue counts), next one first. ' +
+      'With repo: all of that project\'s milestones with their issues, plus the open issues that have no milestone yet. ' +
+      'The next milestone is the open one due soonest (or the oldest, without due dates).',
+    inputSchema: { repo: z.string().optional().describe('Repository name, e.g. "squigs"') },
+    annotations: READ,
+  }, ({ repo }) => run(() => (repo ? repoMilestones(rest, ownRepo(repo, owner)) : milestoneOverview((q, v) => pg.graphql(q, v), owner))));
+
+  server.registerTool('save_milestone', {
+    title: 'Create or edit a milestone',
+    description:
+      'Creates a milestone (no number) or edits one. Name release milestones by version ("0.7.0"); a project with no ' +
+      'release planned gets "next". Closing a milestone marks that release done.',
+    inputSchema: {
+      repo: z.string(),
+      number: z.number().int().positive().optional().describe('To edit; leave out to create'),
+      title: z.string().min(1).max(100).optional(),
+      description: z.string().max(5000).optional(),
+      due: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).nullable().optional().describe('YYYY-MM-DD; null removes it'),
+      state: z.enum(['open', 'closed']).optional(),
+    },
+    annotations: WRITE,
+  }, input => run(() => saveMilestone(rest, ownRepo(input.repo, owner), input)));
+
+  server.registerTool('set_issue_milestone', {
+    title: 'Put issues in a milestone',
+    description: 'Assigns issues of one project to a milestone, by title or number; null takes them out of their milestone.',
+    inputSchema: {
+      repo: z.string(),
+      issues: z.array(z.number().int().positive()).min(1).max(100),
+      milestone: z.union([z.string().min(1), z.number().int().positive()]).nullable(),
+    },
+    annotations: { ...WRITE, idempotentHint: true },
+  }, ({ repo, issues, milestone }) => run(() => setIssueMilestone(rest, ownRepo(repo, owner), issues, milestone)));
 
   // ---------- Website ----------
 

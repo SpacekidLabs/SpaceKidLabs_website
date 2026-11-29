@@ -4,6 +4,7 @@ import { cn } from '../../lib/utils';
 import { api } from '../../lib/devApi';
 import { input } from './ui';
 import { ago, card, errorOf, heading, Problem, RepoPanels, Stat, type Stats } from './RepoPanels';
+import { NextMilestone, RoadmapPanel, useMilestoneOverview, type Milestone } from './Milestones';
 import { KINDS, kindOf, LANGUAGE_COLORS, useProjects, type Project } from './useProjects';
 
 /**
@@ -23,7 +24,7 @@ function LanguageDot({ language }: { language: string | null }) {
   );
 }
 
-function ProjectCard({ p, onOpen }: { p: Project; onOpen: () => void; key?: string }) {
+function ProjectCard({ p, milestones, onOpen }: { p: Project; milestones?: Milestone[]; onOpen: () => void; key?: string }) {
   const fresh = Date.now() - new Date(p.pushedAt).getTime() < WEEK;
   return (
     <button type="button" onClick={onOpen}
@@ -35,6 +36,7 @@ function ProjectCard({ p, onOpen }: { p: Project; onOpen: () => void; key?: stri
         {fresh && <span className="ml-auto w-1.5 h-1.5 rounded-full bg-emerald-400 shrink-0" aria-label="pushed this week" title="Pushed this week" />}
       </span>
       <span className="text-xs text-zinc-400 leading-relaxed line-clamp-2 min-h-[2.5em]">{p.description || 'No description.'}</span>
+      {milestones?.[0] && <NextMilestone m={milestones[0]} more={milestones.length - 1} />}
       <span className="mt-auto flex flex-wrap items-center gap-x-3 gap-y-1 font-mono text-[10px] text-zinc-500">
         <LanguageDot language={p.language} />
         <span>{ago(p.pushedAt)}</span>
@@ -45,7 +47,7 @@ function ProjectCard({ p, onOpen }: { p: Project; onOpen: () => void; key?: stri
   );
 }
 
-function ProjectDetail({ p, site, onBack, onIssues }: { p: Project; site: string; onBack: () => void; onIssues: () => void }) {
+function ProjectDetail({ p, site, onBack, onIssues, onRoadmap }: { p: Project; site: string; onBack: () => void; onIssues: () => void; onRoadmap: () => void }) {
   const [stats, setStats] = useState<Stats | null>(null);
   const [error, setError] = useState('');
   useEffect(() => {
@@ -75,6 +77,7 @@ function ProjectDetail({ p, site, onBack, onIssues }: { p: Project; site: string
         </p>
         {p.name === site && <p className="text-xs text-zinc-500">This is the website. Its traffic and content are in Website → Overview.</p>}
       </header>
+      <RoadmapPanel repo={p.name} repoUrl={p.url} onChanged={onRoadmap} />
       {error ? <Problem text={error} /> : <RepoPanels stats={stats} repoUrl={p.url} onIssues={onIssues} />}
     </div>
   );
@@ -83,6 +86,8 @@ function ProjectDetail({ p, site, onBack, onIssues }: { p: Project; site: string
 export function ProjectsTab({ open, onOpen, onIssues }: { open: string; onOpen: (name: string) => void; onIssues: (repo: string) => void }) {
   const [reload, setReload] = useState(0);
   const { data, error } = useProjects(reload);
+  const [msReload, setMsReload] = useState(0);
+  const milestones = useMilestoneOverview(reload + msReload);
   const [query, setQuery] = useState('');
   const [visibility, setVisibility] = useState<'all' | 'public' | 'private'>('all');
   const [showArchived, setShowArchived] = useState(false);
@@ -101,7 +106,7 @@ export function ProjectsTab({ open, onOpen, onIssues }: { open: string; onOpen: 
   if (!data.ok) return <Problem text={errorOf(data)} />;
 
   const selected = open ? items.find(p => p.name === open) : undefined;
-  if (open && selected) return <ProjectDetail p={selected} site={data.site} onBack={() => onOpen('')} onIssues={() => onIssues(selected.name)} />;
+  if (open && selected) return <ProjectDetail p={selected} site={data.site} onBack={() => onOpen('')} onIssues={() => onIssues(selected.name)} onRoadmap={() => setMsReload(n => n + 1)} />;
 
   const active = items.filter(p => !p.archived && Date.now() - new Date(p.pushedAt).getTime() < WEEK).length;
   const openCount = items.reduce((n, p) => n + p.openIssues, 0);
@@ -119,6 +124,7 @@ export function ProjectsTab({ open, onOpen, onIssues }: { open: string; onOpen: 
         </p>
       )}
       {open && !selected && <Problem text={`No project called "${open}".`} />}
+      {milestones.error && <Problem text={`Milestones: ${milestones.error}`} />}
 
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
         <Stat label="Projects" value={items.filter(p => !p.archived).length} detail={`${items.filter(p => p.private).length} private · ${items.filter(p => !p.private).length} public`} />
@@ -154,7 +160,7 @@ export function ProjectsTab({ open, onOpen, onIssues }: { open: string; onOpen: 
         <section key={g.id}>
           <h2 className={heading}>{g.name} · {g.list.length}</h2>
           <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-3">
-            {g.list.map(p => <ProjectCard key={p.name} p={p} onOpen={() => onOpen(p.name)} />)}
+            {g.list.map(p => <ProjectCard key={p.name} p={p} milestones={milestones.repos?.[p.name]} onOpen={() => onOpen(p.name)} />)}
           </div>
         </section>
       ))}
