@@ -644,7 +644,8 @@ export function buildServer(rawEnv: DevEnv): McpServer {
     description:
       'Everything needed to sort the inbox in one go: the waiting ideas (oldest first, with tags, project and files), tags in use, your ' +
       'projects, and ideas that look like duplicates. Next: read files where an idea is unclear (read_idea_file), then show the user ONE ' +
-      'table proposing, for each idea, an action (issue in <repo> / sketch / post / bin / keep / merge into <id>) with a title and tags. ' +
+      'table proposing, for each idea, an action (issue in <repo> / sketch / post / bin / keep / merge into <id>) with a title, tags and ' +
+      'the project it belongs to (a repository name from `projects`, or none when it fits no project); the /dev board groups ideas by project. ' +
       'Call apply_triage only after the user approves, with their changes.',
     inputSchema: { limit: z.number().int().min(1).max(100).optional().describe('Default: 30 oldest') },
     annotations: READ,
@@ -668,7 +669,7 @@ export function buildServer(rawEnv: DevEnv): McpServer {
       ideas: ideas.map(ideaOut), tagsInUse: r.tags,
       projects: p.ok ? p.items.filter(x => !x.archived && !x.fork).map(x => ({ name: x.name, description: x.description })) : `unavailable: ${p.error}`,
       possibleDuplicates: similar,
-      actions: 'issue (repo, title, text?, size?, priority?) · sketch (title, text?, tags?) · post (title, text = the full post) · bin · keep (tags?, project?) · merge (into)',
+      actions: 'issue (repo, title, text?, size?, priority?) · sketch (title, text?, tags?) · post (title, text = the full post) · bin · keep (tags?, project?) · merge (into). Every action takes project?',
     };
   }));
 

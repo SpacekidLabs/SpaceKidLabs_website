@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState, type ClipboardEvent, type DragEvent, type KeyboardEvent, type ReactNode } from 'react';
 import { PhoneCapture } from './PhoneCapture';
+import { IdeasBoard } from './IdeasBoard';
 import { Link } from 'react-router-dom';
 import { ArrowUpRight, Combine, FileText, Github, Lightbulb, Mic, Paperclip, Pencil, RotateCcw, Square, Trash2, X } from 'lucide-react';
 import { cn } from '../../lib/utils';
@@ -31,6 +32,7 @@ export interface PostHandoff { id: string; title: string; body: string }
 
 const MAX_FILE = 25_000_000;
 const DAY = 86_400_000;
+const VIEW_KEY = 'dev-ideas-view';
 
 export const fileUrl = (id: string) => `/api/dev/idea-file?id=${encodeURIComponent(id)}`;
 
@@ -279,7 +281,7 @@ function IdeaCard({ idea, projects, site, onChange, onPost, others, knownTags, o
   const action = 'inline-flex items-center gap-1.5 px-2.5 py-1.5 font-mono text-[11px] uppercase tracking-widest border border-zinc-800 text-zinc-400 hover:text-white hover:border-zinc-600 disabled:opacity-40 transition-colors';
 
   return (
-    <li className={cn('border bg-zinc-950/40 p-4', idea.status === 'inbox' && age > 14 * DAY ? 'border-amber-900/60' : 'border-zinc-900')}>
+    <li id={`idea-${idea.id}`} className={cn('border bg-zinc-950/40 p-4 scroll-mt-24', idea.status === 'inbox' && age > 14 * DAY ? 'border-amber-900/60' : 'border-zinc-900')}>
       <div className="flex items-center gap-2 font-mono text-[10px] uppercase tracking-widest text-zinc-500 mb-2">
         <span className={cn(idea.status === 'inbox' && age > 14 * DAY && 'text-amber-400')} title={new Date(idea.created).toLocaleString()}>{ago(idea.created)}</span>
         {idea.project && <span className="px-1.5 py-0.5 border border-zinc-800 text-zinc-300 normal-case tracking-normal">{idea.project}</span>}
@@ -417,6 +419,9 @@ export function LaunchpadTab({ onPost, onIssues, onShip, onMessages, onSamples, 
   const [data, setData] = useState<ListResult | null>(null);
   const [error, setError] = useState('');
   const [tag, setTag] = useState('');
+  const [view, setViewState] = useState<'list' | 'board'>(() => (localStorage.getItem(VIEW_KEY) === 'board' ? 'board' : 'list'));
+  const setView = (v: 'list' | 'board') => { setViewState(v); localStorage.setItem(VIEW_KEY, v); };
+  const [focus, setFocus] = useState('');
   const { data: projectData } = useProjects();
 
   const projects = useMemo(
@@ -430,6 +435,17 @@ export function LaunchpadTab({ onPost, onIssues, onShip, onMessages, onSamples, 
   /** After anything you do: the list, and the streak (which may cheer). */
   const changed = () => { load(); momentum.reload(); };
   useEffect(() => { setData(null); setTag(''); load(status); }, [status]);
+  // Opening a card from the board: switch to the list, then scroll to it and flash it.
+  useEffect(() => {
+    if (!focus || view !== 'list') return;
+    const el = document.getElementById(`idea-${focus}`);
+    el?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    el?.classList.add('ring-1', 'ring-brand-orange');
+    const t = setTimeout(() => { el?.classList.remove('ring-1', 'ring-brand-orange'); setFocus(''); }, 1600);
+    return () => clearTimeout(t);
+  }, [focus, view]);
+  const moveIdea = (id: string, project: string | null) =>
+    postJson('idea-update', { id, project }).then(() => load()).catch(e => setError(errorText(e)));
   const shown = data ? (tag ? data.ideas.filter(i => i.tags.includes(tag)) : data.ideas) : [];
   const knownTags = data?.tags.map(t => t.tag) ?? [];
 
@@ -466,6 +482,15 @@ export function LaunchpadTab({ onPost, onIssues, onShip, onMessages, onSamples, 
             </h2>
             {nudge && <p className="mt-1 font-mono text-xs">{nudge}</p>}
           </div>
+          <div className="flex flex-wrap gap-3">
+          <div role="group" aria-label="View" className="flex gap-1 font-mono text-[11px] uppercase tracking-widest">
+            {(['list', 'board'] as const).map(v => (
+              <button key={v} type="button" aria-pressed={view === v} onClick={() => setView(v)}
+                className={cn('px-3 py-1.5 border transition-colors', view === v ? 'border-brand-orange text-brand-orange bg-brand-orange/10' : 'border-zinc-800 text-zinc-400 hover:text-white')}>
+                {v}
+              </button>
+            ))}
+          </div>
           <div role="group" aria-label="Show" className="flex gap-1 font-mono text-[11px] uppercase tracking-widest">
             {(['inbox', 'promoted', 'binned'] as const).map(s => (
               <button key={s} type="button" aria-pressed={status === s} onClick={() => setStatus(s)}
@@ -473,6 +498,7 @@ export function LaunchpadTab({ onPost, onIssues, onShip, onMessages, onSamples, 
                 {s} {data ? `(${data.count[s]})` : ''}
               </button>
             ))}
+          </div>
           </div>
         </div>
 
@@ -493,6 +519,8 @@ export function LaunchpadTab({ onPost, onIssues, onShip, onMessages, onSamples, 
             <p className="text-sm text-zinc-500 border border-dashed border-zinc-800 px-4 py-8 text-center">
               {status === 'inbox' ? 'Nothing waiting.' : status === 'promoted' ? 'Nothing promoted yet.' : 'The bin is empty.'}
             </p>
+          ) : view === 'board' ? (
+            <IdeasBoard ideas={shown} projects={projects} onMove={moveIdea} onOpen={id => { setView('list'); setFocus(id); }} />
           ) : (
             <ul className="space-y-3">
               {shown.map(i => (
