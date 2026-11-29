@@ -36,7 +36,7 @@ export default function Post() {
         Most of the character comes from treating the splicer as an instrument rather than a utility:
       </p>
 
-      <ul className="list-disc pl-6 space-y-1.5 text-zinc-400 marker:text-[#ffaa00]/60">
+      <ul className="list-disc pl-6 space-y-1.5 text-zinc-400 marker:text-brand-orange/60">
         <li><span className="text-zinc-200">Shape.</span> A sine weaves the two sources together smoothly; a pulse cuts between them.</li>
         <li><span className="text-zinc-200">Pulse width.</span> The duty cycle sets how much of each cycle goes to A and how much to B, which changes both their balance and the splicer's harmonic content (anything other than 50% adds even harmonics).</li>
         <li><span className="text-zinc-200">Rate.</span> From sub-audio stutter to audio-rate timbre.</li>

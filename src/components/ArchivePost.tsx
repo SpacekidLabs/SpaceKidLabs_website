@@ -25,7 +25,7 @@ export function ArchivePost({
   title, 
   children, 
   index, 
-  accentColor = '#ff8c00', 
+  accentColor = '#ffaa00', 
   isSpecial = false, 
   onOpenChange,
   slug,

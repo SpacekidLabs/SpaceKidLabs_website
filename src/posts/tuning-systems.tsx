@@ -249,7 +249,7 @@ export default function Post() {
 
       <div className="bg-[#111] p-4 border border-zinc-800 flex items-center justify-between rounded-sm">
         <div className="font-mono text-sm text-zinc-400">41edo.scl</div>
-        <a href="/scales/41edo.scl" download className="font-mono text-xs text-[#ffaa00] hover:text-white transition-colors flex items-center gap-2 border border-[#ffaa00]/30 px-3 py-1 bg-[#ffaa00]/10 hover:bg-[#ffaa00]/20 rounded-sm">DOWNLOAD (.SCL)</a>
+        <a href="/scales/41edo.scl" download className="font-mono text-xs text-brand-orange hover:text-white transition-colors flex items-center gap-2 border border-brand-orange/30 px-3 py-1 bg-brand-orange/10 hover:bg-brand-orange/20 rounded-sm">DOWNLOAD (.SCL)</a>
       </div>
 
       <h3 className="text-white font-display font-medium text-lg pt-2">Bohlen-Pierce Scale</h3>

@@ -367,11 +367,11 @@ export function MusicalCalculators() {
           {/* Time stretch / Sample rate resample pitch shift */}
           <div className="p-4 bg-black/40 border border-zinc-900/85 rounded-sm relative">
             <div className="absolute top-2 right-3 font-mono text-[8px] text-zinc-650 flex items-center gap-1.5">
-              <RotateCw className="w-3 h-3 text-[#ffaa00]" /> 12 × LOG2(RATIO)
+              <RotateCw className="w-3 h-3 text-brand-orange" /> 12 × LOG2(RATIO)
             </div>
 
             <h4 className="font-mono text-xs font-bold text-white uppercase tracking-wider mb-4 flex items-center gap-2">
-              <span className="w-1.5 h-1.5 bg-[#ffaa00] rounded-full" />
+              <span className="w-1.5 h-1.5 bg-brand-orange rounded-full" />
               Resample to a New Tempo
             </h4>
 
@@ -389,7 +389,7 @@ export function MusicalCalculators() {
                   max="300"
                   value={origBpm}
                   onChange={(e) => setOrigBpm(Math.max(30, parseInt(e.target.value) || 120))}
-                  className="w-full bg-black border border-zinc-850 p-2 font-mono text-xs text-center text-[#ffaa00] focus:border-[#ffaa00] focus:outline-none"
+                  className="w-full bg-black border border-zinc-850 p-2 font-mono text-xs text-center text-brand-orange focus:border-brand-orange focus:outline-none"
                 />
               </div>
               <div>
@@ -401,7 +401,7 @@ export function MusicalCalculators() {
                   max="300"
                   value={targetBpm}
                   onChange={(e) => setTargetBpm(Math.max(30, parseInt(e.target.value) || 140))}
-                  className="w-full bg-black border border-zinc-850 p-2 font-mono text-xs text-center text-[#ffaa00] focus:border-[#ffaa00] focus:outline-none"
+                  className="w-full bg-black border border-zinc-850 p-2 font-mono text-xs text-center text-brand-orange focus:border-brand-orange focus:outline-none"
                 />
               </div>
             </div>
@@ -413,7 +413,7 @@ export function MusicalCalculators() {
               </div>
               <div className="flex justify-between border-b border-zinc-900/50 pb-1.5">
                 <span>Pitch shift:</span>
-                <span className="text-[#ffaa00] font-bold">
+                <span className="text-brand-orange font-bold">
                   {semitoneShift >= 0 ? '+' : ''}{semitoneShift.toFixed(2)} semitones
                 </span>
               </div>

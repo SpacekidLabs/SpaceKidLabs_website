@@ -786,7 +786,7 @@ export function DatabendJpg() {
           <div className="space-y-1.5">
             <div className="flex justify-between items-baseline font-mono text-[9px] text-zinc-500 uppercase tracking-wider font-bold">
               <span>Sine Wobble</span>
-              <span className="text-[#ffaa00] font-bold">{waveDistortion}px</span>
+              <span className="text-brand-orange font-bold">{waveDistortion}px</span>
             </div>
             <input 
               aria-label="Sine Wobble"
@@ -795,7 +795,7 @@ export function DatabendJpg() {
               max="50"
               value={waveDistortion}
               onChange={(e) => handleParamChange(() => setWaveDistortion(parseInt(e.target.value)))}
-              className="w-full h-1 bg-zinc-900 accent-[#ffaa00] cursor-pointer rounded"
+              className="w-full h-1 bg-zinc-900 accent-brand-orange cursor-pointer rounded"
             />
             <span className="block text-[8px] text-zinc-600 font-mono">Bends rows sideways along sine waves, by up to 1.5× this value in px.</span>
           </div>

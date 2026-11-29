@@ -132,7 +132,7 @@ export function WaveguidePlayground() {
       ctx.shadowBlur = 0; // reset
 
       // Draw bridge termination boundary pins
-      ctx.fillStyle = nonlinearType === 'none' ? '#ef4444' : '#ff8c00';
+      ctx.fillStyle = nonlinearType === 'none' ? '#ef4444' : '#ffaa00';
       ctx.beginPath();
       ctx.arc(10, h / 2, 3, 0, Math.PI * 2);
       ctx.arc(w - 10, h / 2, 3, 0, Math.PI * 2);
@@ -301,12 +301,12 @@ export function WaveguidePlayground() {
   return (
     <div className="border border-zinc-800 bg-[#0c0c0e] p-5 md:p-8 rounded-sm relative overflow-hidden mt-8">
       {/* Background ambient neon styling */}
-      <div className="absolute top-0 right-0 left-0 h-[2px] bg-gradient-to-r from-transparent via-[#ffaa00]/30 to-transparent" />
+      <div className="absolute top-0 right-0 left-0 h-[2px] bg-gradient-to-r from-transparent via-brand-orange/30 to-transparent" />
 
       {/* 1. INTERACTIVE DSP FLOWCHART / ARCHITECTURE SCHEMATIC */}
       <div className="mb-8">
         <div className="flex items-center justify-between mb-3 border-b border-zinc-900 pb-2">
-          <span className="font-mono text-[9px] uppercase tracking-widest text-[#ffaa00] flex items-center gap-1.5">
+          <span className="font-mono text-[9px] uppercase tracking-widest text-brand-orange flex items-center gap-1.5">
             <Sparkles className="w-3.5 h-3.5" /> Karplus-Strong block diagram
           </span>
           <span className="font-mono text-[8px] text-zinc-500 uppercase tracking-widest hidden sm:inline">
@@ -322,13 +322,13 @@ export function WaveguidePlayground() {
             onClick={() => setActiveNode('excitation')}
             className={`flex-1 w-full md:w-auto relative border p-3 rounded-sm transition-all text-left ${
               activeNode === 'excitation' 
-                ? 'border-[#ffaa00]/80 bg-[#ffaa00]/10 shadow-[0_0_12px_rgba(255,170,0,0.15)]' 
+                ? 'border-brand-orange/80 bg-brand-orange/10 shadow-[0_0_12px_rgba(255,170,0,0.15)]' 
                 : 'border-zinc-850 bg-zinc-950/40 hover:border-zinc-700'
             }`}
           >
             <div className={`absolute top-0 right-0 h-1 w-8 rounded-r-sm ${isPlucking ? 'bg-amber-400 animate-ping' : ''}`} />
             <div className="flex items-center gap-2 mb-1">
-              <Zap className={`w-3.5 h-3.5 ${activeNode === 'excitation' ? 'text-[#ffaa00]' : 'text-zinc-500'}`} />
+              <Zap className={`w-3.5 h-3.5 ${activeNode === 'excitation' ? 'text-brand-orange' : 'text-zinc-500'}`} />
               <span className="font-mono text-[9.5px] uppercase tracking-wider text-white font-semibold">1. Excitation</span>
             </div>
             <p className="font-mono text-[8px] text-zinc-500 capitalize">{excitationType} burst</p>
@@ -342,12 +342,12 @@ export function WaveguidePlayground() {
             onClick={() => setActiveNode('delay')}
             className={`flex-1 w-full md:w-auto relative border p-3 rounded-sm transition-all text-left ${
               activeNode === 'delay' 
-                ? 'border-[#ffaa00]/80 bg-[#ffaa00]/10 shadow-[0_0_12px_rgba(255,170,0,0.15)]' 
+                ? 'border-brand-orange/80 bg-brand-orange/10 shadow-[0_0_12px_rgba(255,170,0,0.15)]' 
                 : 'border-zinc-850 bg-zinc-950/40 hover:border-zinc-700'
             }`}
           >
             <div className="flex items-center gap-2 mb-1">
-              <Cpu className={`w-3.5 h-3.5 ${activeNode === 'delay' ? 'text-[#ffaa00]' : 'text-zinc-500'}`} />
+              <Cpu className={`w-3.5 h-3.5 ${activeNode === 'delay' ? 'text-brand-orange' : 'text-zinc-500'}`} />
               <span className="font-mono text-[9.5px] uppercase tracking-wider text-white font-semibold">2. Delay line</span>
             </div>
             <p className="font-mono text-[8px] text-zinc-500">{Math.floor(44100 / pitch)} samples at 44.1 kHz</p>
@@ -361,12 +361,12 @@ export function WaveguidePlayground() {
             onClick={() => setActiveNode('filter')}
             className={`flex-1 w-full md:w-auto relative border p-3 rounded-sm transition-all text-left ${
               activeNode === 'filter' 
-                ? 'border-[#ffaa00]/80 bg-[#ffaa00]/10 shadow-[0_0_12px_rgba(255,170,0,0.15)]' 
+                ? 'border-brand-orange/80 bg-brand-orange/10 shadow-[0_0_12px_rgba(255,170,0,0.15)]' 
                 : 'border-zinc-850 bg-zinc-950/40 hover:border-zinc-700'
             }`}
           >
             <div className="flex items-center gap-2 mb-1">
-              <Filter className={`w-3.5 h-3.5 ${activeNode === 'filter' ? 'text-[#ffaa00]' : 'text-zinc-500'}`} />
+              <Filter className={`w-3.5 h-3.5 ${activeNode === 'filter' ? 'text-brand-orange' : 'text-zinc-500'}`} />
               <span className="font-mono text-[9.5px] uppercase tracking-wider text-white font-semibold">3. Low-pass + loss</span>
             </div>
             <p className="font-mono text-[8px] text-zinc-500">Feedback: {(damping * 100).toFixed(1)}% per pass</p>
@@ -380,13 +380,13 @@ export function WaveguidePlayground() {
             onClick={() => setActiveNode('shaper')}
             className={`flex-1 w-full md:w-auto relative border p-3 rounded-sm transition-all text-left ${
               activeNode === 'shaper' 
-                ? 'border-[#ffaa00]/80 bg-[#ffaa00]/10 shadow-[0_0_12px_rgba(255,170,0,0.15)]' 
+                ? 'border-brand-orange/80 bg-brand-orange/10 shadow-[0_0_12px_rgba(255,170,0,0.15)]' 
                 : 'border-zinc-850 bg-zinc-950/40 hover:border-zinc-700'
             }`}
           >
             <div className={`absolute left-0 bottom-0 top-0 w-0.5 rounded-l-sm bg-[#00ffcc]`} style={{ height: `${nonLinDrive * 100}%` }} />
             <div className="flex items-center gap-2 mb-1">
-              <Activity className={`w-3.5 h-3.5 ${activeNode === 'shaper' ? 'text-[#ffaa00]' : 'text-zinc-400'}`} />
+              <Activity className={`w-3.5 h-3.5 ${activeNode === 'shaper' ? 'text-brand-orange' : 'text-zinc-400'}`} />
               <span className="font-mono text-[9.5px] uppercase tracking-wider text-white font-semibold">4. Saturator</span>
             </div>
             <p className="font-mono text-[8px] text-zinc-500 capitalize">Curve: {nonlinearType}</p>
@@ -399,7 +399,7 @@ export function WaveguidePlayground() {
       {activeNode && (
         <div className="bg-[#111116] border border-zinc-900/80 p-4 rounded-sm mb-8 relative overflow-hidden transition-all duration-300">
           <div className="flex items-start gap-3.5">
-            <div className="p-2 bg-[#ffaa00]/10 border border-[#ffaa00]/20 text-[#ffaa00] rounded-sm mt-0.5">
+            <div className="p-2 bg-brand-orange/10 border border-brand-orange/20 text-brand-orange rounded-sm mt-0.5">
               <Info className="w-4 h-4" />
             </div>
             <div className="flex-1 space-y-1">
@@ -426,7 +426,7 @@ export function WaveguidePlayground() {
         <div className="flex-1 flex flex-col justify-between min-h-[225px]">
           <div>
             <div className="flex items-center justify-between mb-4">
-              <span className="font-mono text-[9px] uppercase tracking-widest text-[#ffaa00] flex items-center gap-1.5 bg-[#ffaa00]/10 px-2.5 py-0.5 rounded-sm border border-[#ffaa00]/20">
+              <span className="font-mono text-[9px] uppercase tracking-widest text-brand-orange flex items-center gap-1.5 bg-brand-orange/10 px-2.5 py-0.5 rounded-sm border border-brand-orange/20">
                 <Waves className="w-3.5 h-3.5" /> String
               </span>
               <span className="font-mono text-[9px] text-zinc-500 uppercase tracking-tight">
@@ -452,8 +452,8 @@ export function WaveguidePlayground() {
           <div className="flex items-center justify-between pt-4 border-t border-zinc-900 mt-4">
             <button
               onClick={handlePluck}
-              className={`px-6 py-2.5 bg-[#ff8c00]/10 hover:bg-[#ff8c00] text-[#ff8c00] hover:text-black font-mono text-xs font-bold uppercase tracking-widest border border-[#ff8c00]/30 hover:border-[#ff8c00] transition-all flex items-center gap-2 rounded-sm ${
-                isPlucking ? 'scale-95 bg-[#ff8c00] text-black' : ''
+              className={`px-6 py-2.5 bg-brand-orange/10 hover:bg-brand-orange text-brand-orange hover:text-black font-mono text-xs font-bold uppercase tracking-widest border border-brand-orange/30 hover:border-brand-orange transition-all flex items-center gap-2 rounded-sm ${
+                isPlucking ? 'scale-95 bg-brand-orange text-black' : ''
               }`}
             >
               <Play className="w-4 h-4 fill-current" /> Pluck String
@@ -468,7 +468,7 @@ export function WaveguidePlayground() {
         <div className="w-full lg:w-[320px] bg-black/40 border border-zinc-900/60 p-5 flex flex-col justify-between rounded-sm">
           <div className="space-y-6">
             <div className="flex items-center gap-2 border-b border-zinc-900 pb-2">
-              <Sliders className="w-3.5 h-3.5 text-[#ff8c00]" />
+              <Sliders className="w-3.5 h-3.5 text-brand-orange" />
               <span className="font-mono text-[10px] text-white uppercase tracking-widest">String controls</span>
             </div>
 
@@ -482,7 +482,7 @@ export function WaveguidePlayground() {
                     onClick={() => setExcitationType(type)}
                     className={`font-mono text-[9px] uppercase py-1 border rounded-sm transition-all ${
                       excitationType === type 
-                        ? 'border-[#ffaa00] text-[#ffaa00] bg-[#ffaa00]/10' 
+                        ? 'border-brand-orange text-brand-orange bg-brand-orange/10' 
                         : 'border-zinc-850 text-zinc-500 hover:text-white'
                     }`}
                   >
@@ -496,7 +496,7 @@ export function WaveguidePlayground() {
             <div className="space-y-1.5">
               <div className="flex justify-between font-mono text-xs text-zinc-400">
                 <span>2. Pitch (delay length)</span>
-                <span className="text-[#ff8c00] font-semibold">{pitch} Hz</span>
+                <span className="text-brand-orange font-semibold">{pitch} Hz</span>
               </div>
               <input
                 aria-label="Pitch (delay length)"
@@ -506,7 +506,7 @@ export function WaveguidePlayground() {
                 step="5"
                 value={pitch}
                 onChange={(e) => setPitch(Number(e.target.value))}
-                className="w-full h-1 bg-zinc-850 rounded-lg appearance-none cursor-pointer accent-[#ff8c00]"
+                className="w-full h-1 bg-zinc-850 rounded-lg appearance-none cursor-pointer accent-brand-orange"
               />
               <div className="flex justify-between font-mono text-[8px] text-zinc-600">
                 <span>110 Hz [LONGER DELAY]</span>
@@ -577,7 +577,7 @@ export function WaveguidePlayground() {
           </div>
 
           <div className="pt-4 border-t border-zinc-950 mt-6 text-[10px] font-mono text-zinc-500 leading-normal">
-            <span className="text-[#ffaa00] font-bold block mb-0.5">[TRY]</span>
+            <span className="text-brand-orange font-bold block mb-0.5">[TRY]</span>
             <span className="text-zinc-350">Noise</span> with the <span className="text-zinc-350">diode</span> saturator at about 90% drive gives a grittier pluck with added even harmonics.
           </div>
         </div>

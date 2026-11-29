@@ -60,7 +60,7 @@ function SortedPosts({ children, activeSlug }: SortedPostsProps) {
         title: child.props.title,
         date: child.props.date,
         tags: child.props.tags,
-        accentColor: child.props.accentColor || '#ff8c00',
+        accentColor: child.props.accentColor || '#ffaa00',
         slug: child.props.slug || getSlug(child.props.title)
       }));
 
@@ -95,7 +95,7 @@ function SortedPosts({ children, activeSlug }: SortedPostsProps) {
           {/* Clean related experiments / writing footer */}
           <div className="mt-28 border-t border-zinc-900 pt-16">
             <h3 className="font-display font-black text-xl text-zinc-400 uppercase tracking-widest mb-8 flex items-center gap-2">
-              <span className="text-[#ff8c00] animate-pulse">//</span> RELATED TRANSMISSIONS & WRITING
+              <span className="text-brand-orange animate-pulse">//</span> RELATED TRANSMISSIONS & WRITING
             </h3>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
               {related.map(r => (
@@ -121,7 +121,7 @@ function SortedPosts({ children, activeSlug }: SortedPostsProps) {
     return (
       <div className="py-20 text-center border border-dashed border-zinc-900 rounded-sm">
         <p className="font-mono text-xs text-zinc-500 mb-4">// REQUESTED SYSTEM LOG NOT FOUND: {activeSlug}</p>
-        <Link to="/archive" className="font-mono text-xs text-[#ff8c00] hover:underline">[ Return to Archive Index ]</Link>
+        <Link to="/archive" className="font-mono text-xs text-brand-orange hover:underline">[ Return to Archive Index ]</Link>
       </div>
     );
   }
@@ -165,7 +165,7 @@ function SortedPosts({ children, activeSlug }: SortedPostsProps) {
           {selectedTag && (
             <button 
               onClick={() => setSelectedTag(null)}
-              className="font-mono text-[9px] text-[#ff8c00] hover:text-[#ffb35a] transition-colors uppercase cursor-pointer"
+              className="font-mono text-[9px] text-brand-orange hover:text-brand-gold transition-colors uppercase cursor-pointer"
             >
               [ Reset Filter ]
             </button>
@@ -176,7 +176,7 @@ function SortedPosts({ children, activeSlug }: SortedPostsProps) {
             onClick={() => setSelectedTag(null)}
             className={`px-3 py-1.5 font-mono text-[9px] uppercase font-bold tracking-wider rounded-sm transition-all border cursor-pointer ${
               selectedTag === null
-                ? 'bg-[#ff8c00]/10 text-[#ff8c00] border-[#ff8c00]/30 shadow-md shadow-[#ff8c00]/5'
+                ? 'bg-brand-orange/10 text-brand-orange border-brand-orange/30 shadow-md shadow-brand-orange/5'
                 : 'bg-zinc-950 border-zinc-900 text-zinc-400 hover:text-zinc-200 hover:border-zinc-800'
             }`}
           >
@@ -188,7 +188,7 @@ function SortedPosts({ children, activeSlug }: SortedPostsProps) {
               onClick={() => setSelectedTag(tag)}
               className={`px-3 py-1.5 font-mono text-[9px] uppercase font-bold tracking-wider rounded-sm transition-all border cursor-pointer ${
                 selectedTag === tag
-                  ? 'bg-[#ff8c00]/10 text-[#ff8c00] border-[#ff8c00]/30 shadow-md shadow-[#ff8c00]/5'
+                  ? 'bg-brand-orange/10 text-brand-orange border-brand-orange/30 shadow-md shadow-brand-orange/5'
                   : 'bg-zinc-950 border-zinc-900 text-zinc-400 hover:text-zinc-200 hover:border-zinc-800'
               }`}
             >
@@ -264,10 +264,10 @@ export function Archive() {
           <svg className="hidden">
             <defs>
               <marker id="arrow" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
-                <path d="M 0 0 L 10 5 L 0 10 z" fill="#ff8c00" />
+                <path d="M 0 0 L 10 5 L 0 10 z" className="fill-brand-orange" />
               </marker>
               <marker id="arrow-start" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="6" markerHeight="6" orient="auto">
-                <path d="M 10 0 L 0 5 L 10 10 z" fill="#ff8c00" />
+                <path d="M 10 0 L 0 5 L 10 10 z" className="fill-brand-orange" />
               </marker>
             </defs>
           </svg>

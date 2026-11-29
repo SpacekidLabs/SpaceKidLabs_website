@@ -81,7 +81,7 @@ export default function Post() {
               <th className="p-4 font-display font-medium text-white text-sm tracking-wider uppercase text-center">IPA</th>
               <th className="p-4 font-mono text-[#00e5ff] text-sm tracking-wider uppercase text-right">F1 (Hz)</th>
               <th className="p-4 font-mono text-brand-orange text-sm tracking-wider uppercase text-right">F2 (Hz)</th>
-              <th className="p-4 font-mono text-[#ffaa00] text-sm tracking-wider uppercase text-right">F3 (Hz)</th>
+              <th className="p-4 font-mono text-brand-orange text-sm tracking-wider uppercase text-right">F3 (Hz)</th>
             </tr>
           </thead>
           <tbody className="text-zinc-400 font-sans font-light divide-y divide-zinc-800/50">

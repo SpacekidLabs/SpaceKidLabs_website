@@ -103,8 +103,8 @@ export function VowelRow({
       <td
         className={`p-0 font-mono text-right select-none transition-all relative group ${
           activeFreq === f3 
-            ? 'text-[#ffaa00] font-bold bg-[#ffaa00]/10 border-b border-[#ffaa00]/50' 
-            : 'text-zinc-500 hover:text-[#ffaa00] hover:bg-white/[0.03]'
+            ? 'text-brand-orange font-bold bg-brand-orange/10 border-b border-brand-orange/50' 
+            : 'text-zinc-500 hover:text-brand-orange hover:bg-white/[0.03]'
         }`}
       >
         <button
@@ -114,7 +114,7 @@ export function VowelRow({
           aria-label={`${activeFreq === f3 ? 'Stop' : 'Play'} F3 ${f3} hertz for ${name}`}
           className="w-full p-4 flex items-center justify-end gap-1.5 cursor-pointer"
         >
-          {activeFreq === f3 && <span className="w-1.5 h-1.5 rounded-full bg-[#ffaa00] animate-ping" />}
+          {activeFreq === f3 && <span className="w-1.5 h-1.5 rounded-full bg-brand-orange animate-ping" />}
           <span>{f3}</span>
         </button>
       </td>
