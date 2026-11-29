@@ -4,7 +4,8 @@ import { Terminal, Copy, AlertOctagon, Download, CheckCircle, Apple, ExternalLin
 import { useState, type ReactNode } from 'react';
 import { ScrollReveal } from '../components/ScrollReveal';
 import { track } from '../lib/track';
-import { CardTitle, PageTitle, SectionTitle as SectionHeading } from '../components/ui/Heading';
+import { CardTitle, Eyebrow, PageTitle, SectionTitle as SectionHeading } from '../components/ui/Heading';
+import { Page } from '../components/ui/Page';
 import {
   ARCH_LABEL,
   DATABEND_RELEASE as RELEASE,
@@ -82,10 +83,11 @@ export function DownloadPage() {
 
   return (
     <Layout>
-      <div className="max-w-5xl mx-auto px-6 py-24 w-full">
+      <Page>
 
         {/* Header */}
         <div className="mb-16 border-b border-white/10 pb-12 text-center md:text-left">
+          <Eyebrow className="mb-4">// DATABEND for macOS and the web</Eyebrow>
           <PageTitle className="mb-4 glitch-wrapper">
             <span className="glitch-text text-glow" data-text="ACQUIRE DATABEND">
               ACQUIRE DATABEND
@@ -250,7 +252,7 @@ export function DownloadPage() {
           </p>
         </ScrollReveal>
 
-      </div>
+      </Page>
     </Layout>
   );
 }

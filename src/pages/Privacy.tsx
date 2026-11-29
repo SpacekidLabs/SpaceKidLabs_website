@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { Layout } from '../components/Layout';
 import { usePageTitle } from '../lib/usePageTitle';
 import { CardTitle, Eyebrow, PageTitle } from '../components/ui/Heading';
+import { Page } from '../components/ui/Page';
 
 /**
  * /privacy: what the site collects and what it doesn't. Keep it true to the code: if the site starts storing,
@@ -27,10 +28,7 @@ export function PrivacyPage() {
   usePageTitle('Privacy');
   return (
     <Layout>
-      <div className="pt-24 pb-24 max-w-3xl mx-auto px-6 w-full">
-        <Link to="/" className="inline-block text-zinc-400 hover:text-white font-mono text-sm uppercase tracking-widest transition-colors mb-10">
-          ← Home
-        </Link>
+      <Page width="prose">
         <Eyebrow className="mb-4">// Last updated {LAST_UPDATED}</Eyebrow>
         <PageTitle className="mb-6">Privacy</PageTitle>
         <p className="font-sans font-light text-zinc-300 text-lg leading-relaxed mb-12">
@@ -111,7 +109,7 @@ export function PrivacyPage() {
             </p>
           </Section>
         </div>
-      </div>
+      </Page>
     </Layout>
   );
 }

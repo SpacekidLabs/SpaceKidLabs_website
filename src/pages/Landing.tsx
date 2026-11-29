@@ -8,6 +8,8 @@ import { AudioComparison } from '../components/AudioComparison';
 import { HeroGraphic } from '../components/HeroGraphic';
 import { ScrollReveal } from '../components/ScrollReveal';
 import { SectionTitle } from '../components/ui/Heading';
+import { container } from '../components/ui/Page';
+import { cn } from '../lib/utils';
 import { Link } from 'react-router-dom';
 import { ArrowRight, Code2, Mic, SlidersHorizontal, Terminal, Download } from 'lucide-react';
 
@@ -38,7 +40,7 @@ export function Landing() {
           </svg>
         </div>
 
-        <div className="max-w-7xl mx-auto px-6 w-full relative z-10 grid grid-cols-1 md:grid-cols-2 gap-12 items-center">
+        <div className={cn(container('wide'), 'relative z-10 grid grid-cols-1 md:grid-cols-2 gap-12 items-center')}>
           <div className="enter-left">
             <div className="inline-block mb-4 px-3 py-1 border border-brand-orange/30 bg-brand-orange/10 font-mono text-xs text-brand-orange tracking-[0.2em] rounded-sm">
               SYS.ID: SPACEKID_LABS // ONLINE
@@ -82,7 +84,7 @@ export function Landing() {
       
       {/* FEATURED: ALBUM & DATABEND */}
       <section id="featured" className="py-24 relative border-t border-white/5 bg-zinc-950 overflow-hidden">
-        <ScrollReveal className="max-w-7xl mx-auto px-6 relative z-10 space-y-12">
+        <ScrollReveal className={cn(container('wide'), 'relative z-10 space-y-12')}>
           <div className="flex items-center gap-4 mb-4">
             <SectionTitle>Primary Focus</SectionTitle>
           </div>
@@ -219,7 +221,7 @@ export function Landing() {
 
       {/* Code / Software Section */}
       <section id="code" className="py-24 relative border-t border-white/5 bg-brand-dark overflow-hidden">
-        <ScrollReveal className="max-w-7xl mx-auto px-6 relative z-10">
+        <ScrollReveal className={cn(container('wide'), 'relative z-10')}>
           <div className="flex flex-col md:flex-row md:items-center justify-between gap-6 mb-16">
             <div className="flex items-center gap-4">
               <Terminal className="w-8 h-8 text-brand-orange" />
@@ -255,7 +257,7 @@ export function Landing() {
 
       {/* Contact Section */}
       <section id="contact" className="py-24 relative border-t border-white/5 bg-black overflow-hidden">
-        <ScrollReveal className="max-w-7xl mx-auto px-6 relative z-10 text-center">
+        <ScrollReveal className={cn(container('wide'), 'relative z-10 text-center')}>
           <div className="inline-block mb-4 px-3 py-1 border border-brand-orange/30 bg-brand-orange/10 font-mono text-xs text-brand-orange tracking-[0.2em] rounded-sm">
             TERMINAL // CONTACT
           </div>

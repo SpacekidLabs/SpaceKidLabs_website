@@ -2,11 +2,13 @@ import React, { useState, ReactElement, ReactNode } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { Layout } from '../components/Layout';
 import { usePageTitle } from '../lib/usePageTitle';
-import { Archive as ArchiveIcon, Rss } from 'lucide-react';
+import { Rss } from 'lucide-react';
 import { ArchivePost } from '../components/ArchivePost';
 import { POSTS } from '../posts';
 import { getConsolidatedTags } from '../lib/archiveTags';
-import { PageTitle } from '../components/ui/Heading';
+import { Eyebrow, PageTitle } from '../components/ui/Heading';
+import { container } from '../components/ui/Page';
+import { cn } from '../lib/utils';
 
 function getSlug(title: string): string {
   return title.toLowerCase()
@@ -220,7 +222,7 @@ export function Archive() {
   usePageTitle(slug ? null : 'Archive');
   return (
     <Layout>
-      <section className="pt-32 pb-24 relative border-b border-white/5 bg-brand-dark overflow-hidden min-h-[50vh]">
+      <section className="pt-24 pb-24 relative border-b border-white/5 bg-brand-dark overflow-hidden min-h-[50vh]">
         <div className="absolute inset-0 z-0 opacity-10 pointer-events-none">
           <svg className="w-full h-full" xmlns="http://www.w3.org/2000/svg">
              <defs>
@@ -232,12 +234,9 @@ export function Archive() {
           </svg>
         </div>
 
-        <div className="max-w-4xl mx-auto px-6 relative z-10 text-center">
+        <div className={cn(container(), 'relative z-10 text-center')}>
           <div className="enter-up">
-            <div className="inline-flex items-center gap-2 mb-4 px-3 py-1 border border-brand-orange/30 bg-brand-orange/10 font-mono text-xs text-brand-orange tracking-[0.2em] rounded-sm">
-              <ArchiveIcon className="w-3 h-3" />
-              SYSTEM.ARCHIVE // LOGS
-            </div>
+            <Eyebrow className="mb-4">// System.archive // logs</Eyebrow>
             
             <PageTitle className="mb-6">The Archive</PageTitle>
 
@@ -259,7 +258,7 @@ export function Archive() {
 
       {/* Posts System */}
       <section className="py-24 relative bg-zinc-950">
-        <div className="max-w-4xl mx-auto px-6 space-y-24">
+        <div className={cn(container(), 'space-y-24')}>
           <svg className="hidden">
             <defs>
               <marker id="arrow" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">

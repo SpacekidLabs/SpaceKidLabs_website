@@ -2,7 +2,9 @@ import React, { useState, useRef, useEffect } from 'react';
 import { Layout } from '../components/Layout';
 import { usePageTitle } from '../lib/usePageTitle';
 import { LabUse } from '../lib/lazyNamed';
-import { PageTitle } from '../components/ui/Heading';
+import { Eyebrow, PageTitle } from '../components/ui/Heading';
+import { container } from '../components/ui/Page';
+import { cn } from '../lib/utils';
 import { Upload, Play, Square, Settings, Download as DownloadIcon, Layers } from 'lucide-react';
 
 export function WavesetQuantizer() {
@@ -257,7 +259,7 @@ export function WavesetQuantizer() {
 
   return (
     <Layout>
-      <section className="min-h-screen pt-32 pb-24 bg-zinc-950 relative overflow-hidden">
+      <section className="min-h-screen pt-24 pb-24 bg-zinc-950 relative overflow-hidden">
         <div className="absolute inset-0 z-0 pointer-events-none opacity-5">
            <svg className="w-full h-full" xmlns="http://www.w3.org/2000/svg">
              <defs>
@@ -270,9 +272,10 @@ export function WavesetQuantizer() {
         </div>
 
         <LabUse name="WavesetQuantizer">
-        <div className="max-w-4xl mx-auto px-6 relative z-10">
+        <div className={cn(container(), 'relative z-10')}>
           <div className="enter-up">
             
+            <Eyebrow className="mb-4">// Interactive lab</Eyebrow>
             <div className="flex items-center gap-4 mb-4">
                <Layers className="w-8 h-8 text-[#00ffcc]" />
                <PageTitle>WAVESET K-MEANS QUANTIZER</PageTitle>

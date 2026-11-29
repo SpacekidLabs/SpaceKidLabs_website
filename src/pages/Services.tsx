@@ -8,7 +8,9 @@ import { SpotifyFacade } from '../components/SpotifyFacade';
 import { usePageTitle } from '../lib/usePageTitle';
 import { ContactForm } from '../components/ContactForm';
 import type { Service } from '../data/contact';
-import { PageTitle, SectionTitle } from '../components/ui/Heading';
+import { Eyebrow, PageTitle, SectionTitle } from '../components/ui/Heading';
+import { container, pageTop } from '../components/ui/Page';
+import { cn } from '../lib/utils';
 
 const ORANGE = 'text-brand-orange';
 const GREEN = 'text-[#1DB954]';
@@ -84,7 +86,7 @@ function AskAbout({ what, onAsk }: { what: string; onAsk: () => void }) {
   );
 }
 
-const sectionClass = 'scroll-mt-32 max-w-5xl mx-auto px-6 py-16 md:py-20 border-t border-zinc-900';
+const sectionClass = cn(container(), 'scroll-mt-32 py-16 md:py-20 border-t border-zinc-900');
 const prose = 'font-sans font-light text-zinc-300 text-lg leading-relaxed';
 
 export function ServicesPage() {
@@ -92,12 +94,10 @@ export function ServicesPage() {
   const [service, setService] = useState<Service | ''>('');
   return (
     <Layout>
-      <div className="pt-24 pb-16">
+      <div className={cn(pageTop, 'pb-16')}>
         {/* Intro */}
-        <ScrollReveal className="max-w-5xl mx-auto px-6 pb-12">
-          <Link to="/" className="inline-block text-zinc-400 hover:text-white font-mono text-sm uppercase tracking-widest transition-colors mb-10">
-            ← Home
-          </Link>
+        <ScrollReveal className={cn(container(), 'pb-12')}>
+          <Eyebrow className="mb-4">// Music, sound and software</Eyebrow>
           <PageTitle className="mb-6">Services</PageTitle>
           <p className={`${prose} max-w-2xl`}>
             I produce, mix and master music for artists, make sounds and samples, and build audio software. Below is
@@ -111,7 +111,7 @@ export function ServicesPage() {
           aria-label="Services sections"
           className="sticky top-16 z-30 border-y border-zinc-900 bg-brand-dark/85 backdrop-blur-md"
         >
-          <ul className="max-w-5xl mx-auto px-6 flex gap-5 overflow-x-auto whitespace-nowrap py-3 font-mono text-xs uppercase tracking-widest">
+          <ul className={cn(container(), 'flex gap-5 overflow-x-auto whitespace-nowrap py-3 font-mono text-xs uppercase tracking-widest')}>
             {SECTIONS.map(s => (
               <li key={s.id}>
                 <a href={`#${s.id}`} className="text-zinc-400 hover:text-white transition-colors">{s.label}</a>
@@ -121,7 +121,7 @@ export function ServicesPage() {
         </nav>
 
         {/* Overview */}
-        <section aria-labelledby="overview-heading" className="max-w-5xl mx-auto px-6 py-16">
+        <section aria-labelledby="overview-heading" className={cn(container(), 'py-16')}>
           <h2 id="overview-heading" className="sr-only">What I offer</h2>
           <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {OVERVIEW.map(({ icon: Icon, title, text, href }) => (

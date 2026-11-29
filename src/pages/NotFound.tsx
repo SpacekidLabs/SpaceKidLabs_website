@@ -2,13 +2,14 @@ import { Link } from 'react-router-dom';
 import { Layout } from '../components/Layout';
 import { usePageTitle } from '../lib/usePageTitle';
 import { Eyebrow, PageTitle } from '../components/ui/Heading';
+import { Page } from '../components/ui/Page';
 
 export function NotFoundPage() {
   usePageTitle('Page not found');
   return (
     <Layout>
-      <div className="flex-grow flex items-center justify-center px-6 py-32">
-        <div className="text-center max-w-md">
+      <Page width="prose" className="text-center">
+        <div className="max-w-md mx-auto">
           <Eyebrow className="mb-4">// ERROR 404: SIGNAL LOST</Eyebrow>
           <PageTitle className="mb-6">Nothing here</PageTitle>
           <p className="text-zinc-400 mb-10">
@@ -23,7 +24,7 @@ export function NotFoundPage() {
             </Link>
           </div>
         </div>
-      </div>
+      </Page>
     </Layout>
   );
 }

@@ -1,14 +1,15 @@
 import { Layout } from '../components/Layout';
 import { usePageTitle } from '../lib/usePageTitle';
 import { Archive, Download, Layers, Play, Pause, Search, X } from 'lucide-react';
-import { Link } from 'react-router-dom';
 import React, { useState, useRef, useMemo, useCallback, useEffect, memo } from 'react';
 import { useSamplePlayer } from '../components/samples/useSamplePlayer';
 import { Waveform } from '../components/samples/Waveform';
 import type { Sample, SamplePack } from '../data/samples';
 import { VISIBLE_PACKS as PACKS, VISIBLE_SAMPLES as SAMPLES } from '../data/visible';
 import { track } from '../lib/track';
-import { CardTitle, PageTitle } from '../components/ui/Heading';
+import { CardTitle, Eyebrow, PageTitle } from '../components/ui/Heading';
+import { container, pageTop } from '../components/ui/Page';
+import { cn } from '../lib/utils';
 
 const CornerAccents = () => (
   <>
@@ -430,19 +431,17 @@ export function SamplesPage() {
 
   return (
     <Layout>
-      <div className="pt-24">
-        <div className="max-w-7xl mx-auto px-6 mb-8">
-          <Link to="/" className="inline-block text-brand-orange hover:text-white font-mono text-sm uppercase tracking-widest transition-colors">
-             [← Return to Base]
-          </Link>
-        </div>
+      <div className={pageTop}>
 
       {/* overflow-x-clip, not overflow-hidden: hidden would stop the toolbar below from sticking. */}
       <section id="samples" className="pb-24 overflow-x-clip">
-        <div className="max-w-6xl mx-auto px-6 relative z-10 space-y-6">
-          <div className="flex items-center gap-4">
-            <Archive className="w-7 h-7 text-brand-orange" />
-            <PageTitle>Sample Libraries & Packs</PageTitle>
+        <div className={cn(container('wide'), 'relative z-10 space-y-6')}>
+          <div>
+            <Eyebrow className="mb-4">// Sounds for your own music</Eyebrow>
+            <div className="flex items-center gap-4">
+              <Archive className="w-7 h-7 text-brand-orange" />
+              <PageTitle>Sample Libraries & Packs</PageTitle>
+            </div>
           </div>
 
           {/* Pack picker: a scrolling strip on phones, a grid from small screens up */}

@@ -1,9 +1,9 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { Link } from 'react-router-dom';
 import { Lightbulb, Pause, Play } from 'lucide-react';
 import { Layout } from '../components/Layout';
 import { Waveform } from '../components/samples/Waveform';
 import { CardTitle, Eyebrow, PageTitle } from '../components/ui/Heading';
+import { Page } from '../components/ui/Page';
 import { usePageTitle } from '../lib/usePageTitle';
 import { cn } from '../lib/utils';
 import { SKETCHES, type Sketch, type SketchKind } from '../data/sketches';
@@ -244,10 +244,7 @@ export function SketchesPage() {
 
   return (
     <Layout>
-      <div className="pt-24 pb-24 max-w-3xl mx-auto px-6 w-full">
-        <Link to="/" className="inline-block text-zinc-400 hover:text-white font-mono text-sm uppercase tracking-widest transition-colors mb-10">
-          ← Home
-        </Link>
+      <Page width="prose">
         <Eyebrow className="mb-4">// Unfinished on purpose</Eyebrow>
         <PageTitle className="mb-6">Sketches</PageTitle>
         <p className="font-sans font-light text-zinc-300 text-lg leading-relaxed max-w-2xl">
@@ -314,7 +311,7 @@ export function SketchesPage() {
         ) : (
           <p className="font-mono text-sm text-zinc-500">Nothing here yet.</p>
         )}
-      </div>
+      </Page>
     </Layout>
   );
 }
