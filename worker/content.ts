@@ -32,7 +32,13 @@ export interface SketchInput {
   date: string;
   text?: string;
   tags?: string[];
+  /** Demos: waveform outline of the MP3 (one character per bar) and its length in seconds, made in the browser. */
+  peaks?: string;
+  duration?: number;
 }
+
+/** A waveform outline: the characters Waveform.tsx reads, and a sane length. */
+const PEAKS = /^[A-Za-z0-9_-]{16,512}$/;
 
 export interface SketchEntry extends SketchInput {
   id: string;
@@ -48,7 +54,22 @@ export function cleanSketch(input: SketchInput): SketchInput {
   if (!DATE.test(input.date)) throw new Error('Date must be YYYY-MM-DD');
   const text = String(input.text ?? '').replace(/\r\n/g, '\n').trim().slice(0, 20_000);
   const tags = (input.tags ?? []).map(t => String(t).trim().slice(0, 40)).filter(Boolean).slice(0, 12);
-  return { kind: input.kind, title, date: input.date, ...(text && { text }), ...(tags.length && { tags }) };
+  return { kind: input.kind, title, date: input.date, ...(text && { text }), ...(tags.length && { tags }), ...cleanWave(input) };
+}
+
+/** Waveform and length of a demo, if they look right; anything else is dropped (the demo still saves, without a waveform). */
+function cleanWave(input: SketchInput): Pick<SketchInput, 'peaks' | 'duration'> {
+  if (input.kind !== 'demo' || typeof input.peaks !== 'string' || !PEAKS.test(input.peaks)) return {};
+  const d = Number(input.duration);
+  return { peaks: input.peaks, ...(Number.isFinite(d) && d > 0 && d < 36_000 && { duration: Math.round(d * 10) / 10 }) };
+}
+
+/** The entry's fields in a fixed order: id, text fields, file, waveform, hidden. */
+function sketchEntry(id: string, clean: SketchInput, file: string | undefined, hidden: boolean | undefined): SketchEntry {
+  const { peaks, duration, ...fields } = clean;
+  // A waveform only belongs to a demo that has its audio.
+  const wave = file ? { ...(peaks && { peaks }), ...(duration && { duration }) } : {};
+  return { id, ...fields, ...(file && { file }), ...wave, ...(hidden && { hidden: true }) };
 }
 
 /** Adds a sketch at the top. Returns the new file text and the entry (with its id). */
@@ -56,7 +77,7 @@ export function addSketch(json: string, input: SketchInput, audioFor?: (id: stri
   const list = JSON.parse(json) as SketchEntry[];
   const clean = cleanSketch(input);
   const id = uniqueName(slugify(`${clean.date}-${clean.title}`) || clean.date, new Set(list.map(s => s.id)));
-  const entry: SketchEntry = { id, ...clean, ...(audioFor && { file: audioFor(id) }), ...(hidden && { hidden: true }) };
+  const entry = sketchEntry(id, clean, audioFor?.(id), hidden);
   return { text: JSON.stringify([entry, ...list], null, 2) + '\n', entry };
 }
 
@@ -79,7 +100,9 @@ export function updateSketch(json: string, id: string, input: SketchInput, file?
   const old = list[i];
   const clean = cleanSketch(input);
   const keep = file === undefined ? old.file : file ?? undefined;
-  const entry: SketchEntry = { id, ...clean, ...(keep && { file: keep }), ...(old.hidden && { hidden: true }) };
+  // Same audio kept and no new waveform sent (an edit of the text): keep the waveform it had.
+  const wave = file === undefined && !clean.peaks ? { peaks: old.peaks, duration: old.duration } : {};
+  const entry = sketchEntry(id, { ...clean, ...wave }, keep, old.hidden);
   list[i] = entry;
   return { text: JSON.stringify(list, null, 2) + '\n', entry, oldFile: old.file };
 }

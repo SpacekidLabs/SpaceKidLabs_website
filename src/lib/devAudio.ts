@@ -4,6 +4,7 @@
  * the same with ffmpeg, so samples added either way look the same on /samples.
  */
 import { Mp3Encoder } from '@breezystack/lamejs';
+import { SKETCH_PEAK_BARS } from '../data/sketches';
 
 /** Number of bars and alphabet of the waveform outline (see make-sample-previews.ts). */
 const PEAK_BARS = 64;
@@ -38,13 +39,27 @@ export function formatDuration(seconds: number): string {
   return `${m}:${s}`;
 }
 
-function peaks(buffer: AudioBuffer): string {
-  const bars = new Array(PEAK_BARS).fill(0);
+/**
+ * Waveform and length of a sketch demo, for /sketches (the browser version of scripts/make-sketch-peaks.ts).
+ * Null when the browser can't read the file: the demo is then saved without a waveform.
+ */
+export async function sketchWaveform(audio: Blob): Promise<{ peaks: string; duration: number } | null> {
+  try {
+    const ctx = new OfflineAudioContext(1, 1, 44100);
+    const buffer = await ctx.decodeAudioData(await audio.arrayBuffer());
+    return { peaks: peaks(buffer, SKETCH_PEAK_BARS), duration: Math.round(buffer.duration * 10) / 10 };
+  } catch {
+    return null;
+  }
+}
+
+function peaks(buffer: AudioBuffer, count = PEAK_BARS): string {
+  const bars = new Array(count).fill(0);
   const n = buffer.length;
   for (let c = 0; c < buffer.numberOfChannels; c++) {
     const data = buffer.getChannelData(c);
     for (let i = 0; i < n; i++) {
-      const bar = Math.min(PEAK_BARS - 1, Math.floor((i / n) * PEAK_BARS));
+      const bar = Math.min(count - 1, Math.floor((i / n) * count));
       const v = Math.abs(data[i]);
       if (v > bars[bar]) bars[bar] = v;
     }

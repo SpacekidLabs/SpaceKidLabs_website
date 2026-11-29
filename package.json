@@ -13,7 +13,8 @@
     "deploy": "npm run build:site && wrangler deploy",
     "lint": "tsc --noEmit && tsc -p worker",
     "build:site": "tsx scripts/fetch-databend-release.ts && vite build && tsx scripts/prerender.ts && tsx scripts/generate-seo-files.ts",
-    "favicons": "tsx scripts/fetch-favicons.ts"
+    "favicons": "tsx scripts/fetch-favicons.ts",
+    "sketch-peaks": "tsx scripts/make-sketch-peaks.ts"
   },
   "dependencies": {
     "@breezystack/lamejs": "^1.2.7",

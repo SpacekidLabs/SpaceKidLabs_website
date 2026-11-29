@@ -23,10 +23,17 @@ export interface Sketch {
   text?: string;
   /** Audio file under public/, for demos. */
   file?: string;
+  /** Waveform outline of the audio: SKETCH_PEAK_BARS characters, one per bar (see Waveform.tsx). */
+  peaks?: string;
+  /** Length of the audio in seconds. */
+  duration?: number;
   /** Optional extras shown as small chips, e.g. BPM, key, gear. */
   tags?: string[];
   /** A draft: saved, but not shown until it's published from /dev (or by Claude, when you say so). */
   hidden?: boolean;
 }
 
-export const SKETCHES = (data as Sketch[]).filter(s => !s.hidden);
+/** Bars in a demo's waveform (samples use 64; demos are whole tracks, so they get more). */
+export const SKETCH_PEAK_BARS = 120;
+
+export const SKETCHES =(data as Sketch[]).filter(s => !s.hidden);

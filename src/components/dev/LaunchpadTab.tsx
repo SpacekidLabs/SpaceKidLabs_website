@@ -5,7 +5,7 @@ import { Link } from 'react-router-dom';
 import { ArrowUpRight, CircleCheck, CircleDot, Combine, FileText, Github, Lightbulb, Mic, Paperclip, Pencil, RotateCcw, Square, Trash2, X } from 'lucide-react';
 import { cn } from '../../lib/utils';
 import { api, postJson } from '../../lib/devApi';
-import { analyse, encodeMp3 } from '../../lib/devAudio';
+import { analyse, encodeMp3, sketchWaveform } from '../../lib/devAudio';
 import { useProjects } from './useProjects';
 import { Heatmap, NudgeStrip, useMomentum, useSound } from './Momentum';
 import { DraftsPanel } from './DraftsPanel';
@@ -290,7 +290,14 @@ function IdeaCard({ idea, projects, site, onChange, onPost, others, knownTags, o
     try { await fn(); setPanel(null); onChange(); } catch (err) { setError(errorText(err)); } finally { setBusy(false); }
   }
   const update = (patch: Record<string, unknown>) => run(() => postJson('idea-update', { id: idea.id, ...patch }));
-  const promote = () => run(() => postJson('idea-promote', { id: idea.id, target: panel, title, text: body, repo, tags: tags.split(',').map(t => t.trim()).filter(Boolean) }));
+  const promote = () => run(async () => {
+    // A sketch made from an idea with an MP3 becomes a demo: draw its waveform here, since the worker can't decode audio.
+    const mp3 = panel === 'sketch' ? idea.files.find(f => f.type === 'audio/mpeg') : undefined;
+    const wave = mp3
+      ? await fetch(fileUrl(mp3.id), { credentials: 'same-origin' }).then(r => (r.ok ? r.blob() : null)).then(b => b && sketchWaveform(b)).catch(() => null)
+      : null;
+    return postJson('idea-promote', { id: idea.id, target: panel, title, text: body, repo, tags: tags.split(',').map(t => t.trim()).filter(Boolean), ...wave });
+  });
   const merge = () => run(() => postJson('idea-merge', { into, ids: [idea.id] }));
   const remove = () => confirm('Delete this idea and its files for good? This can\'t be undone.') && run(() => postJson('idea-delete', { id: idea.id }));
 

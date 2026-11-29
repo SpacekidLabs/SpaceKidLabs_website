@@ -605,7 +605,9 @@ export async function promoteIdea(
     const today = new Date().toISOString().slice(0, 10);
     const tags = Array.isArray(input.tags) ? input.tags.map(String) : [];
     const hidden = input.hidden === true;
-    const r = await addSketchWithAudio(gh, { kind: withAudio ? 'demo' : 'idea', title, date: today, text, tags }, withAudio, hidden);
+    // The dashboard sends the MP3's waveform (the worker can't decode audio); cleanSketch checks it.
+    const wave = { peaks: input.peaks as string | undefined, duration: input.duration as number | undefined };
+    const r = await addSketchWithAudio(gh, { kind: withAudio ? 'demo' : 'idea', title, date: today, text, tags, ...wave }, withAudio, hidden);
     promotedTo = { kind: 'sketch', label: hidden ? `${title} (draft)` : title, url: `/sketches#${r.id}` };
   } else if (input.target === 'post') {
     // Always a draft: what Claude writes from an idea waits in /dev → Launchpad → Drafts.

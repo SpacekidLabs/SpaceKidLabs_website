@@ -6,7 +6,7 @@ import { Waveform } from '../components/samples/Waveform';
 import { Layout } from '../components/Layout';
 import { usePageTitle } from '../lib/usePageTitle';
 import { cn } from '../lib/utils';
-import { analyse, encodeMp3 } from '../lib/devAudio';
+import { analyse, encodeMp3, sketchWaveform } from '../lib/devAudio';
 import { PACKS, SAMPLES } from '../data/samples';
 import { POSTS } from '../posts';
 import type { Sketch } from '../data/sketches';
@@ -92,7 +92,8 @@ function SketchesTab() {
     e.preventDefault();
     try {
       const form = new FormData();
-      form.set('meta', JSON.stringify({ kind, title, date, text, tags: tags.split(','), ...(editing && { id: editing.id, audio: audioMode }) }));
+      // Waveform for /sketches, made from the MP3 that gets uploaded (none if the browser can't read it).
+      let wave: { peaks: string; duration: number } | null = null;
       if (kind === 'demo' && file) {
         let mp3: Blob = file;
         if (!/\.mp3$/i.test(file.name)) {
@@ -100,8 +101,11 @@ function SketchesTab() {
           const { buffer } = await analyse(file);
           mp3 = await encodeMp3(buffer, { kbps: 192, onProgress: f => setStatus({ kind: 'busy', text: `Encoding MP3… ${Math.round(f * 100)}%` }) });
         }
+        setStatus({ kind: 'busy', text: 'Drawing the waveform…' });
+        wave = await sketchWaveform(mp3);
         form.set('audio', mp3, 'audio.mp3');
       }
+      form.set('meta', JSON.stringify({ kind, title, date, text, tags: tags.split(','), ...wave, ...(editing && { id: editing.id, audio: audioMode }) }));
       setStatus({ kind: 'busy', text: 'Saving to GitHub…' });
       const r = await api<{ sha: string; id: string }>(editing ? 'sketch-update' : 'sketch', { method: 'POST', body: form });
       setStatus({ kind: 'ok', text: `${editing ? 'Updated' : 'Saved'} "${title}":`, sha: r.sha, href: `/sketches#${r.id}` });

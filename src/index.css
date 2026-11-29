@@ -119,6 +119,12 @@
 @keyframes menu-item {
   from { opacity: 0; transform: translateX(-10px); }
 }
+/* "Now playing" bars on /sketches: three bars rising and falling out of step. */
+@keyframes eq {
+  0%, 100% { transform: scaleY(0.3); }
+  50% { transform: scaleY(1); }
+}
+.eq-bar { transform-origin: bottom; animation: eq 0.9s ease-in-out infinite; }
 .menu-fade { animation: menu-fade 0.2s ease-out both; }
 .menu-item { animation: menu-item 0.3s ease-out both; }
 /* As a section scrolls into view (<ScrollReveal>): a scroll-driven animation, so anything already on
