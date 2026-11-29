@@ -2,6 +2,7 @@ import React, { useState, useRef, useEffect } from 'react';
 import { Layout } from '../components/Layout';
 import { usePageTitle } from '../lib/usePageTitle';
 import { LabUse } from '../lib/lazyNamed';
+import { PageTitle } from '../components/ui/Heading';
 import { Upload, Play, Square, Settings, Download as DownloadIcon, Layers } from 'lucide-react';
 
 export function WavesetQuantizer() {
@@ -274,9 +275,7 @@ export function WavesetQuantizer() {
             
             <div className="flex items-center gap-4 mb-4">
                <Layers className="w-8 h-8 text-[#00ffcc]" />
-               <h1 className="text-4xl md:text-5xl font-display font-black tracking-widest text-[#00ffcc] uppercase drop-shadow-[0_0_15px_rgba(0,255,204,0.3)]">
-                 WAVESET K-MEANS QUANTIZER
-               </h1>
+               <PageTitle>WAVESET K-MEANS QUANTIZER</PageTitle>
             </div>
             
             <div className="space-y-4 mb-12">

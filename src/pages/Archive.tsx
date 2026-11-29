@@ -6,6 +6,7 @@ import { Archive as ArchiveIcon, Rss } from 'lucide-react';
 import { ArchivePost } from '../components/ArchivePost';
 import { POSTS } from '../posts';
 import { getConsolidatedTags } from '../lib/archiveTags';
+import { PageTitle } from '../components/ui/Heading';
 
 function getSlug(title: string): string {
   return title.toLowerCase()
@@ -238,9 +239,7 @@ export function Archive() {
               SYSTEM.ARCHIVE // LOGS
             </div>
             
-            <h1 className="text-5xl md:text-7xl font-display font-black tracking-tighter text-white mb-6 uppercase">
-              The Archive
-            </h1>
+            <PageTitle className="mb-6">The Archive</PageTitle>
 
             <p className="text-lg text-zinc-400 font-sans font-light leading-relaxed max-w-2xl mx-auto">
               A log of thoughts, esoteric tools, recommended reading, and unorganized debris from the production process.

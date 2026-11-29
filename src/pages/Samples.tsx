@@ -8,6 +8,7 @@ import { Waveform } from '../components/samples/Waveform';
 import type { Sample, SamplePack } from '../data/samples';
 import { VISIBLE_PACKS as PACKS, VISIBLE_SAMPLES as SAMPLES } from '../data/visible';
 import { track } from '../lib/track';
+import { CardTitle, PageTitle } from '../components/ui/Heading';
 
 const CornerAccents = () => (
   <>
@@ -175,7 +176,7 @@ function PackDetails({ pack }: { pack: SamplePack }) {
       <CornerAccents />
       <img src={thumb(pack.cover, 288)} alt="" width={144} height={144} decoding="async" className="w-16 h-16 sm:w-36 sm:h-36 object-cover border border-zinc-800 shrink-0" />
       <div className="flex-1 min-w-0 flex flex-col">
-        <h2 className="font-display font-bold text-xl sm:text-2xl text-white uppercase tracking-wide">{pack.title}</h2>
+        <CardTitle className="uppercase">{pack.title}</CardTitle>
         <p className="text-sm text-zinc-400 font-sans leading-relaxed mt-1">{pack.tagline}</p>
         <p className="font-mono text-[10px] text-zinc-500 uppercase tracking-widest leading-relaxed mt-3">
           {samples.length} samples · {formatBytes(totalBytes)} · 48 kHz WAV
@@ -441,9 +442,7 @@ export function SamplesPage() {
         <div className="max-w-6xl mx-auto px-6 relative z-10 space-y-6">
           <div className="flex items-center gap-4">
             <Archive className="w-7 h-7 text-brand-orange" />
-            <h1 className="text-3xl font-display font-black tracking-widest text-white uppercase">
-              Sample Libraries & Packs
-            </h1>
+            <PageTitle>Sample Libraries & Packs</PageTitle>
           </div>
 
           {/* Pack picker: a scrolling strip on phones, a grid from small screens up */}

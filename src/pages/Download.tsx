@@ -4,6 +4,7 @@ import { Terminal, Copy, AlertOctagon, Download, CheckCircle, Apple, ExternalLin
 import { useState, type ReactNode } from 'react';
 import { ScrollReveal } from '../components/ScrollReveal';
 import { track } from '../lib/track';
+import { CardTitle, PageTitle, SectionTitle as SectionHeading } from '../components/ui/Heading';
 import {
   ARCH_LABEL,
   DATABEND_RELEASE as RELEASE,
@@ -72,7 +73,7 @@ function Checksum({ asset }: { asset: ReleaseAsset }) {
 const SectionTitle = ({ icon: Icon, children }: { icon: typeof Terminal; children: ReactNode }) => (
   <div className="flex items-center gap-3 mb-6 border-b border-zinc-800 pb-4">
     <Icon className="w-5 h-5 text-brand-orange" />
-    <h2 className="text-xl font-display font-bold text-white uppercase tracking-widest">{children}</h2>
+    <SectionHeading>{children}</SectionHeading>
   </div>
 );
 
@@ -85,11 +86,11 @@ export function DownloadPage() {
 
         {/* Header */}
         <div className="mb-16 border-b border-white/10 pb-12 text-center md:text-left">
-          <h1 className="text-4xl md:text-6xl font-display font-black text-white uppercase tracking-tighter mb-4 glitch-wrapper">
+          <PageTitle className="mb-4 glitch-wrapper">
             <span className="glitch-text text-glow" data-text="ACQUIRE DATABEND">
               ACQUIRE DATABEND
             </span>
-          </h1>
+          </PageTitle>
           <p className="font-mono text-zinc-400">
             Latest version: <span className="text-brand-gold">v{RELEASE.version}</span>
             {releaseDate && <span className="text-zinc-500"> · released {releaseDate}</span>}
@@ -124,7 +125,7 @@ export function DownloadPage() {
           <div className="absolute top-0 left-0 w-1 h-full bg-red-500" />
           <AlertOctagon className="w-8 h-8 text-red-500 shrink-0 mt-1" />
           <div>
-            <h2 className="font-display font-bold text-red-500 text-lg uppercase tracking-widest mb-2">Notice of Volatility</h2>
+            <CardTitle className="text-red-500 mb-2">Notice of Volatility</CardTitle>
             <p className="text-red-200/80 font-sans leading-relaxed text-sm md:text-base">
               DATABEND is designed for experimental use. The Commit workflow is strictly destructive, permanently writing over the designated audio file region.
               Always work on duplicated audio stems. The developers hold zero responsibility for irrecoverably mangled project files or blasted studio monitors.
@@ -144,7 +145,7 @@ export function DownloadPage() {
             </div>
             <div className="flex gap-3 items-center mb-2">
               <Apple className="w-6 h-6 text-white" />
-              <h2 className="text-2xl font-display font-bold text-white">macOS app</h2>
+              <CardTitle>macOS app</CardTitle>
             </div>
             <p className="font-mono text-zinc-400 text-sm mb-8">Works offline · {MIN_MACOS.replace(' or later', '+')}</p>
             <div className="mt-auto space-y-4">
@@ -189,7 +190,7 @@ export function DownloadPage() {
           {/* Web Version */}
           <div className="border border-zinc-800 bg-zinc-950 p-8 relative flex flex-col h-full hover:border-brand-orange/50 transition-colors group">
             <CornerAccents />
-            <h2 className="text-2xl font-display font-bold text-white mb-2">Web app</h2>
+            <CardTitle className="mb-2">Web app</CardTitle>
             <p className="font-mono text-zinc-400 text-sm mb-8">Nothing to install · Chrome, Edge, Firefox or Safari · any OS</p>
             <div className="mt-auto space-y-3">
               <a href={DATABEND_WEB_URL} target="_blank" rel="noreferrer" className="w-full flex items-center justify-between px-4 py-3 border border-brand-orange/30 text-brand-orange font-bold uppercase tracking-wider text-sm hover:bg-brand-orange/10 transition-colors">

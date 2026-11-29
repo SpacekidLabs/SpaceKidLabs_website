@@ -21,6 +21,7 @@ import { LaunchpadTab, POST_HANDOFF, type PostHandoff } from '../components/dev/
 import { PostPreview } from '../components/dev/PostPreview';
 import { button, errorText, Field, ghostButton, input, label } from '../components/dev/ui';
 import { ACCENTS } from '../lib/accents';
+import { CardTitle, Eyebrow, PageTitle } from '../components/ui/Heading';
 
 /**
  * /dev: the owner's dashboard, from any browser: the Launchpad (quick capture and the private idea inbox), all GitHub
@@ -172,7 +173,7 @@ function SketchesTab() {
       </form>
 
       <div>
-        <h2 className={label}>Sketches ({list?.length ?? '…'}{list?.some(s => s.hidden) ? `, ${list.filter(s => s.hidden).length} draft` : ''})</h2>
+        <Eyebrow as="h2" className="mb-1.5">Sketches ({list?.length ?? '…'}{list?.some(s => s.hidden) ? `, ${list.filter(s => s.hidden).length} draft` : ''})</Eyebrow>
         <ul className="divide-y divide-zinc-900 border-y border-zinc-900">
           {list?.map(s => (
             <li key={s.id} className="flex items-center gap-3 py-2.5">
@@ -257,7 +258,7 @@ function SamplesTab({ sub }: { sub: string }) {
       {drive.status?.connected && <QueuedReleases />}
     </div>
     <form onSubmit={submit} className="space-y-5 max-w-xl">
-      <h2 className="font-display font-bold text-xl text-white">Add samples</h2>
+      <CardTitle>Add samples</CardTitle>
       <Field name="Pack">
         <select className={input} value={pack} onChange={e => { setPack(e.target.value); setCategory(''); }}>
           {PACKS.map(p => <option key={p.id} value={p.id}>{p.title} ({counts[p.id]})</option>)}
@@ -412,7 +413,7 @@ function SampleEditor() {
 
   return (
     <section className="space-y-4">
-      <h2 className="font-display font-bold text-xl text-white">Edit samples</h2>
+      <CardTitle>Edit samples</CardTitle>
       <div className="flex flex-wrap gap-3">
         <select className={cn(input, 'w-auto')} value={pack} onChange={e => setPack(e.target.value)} aria-label="Pack" disabled={busy}>
           {PACKS.map(p => <option key={p.id} value={p.id}>{p.title}{hidden.packs.includes(p.id) ? ' (hidden)' : ''}</option>)}
@@ -723,7 +724,7 @@ function ArchiveTab() {
           ← All posts
         </button>
         <div className="flex items-center justify-between gap-3">
-          <h2 className="font-display font-bold text-xl text-white truncate">{editing ? `Edit: ${editing.meta.title}` : 'New post'}</h2>
+          <CardTitle className="truncate">{editing ? `Edit: ${editing.meta.title}` : 'New post'}</CardTitle>
           {fromIdea && !editing && <span className="font-mono text-[11px] text-brand-gold shrink-0">From the idea inbox</span>}
           {editing?.draft && <span className="px-1.5 py-0.5 border border-amber-700/70 font-mono text-[10px] uppercase tracking-widest text-amber-300 shrink-0">Draft · not on the site</span>}
           {editing && !editing.draft && <Link to={`/archive/${editing.slug}`} target="_blank" className="font-mono text-[11px] text-zinc-400 hover:text-white shrink-0 inline-flex items-center gap-1">View <ExternalLink className="w-3 h-3" aria-hidden /></Link>}
@@ -937,8 +938,8 @@ export function DevPage() {
       <div className="pt-24 pb-24 max-w-6xl mx-auto px-6 w-full">
         <div className="flex items-start justify-between gap-4 mb-10">
           <div>
-            <p className="font-mono text-xs text-zinc-500 uppercase tracking-widest mb-4">// Owner only</p>
-            <h1 className="text-4xl md:text-5xl font-display font-black tracking-widest text-white uppercase">Dev</h1>
+            <Eyebrow className="mb-4">// Owner only</Eyebrow>
+            <PageTitle>Dev</PageTitle>
           </div>
           {session?.loggedIn && (
             <button type="button" onClick={logout} className="mt-2 flex items-center gap-2 font-mono text-xs uppercase tracking-widest text-zinc-400 hover:text-white">

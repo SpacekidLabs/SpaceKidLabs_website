@@ -2,6 +2,7 @@ import type { ReactNode } from 'react';
 import { Link } from 'react-router-dom';
 import { Layout } from '../components/Layout';
 import { usePageTitle } from '../lib/usePageTitle';
+import { CardTitle, Eyebrow, PageTitle } from '../components/ui/Heading';
 
 /**
  * /privacy: what the site collects and what it doesn't. Keep it true to the code: if the site starts storing,
@@ -14,7 +15,7 @@ const LAST_UPDATED = '28 November 2026';
 function Section({ title, children }: { title: string; children: ReactNode }) {
   return (
     <section className="space-y-3">
-      <h2 className="font-display font-bold text-xl text-white">{title}</h2>
+      <CardTitle>{title}</CardTitle>
       <div className="space-y-3 font-sans font-light text-zinc-300 leading-relaxed">{children}</div>
     </section>
   );
@@ -30,8 +31,8 @@ export function PrivacyPage() {
         <Link to="/" className="inline-block text-zinc-400 hover:text-white font-mono text-sm uppercase tracking-widest transition-colors mb-10">
           ← Home
         </Link>
-        <p className="font-mono text-xs text-zinc-500 uppercase tracking-widest mb-4">// Last updated {LAST_UPDATED}</p>
-        <h1 className="text-4xl md:text-5xl font-display font-black tracking-widest text-white uppercase mb-6">Privacy</h1>
+        <Eyebrow className="mb-4">// Last updated {LAST_UPDATED}</Eyebrow>
+        <PageTitle className="mb-6">Privacy</PageTitle>
         <p className="font-sans font-light text-zinc-300 text-lg leading-relaxed mb-12">
           The short version: no cookies, no ads, no trackers, and nothing is sold or shared. Here's exactly what happens.
         </p>

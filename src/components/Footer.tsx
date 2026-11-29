@@ -1,5 +1,6 @@
 import { Link } from 'react-router-dom';
 import { Github, Youtube, Cloud, Headphones, Instagram } from 'lucide-react';
+import { Eyebrow } from './ui/Heading';
 
 export function Footer() {
   return (
@@ -25,7 +26,7 @@ export function Footer() {
         </div>
         
         <div>
-          <h2 className="font-mono text-zinc-500 mb-4 uppercase tracking-widest text-xs">Navigation</h2>
+          <Eyebrow as="h2" className="mb-4">Navigation</Eyebrow>
           <ul className="space-y-2">
             <li><Link to="/services" className="text-zinc-300 hover:text-brand-orange transition-colors text-sm font-mono">Services (Prod & Mix)</Link></li>
             <li><a href="/#samples" className="text-zinc-300 hover:text-brand-orange transition-colors text-sm font-mono">Sample Packs</a></li>
@@ -38,7 +39,7 @@ export function Footer() {
         </div>
 
         <div>
-          <h2 className="font-mono text-zinc-500 mb-4 uppercase tracking-widest text-xs">Network</h2>
+          <Eyebrow as="h2" className="mb-4">Network</Eyebrow>
           <div className="flex gap-4">
              <a href="https://github.com/spacekid7000" target="_blank" rel="noreferrer" aria-label="GitHub" className="text-zinc-400 hover:text-brand-orange transition-colors">
               <Github className="w-5 h-5" aria-hidden="true" />

@@ -7,6 +7,7 @@ import { YoutubeFacade } from '../components/YoutubeFacade';
 import { AudioComparison } from '../components/AudioComparison';
 import { HeroGraphic } from '../components/HeroGraphic';
 import { ScrollReveal } from '../components/ScrollReveal';
+import { SectionTitle } from '../components/ui/Heading';
 import { Link } from 'react-router-dom';
 import { ArrowRight, Code2, Mic, SlidersHorizontal, Terminal, Download } from 'lucide-react';
 
@@ -83,9 +84,7 @@ export function Landing() {
       <section id="featured" className="py-24 relative border-t border-white/5 bg-zinc-950 overflow-hidden">
         <ScrollReveal className="max-w-7xl mx-auto px-6 relative z-10 space-y-12">
           <div className="flex items-center gap-4 mb-4">
-            <h2 className="text-3xl font-display font-black tracking-widest text-[#e4c590] uppercase drop-shadow-[0_0_15px_rgba(228,197,144,0.3)]">
-              Primary Focus
-            </h2>
+            <SectionTitle>Primary Focus</SectionTitle>
           </div>
           <div className="mt-0 border border-zinc-800 bg-zinc-900/40 backdrop-blur-sm p-6 md:p-12 relative overflow-hidden group hover:border-brand-orange/50 transition-colors shadow-2xl">
             <CornerAccents />
@@ -225,9 +224,7 @@ export function Landing() {
             <div className="flex items-center gap-4">
               <Terminal className="w-8 h-8 text-brand-orange" />
               <div>
-                <h2 className="text-3xl font-display font-black tracking-widest text-white uppercase">
-                  Experimental Software
-                </h2>
+                <SectionTitle>Experimental Software</SectionTitle>
                 <div className="text-xs font-mono text-zinc-500 uppercase tracking-widest mt-1">
                   [ SYSTEM NODES: 8 ACTIVE LOGS FOUND ]
                 </div>
@@ -262,9 +259,7 @@ export function Landing() {
           <div className="inline-block mb-4 px-3 py-1 border border-brand-orange/30 bg-brand-orange/10 font-mono text-xs text-brand-orange tracking-[0.2em] rounded-sm">
             TERMINAL // CONTACT
           </div>
-          <h2 className="text-4xl md:text-5xl font-display font-black tracking-widest text-white uppercase mb-8">
-            Initiate Connection
-          </h2>
+          <SectionTitle className="mb-8">Initiate Connection</SectionTitle>
           <p className="text-zinc-400 font-sans font-light max-w-2xl mx-auto mb-12 text-lg">
             Whether you need a crushing mix, custom sound design, or have a strange software project in mind—my comms are open. Tell me about it below.
           </p>

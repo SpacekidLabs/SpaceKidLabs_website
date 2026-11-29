@@ -4,6 +4,7 @@ import { ReducedMotion } from './ReducedMotion';
 import { Calendar, Tag, ChevronDown, ChevronUp } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { ScrollReveal } from './ScrollReveal';
+import { PostTitle } from './ui/Heading';
 
 interface ArchivePostProps {
   key?: string;
@@ -171,9 +172,7 @@ export function ArchivePost({
           </div>
           <div className="flex flex-col md:flex-row md:items-center justify-between gap-6">
             <div className="flex-1">
-              <h2 className="text-3xl md:text-4.5xl font-display font-black text-zinc-100 group-hover:text-white transition-colors leading-tight">
-                {title}
-              </h2>
+              <PostTitle className="group-hover:text-white transition-colors">{title}</PostTitle>
             </div>
             
             <div className="flex items-center gap-3 shrink-0">

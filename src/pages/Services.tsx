@@ -8,6 +8,7 @@ import { SpotifyFacade } from '../components/SpotifyFacade';
 import { usePageTitle } from '../lib/usePageTitle';
 import { ContactForm } from '../components/ContactForm';
 import type { Service } from '../data/contact';
+import { PageTitle, SectionTitle } from '../components/ui/Heading';
 
 const ORANGE = 'text-brand-orange';
 const GREEN = 'text-[#1DB954]';
@@ -58,7 +59,7 @@ function SectionHeading({ icon: Icon, color, children }: { icon: typeof Disc; co
   return (
     <div className="flex items-center gap-4 mb-8">
       <Icon className={`w-8 h-8 shrink-0 ${color}`} aria-hidden />
-      <h2 className="text-2xl md:text-3xl font-display font-black tracking-widest text-white uppercase">{children}</h2>
+      <SectionTitle>{children}</SectionTitle>
     </div>
   );
 }
@@ -97,7 +98,7 @@ export function ServicesPage() {
           <Link to="/" className="inline-block text-zinc-400 hover:text-white font-mono text-sm uppercase tracking-widest transition-colors mb-10">
             ← Home
           </Link>
-          <h1 className="text-4xl md:text-5xl font-display font-black tracking-widest text-white uppercase mb-6">Services</h1>
+          <PageTitle className="mb-6">Services</PageTitle>
           <p className={`${prose} max-w-2xl`}>
             I produce, mix and master music for artists, make sounds and samples, and build audio software. Below is
             what each of those involves, some of the work, and how a project runs. If you have something in mind,{' '}
@@ -322,9 +323,7 @@ export function ServicesPage() {
         {/* Contact */}
         <section id="contact" className={sectionClass}>
           <ScrollReveal>
-            <h2 className="text-3xl md:text-4xl font-display font-black tracking-widest text-white uppercase mb-6 text-center">
-              Start a Project
-            </h2>
+            <SectionTitle className="mb-6 text-center">Start a Project</SectionTitle>
             <p className="font-sans font-light text-zinc-400 max-w-xl mx-auto mb-10 text-lg leading-relaxed text-center">
               Tell me what you're working on, which service you need, a link to a demo or references, and your
               deadline. I'll reply by email with a price and a timeline.

@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { Lightbulb, Pause, Play } from 'lucide-react';
 import { Layout } from '../components/Layout';
 import { Waveform } from '../components/samples/Waveform';
+import { CardTitle, Eyebrow, PageTitle } from '../components/ui/Heading';
 import { usePageTitle } from '../lib/usePageTitle';
 import { cn } from '../lib/utils';
 import { SKETCHES, type Sketch, type SketchKind } from '../data/sketches';
@@ -130,9 +131,7 @@ function DemoCard({ sketch, number, playing, onPlay, onStop, onEnded }: {
             <span className="w-5 shrink-0 font-mono text-xs text-zinc-500 tabular-nums">
               {playing ? <NowPlaying /> : number.toString().padStart(2, '0')}
             </span>
-            <h2 className={cn('font-display font-bold text-lg md:text-xl tracking-wide truncate', playing ? 'text-brand-orange' : 'text-white')}>
-              {sketch.title}
-            </h2>
+            <CardTitle className={cn('truncate', playing && 'text-brand-orange')}>{sketch.title}</CardTitle>
           </div>
           <div className="mt-1 ml-8 flex flex-wrap items-center gap-x-3 gap-y-1 font-mono text-[11px] uppercase tracking-widest text-zinc-500">
             <time dateTime={sketch.date}>{formatDate(sketch.date)}</time>
@@ -210,7 +209,7 @@ function NoteCard({ sketch }: { key?: string; sketch: Sketch }) {
         <span aria-hidden>//</span>
         <time dateTime={sketch.date}>{formatDate(sketch.date)}</time>
       </div>
-      <h2 className="font-display font-bold text-lg md:text-xl text-white tracking-wide">{sketch.title}</h2>
+      <CardTitle>{sketch.title}</CardTitle>
       {paragraphs.map((p, i) => (
         <p key={i} className="mt-3 font-sans font-light text-zinc-300 leading-relaxed">{p}</p>
       ))}
@@ -249,8 +248,8 @@ export function SketchesPage() {
         <Link to="/" className="inline-block text-zinc-400 hover:text-white font-mono text-sm uppercase tracking-widest transition-colors mb-10">
           ← Home
         </Link>
-        <p className="font-mono text-xs text-zinc-500 uppercase tracking-widest mb-4">// Unfinished on purpose</p>
-        <h1 className="text-4xl md:text-5xl font-display font-black tracking-widest text-white uppercase mb-6">Sketches</h1>
+        <Eyebrow className="mb-4">// Unfinished on purpose</Eyebrow>
+        <PageTitle className="mb-6">Sketches</PageTitle>
         <p className="font-sans font-light text-zinc-300 text-lg leading-relaxed max-w-2xl">
           Rough demos and loose ideas. Things that might become tracks or tools, or might not.
         </p>
