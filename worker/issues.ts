@@ -131,21 +131,37 @@ export async function commentIssue(rest: Rest, repo: string, input: Record<strin
 
 type GraphQL = <T>(query: string, variables: object) => Promise<T>;
 
-/** State, title and link of issues given as "repo#number" (at most 50), in one GraphQL call. Missing ones are left out. */
+/**
+ * State, title and link of issues given as "repo#number" (at most 50), in one GraphQL call. One that doesn't exist
+ * (a deleted or renamed repository) makes GitHub reject the whole query, so then the list is split in halves and
+ * tried again until only the bad ones are left out.
+ */
 export async function issueStates(graphql: GraphQL, owner: string, refs: string[]) {
   const list = [...new Set(refs)].filter(r => /^[A-Za-z0-9._-]{1,100}#[1-9]\d{0,9}$/.test(r)).slice(0, 50);
-  if (!list.length) return { issues: {} };
-  const parts = list.map((r, i) => {
-    const [name, n] = r.split('#');
-    return `i${i}: repository(owner: $owner, name: ${JSON.stringify(name)}) { issue(number: ${Number(n)}) { title url state stateReason } }`;
-  });
   type One = { issue: { title: string; url: string; state: 'OPEN' | 'CLOSED'; stateReason: string | null } | null } | null;
-  // A repository that is gone makes GraphQL report an error for that alias; the others still come back.
-  const data = await graphql<Record<string, One>>(`query($owner: String!) { ${parts.join('\n')} }`, { owner }).catch(() => ({} as Record<string, One>));
   const issues: Record<string, { title: string; url: string; state: 'open' | 'closed'; stateReason: string | null }> = {};
-  list.forEach((r, i) => {
-    const x = data[`i${i}`]?.issue;
-    if (x) issues[r] = { title: x.title, url: x.url, state: x.state === 'OPEN' ? 'open' : 'closed', stateReason: x.stateReason?.toLowerCase() ?? null };
-  });
+
+  async function ask(part: string[]): Promise<void> {
+    if (!part.length) return;
+    const query = part.map((r, i) => {
+      const [name, n] = r.split('#');
+      return `i${i}: repository(owner: $owner, name: ${JSON.stringify(name)}) { issue(number: ${Number(n)}) { title url state stateReason } }`;
+    });
+    let data: Record<string, One>;
+    try {
+      data = await graphql<Record<string, One>>(`query($owner: String!) { ${query.join('\n')} }`, { owner });
+    } catch {
+      if (part.length === 1) return;
+      const half = Math.ceil(part.length / 2);
+      await Promise.all([ask(part.slice(0, half)), ask(part.slice(half))]);
+      return;
+    }
+    part.forEach((r, i) => {
+      const x = data[`i${i}`]?.issue;
+      if (x) issues[r] = { title: x.title, url: x.url, state: x.state === 'OPEN' ? 'open' : 'closed', stateReason: x.stateReason?.toLowerCase() ?? null };
+    });
+  }
+
+  await ask(list);
   return { issues };
 }
