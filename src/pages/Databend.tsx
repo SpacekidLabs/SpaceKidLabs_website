@@ -1,6 +1,6 @@
 import { Layout } from '../components/Layout';
 import { usePageTitle } from '../lib/usePageTitle';
-import { Terminal, Copy, AlertOctagon, Download, CheckCircle, Apple, ExternalLink, HardDrive, ListChecks } from 'lucide-react';
+import { Terminal, Copy, Download, CheckCircle, Apple, ExternalLink, HardDrive, ListChecks } from 'lucide-react';
 import { useState, type ReactNode } from 'react';
 import { ScrollReveal } from '../components/ScrollReveal';
 import { track } from '../lib/track';
@@ -122,22 +122,6 @@ export function DatabendPage() {
             </p>
             <p className="text-sm font-mono text-brand-orange pt-4 uppercase tracking-widest">
               Perfect for dark electronic music, IDM, vaporwave, sound design terror, or just making your samples scream in new and beautiful ways.
-            </p>
-          </div>
-        </div>
-
-        {/* Warning Toast / Banner */}
-        <div
-          className="enter-up p-6 border-2 border-red-500/50 bg-red-500/10 rounded-sm flex items-start gap-4 mb-16 relative overflow-hidden"
-        >
-          <div className="absolute top-0 left-0 w-1 h-full bg-red-500" />
-          <AlertOctagon className="w-8 h-8 text-red-500 shrink-0 mt-1" />
-          <div>
-            <CardTitle className="text-red-500 mb-2">Notice of Volatility</CardTitle>
-            <p className="text-red-200/80 font-sans leading-relaxed text-sm md:text-base">
-              DATABEND is designed for experimental use. The Commit workflow is strictly destructive, permanently writing over the designated audio file region.
-              Always work on duplicated audio stems. The developers hold zero responsibility for irrecoverably mangled project files or blasted studio monitors.
-              Proceed with extreme caution.
             </p>
           </div>
         </div>
