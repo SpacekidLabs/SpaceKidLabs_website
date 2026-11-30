@@ -65,6 +65,10 @@ const SCHEMA = [
     id TEXT PRIMARY KEY, pack TEXT NOT NULL, category TEXT NOT NULL, max_seconds INTEGER NOT NULL, files TEXT NOT NULL, created INTEGER NOT NULL)`,
   // Weekly reviews written by Claude (worker/focus.ts), newest shown on the Launchpad.
   'CREATE TABLE IF NOT EXISTS reviews (id TEXT PRIMARY KEY, created INTEGER NOT NULL, markdown TEXT NOT NULL)',
+  // The morning pick (worker/morning.ts): what Claude suggested for a day, and what was accepted of it.
+  `CREATE TABLE IF NOT EXISTS today_picks (
+    day TEXT PRIMARY KEY, created INTEGER NOT NULL, picks TEXT NOT NULL, note TEXT NOT NULL,
+    state TEXT NOT NULL DEFAULT 'pending', accepted TEXT, decided INTEGER)`,
 ];
 
 /** Columns added after the table first went live. ALTER fails with "duplicate column" once it's done: that's fine. */

@@ -20,6 +20,7 @@ import { listMessages, markMessage, MessageError } from './messages';
 import { momentum, type MomentumEvent } from './momentum';
 import { releaseNotes, releases, SKIP, ShipError, tickPromo } from './ship';
 import { closeIssues, ensureLabels, focusLabels, FocusError, latestReview, saveReview, setFocusLabels, staleIssues, todayPick } from './focus';
+import { morningData, suggestToday } from './morning';
 import { DriveError, listReleases } from './drive';
 import { MilestoneError, milestoneOverview, repoMilestones, saveMilestone, setIssueMilestone } from './milestones';
 import { commentIssue, IssueError, listAllIssues, listIssues, ownRepo, readIssue, saveIssue, type Rest } from './issues';
@@ -246,6 +247,38 @@ export function buildServer(rawEnv: DevEnv): McpServer {
     },
     annotations: READ,
   }, ({ count, exclude }) => run(() => todayPick(rest, owner, count ?? 3, exclude ?? [])));
+
+  const DAY_INPUT = z.string().regex(/^\d{4}-\d{2}-\d{2}$/).optional().describe('YYYY-MM-DD in the user\'s time zone. Default: today there');
+  const TIME_ZONE = z.string().optional().describe('IANA time zone of the user, e.g. "Europe/Paris". Default: UTC');
+
+  server.registerTool('morning_pick_data', {
+    title: 'Morning pick: what to weigh',
+    description:
+      'Everything for choosing today\'s 1–3 issues in one call: every open issue with size, priority and milestone, each project\'s next milestone ' +
+      '(nearest due first), the picks of the last two weeks, and whether today\'s pick was already suggested or decided. ' +
+      'Weigh the nearest milestone and priority "now", spread the picks across projects (not the same project every day), and include one small issue. ' +
+      'Then call suggest_today.',
+    inputSchema: { day: DAY_INPUT, time_zone: TIME_ZONE },
+    annotations: READ,
+  }, ({ day, time_zone }) => run(() => morningData(env, rest, (q, v) => pg.graphql(q, v), owner, day ?? dayIn(time_zone ?? 'UTC')(Date.now()))));
+
+  server.registerTool('suggest_today', {
+    title: 'Suggest today\'s issues',
+    description:
+      'Saves 1–3 open issues as the suggestion for today. It only waits on the /dev Launchpad (Today): nothing is set until the user accepts it there, ' +
+      'where they can also swap issues. Replaces a suggestion that is still waiting; a day they already decided on is left alone.',
+    inputSchema: {
+      picks: z.array(z.object({
+        repo: z.string(), number: z.number().int().positive(),
+        why: z.string().max(200).describe('One short line the user reads, e.g. "last open issue of 0.7.0" or "small, keeps the streak going"'),
+      })).min(1).max(3),
+      note: z.string().max(500).optional().describe('One sentence about the pick as a whole, only if it adds something'),
+      day: DAY_INPUT, time_zone: TIME_ZONE,
+    },
+    annotations: { ...WRITE, idempotentHint: true },
+  }, ({ picks, note, day, time_zone }) => run(async () => ({
+    ...(await suggestToday(env, rest, owner, { day: day ?? dayIn(time_zone ?? 'UTC')(Date.now()), picks, note })), shown: `${SITE}/dev#launchpad`,
+  })));
 
   server.registerTool('stale_issues', {
     title: 'Stale issues',

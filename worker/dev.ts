@@ -26,6 +26,7 @@ import { momentum } from './momentum';
 import { captureStatus, newCaptureKey, removeCaptureKey } from './capture';
 import { MilestoneError, milestoneOverview, repoMilestones, saveMilestone, setIssueMilestone } from './milestones';
 import { ensureLabels, FocusError, latestReview, setFocusLabels, todayPick } from './focus';
+import { decideToday, morning, openIssues } from './morning';
 import {
   callback as driveCallback, connectUrl, disconnect as driveDisconnect, downloadFile, DriveError, driveStatus, folderIsPublic,
   listFolder, listReleases, queueRelease, removeRelease, siteOrigin, startUpload, type DriveEnv,
@@ -913,6 +914,11 @@ export async function handleDev(request: Request, rawEnv: DevEnv, pathname: stri
       const exclude = (url.searchParams.get('exclude') ?? '').split(',').filter(Boolean).slice(0, 50);
       return json(200, await todayPick((m, p, b) => pg.rest(m, p, b), owner, 3, exclude));
     }
+    if (action === 'morning' && method === 'GET') return json(200, await morning(env, (m, p, b) => pg.rest(m, p, b), owner, url.searchParams.get('day')));
+    if (action === 'morning' && method === 'POST') {
+      return json(200, await decideToday(env, (m, p, b) => pg.rest(m, p, b), owner, (await request.json().catch(() => ({}))) as Record<string, unknown>));
+    }
+    if (action === 'morning-options' && method === 'GET') return json(200, await openIssues((m, p, b) => pg.rest(m, p, b), owner));
     if (action === 'focus-labels' && method === 'POST') {
       const input = (await request.json()) as { repo: string; number: number; size?: 'small' | 'medium' | 'big' | null; priority?: 'now' | 'later' | null };
       return json(200, await setFocusLabels((m, p, b) => pg.rest(m, p, b), ownRepo(input.repo, owner), Number(input.number), input));
