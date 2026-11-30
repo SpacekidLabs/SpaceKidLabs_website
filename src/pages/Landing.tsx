@@ -164,7 +164,7 @@ export function Landing() {
                 Featured Project // Audio Mangler
               </p>
               <p className="text-lg text-zinc-400 font-sans font-light leading-relaxed">
-                When existing tools didn't break audio hard enough, I built my own. DATABEND is an experimental offline audio glitching and sound mangling Electron app designed for sound designers and noise musicians.
+                When existing tools didn't break audio hard enough, I built my own. DATABEND is an experimental offline audio glitching and sound mangling app designed for sound designers and noise musicians.
               </p>
               <ul className="text-xs md:text-sm font-mono text-zinc-500 space-y-3 mb-8">
                 <li className="border-b border-zinc-900/50 pb-2">
