@@ -1,4 +1,4 @@
-import type { PostMeta } from '../types';
+import type { PostMeta } from './types';
 
 export const meta: PostMeta = {
   title: "Early Research: Four Repos From June 2026",
