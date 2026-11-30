@@ -82,7 +82,7 @@ function ProjectDetail({ p, site, reload, onBack, onIssues, onRoadmap }: { p: Pr
         </p>
         {p.name === site && <p className="text-xs text-zinc-500">This is the website. Its traffic and content are in Website → Overview.</p>}
       </header>
-      <RoadmapPanel repo={p.name} repoUrl={p.url} onChanged={onRoadmap} />
+      <RoadmapPanel repo={p.name} repoUrl={p.url} refresh={reload} onChanged={onRoadmap} />
       {error && !stats ? <Problem text={error} /> : <RepoPanels stats={stats} repoUrl={p.url} onIssues={onIssues} />}
     </div>
   );

@@ -82,8 +82,8 @@ function IssueLine({ i, milestones, onMove }: { i: MsIssue; milestones?: Milesto
   );
 }
 
-/** The project page's roadmap: open milestones with their issues, issues without one, and a form for a new one. */
-export function RoadmapPanel({ repo, repoUrl, onChanged }: { repo: string; repoUrl: string; onChanged?: () => void }) {
+/** The project page's roadmap: open milestones with their issues, issues without one, and a form for a new one. `refresh` going up reloads it quietly. */
+export function RoadmapPanel({ repo, repoUrl, refresh = 0, onChanged }: { repo: string; repoUrl: string; refresh?: number; onChanged?: () => void }) {
   const [data, setData] = useState<RepoRoadmap | null>(null);
   const [error, setError] = useState('');
   const [reload, setReload] = useState(0);
@@ -92,11 +92,12 @@ export function RoadmapPanel({ repo, repoUrl, onChanged }: { repo: string; repoU
   const [due, setDue] = useState('');
   const [busy, setBusy] = useState(false);
 
+  useEffect(() => { setData(null); setError(''); }, [repo]);
   useEffect(() => {
     let live = true;
-    api<RepoRoadmap>(`milestones?repo=${encodeURIComponent(repo)}`).then(r => live && setData(r)).catch(e => live && setError(errorText(e)));
+    api<RepoRoadmap>(`milestones?repo=${encodeURIComponent(repo)}`).then(r => { if (live) { setData(r); setError(''); } }).catch(e => live && setError(errorText(e)));
     return () => { live = false; };
-  }, [repo, reload]);
+  }, [repo, reload, refresh]);
 
   const changed = () => { setReload(n => n + 1); onChanged?.(); };
   const move = (issue: number, to: number | null) =>
