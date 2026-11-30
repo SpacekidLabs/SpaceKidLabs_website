@@ -112,10 +112,10 @@ export function DatabendPage() {
           </p>
           <div className="space-y-4 text-zinc-400 font-sans leading-relaxed">
             <p>
-              Born at the intersection of a weird DAW and a digital glitch laboratory, DATABEND lets you carve up audio, brutalize it with extreme effects, and permanently commit the chaos. Select any region, dive into a rich arsenal of degradation, modulation, spectral, and wavelet-based processors — from BitCrush and Granular Freeze to Chaos Engine and Entropy Injector — audition the madness on a live loop, then Commit to bake the destruction directly into the waveform.
+              Born at the intersection of a weird DAW and a digital glitch laboratory, DATABEND lets you carve up audio, brutalize it with extreme effects, and commit the chaos. Select any region, dive into a rich arsenal of degradation, modulation, spectral, and wavelet-based processors — from BitCrush and Granular Freeze to Chaos Engine and Entropy Injector — audition the madness on a live loop, then Commit to bake the destruction directly into the waveform.
             </p>
             <p>
-              No undo culture here. Every Commit is a deliberate step deeper into the glitch. With powerful slicing tools, real-time waveform mangling, and a ruthless “mutate and commit” philosophy, DATABEND is built for sound designers, noise artists, glitch musicians, and anyone who believes audio sounds best when it’s broken in interesting ways.
+              Every Commit is a deliberate step deeper into the glitch. With powerful slicing tools, real-time waveform mangling, and a ruthless “mutate and commit” philosophy, DATABEND is built for sound designers, noise artists, glitch musicians, and anyone who believes audio sounds best when it’s broken in interesting ways.
             </p>
             <p>
               <strong className="text-zinc-200">Bend the data. Keep what’s interesting. Delete the rest.</strong>
