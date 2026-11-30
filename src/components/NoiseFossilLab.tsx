@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { Upload, Play, Square, Volume2, VolumeX, Info, Sparkles, RefreshCw, Layers } from 'lucide-react';
 import { motion } from 'motion/react';
-import { fadeOutAndClose } from '../lib/audio';
+import { bandBins, fadeOutAndClose } from '../lib/audio';
 
 const FREQ_BANDS = [
   { label: 'Band 1', freq: 120, range: '120 Hz' },
@@ -17,6 +17,9 @@ export function NoiseFossilLab() {
   const [volume, setVolume] = useState<number>(0.15);
   const [carvingMode, setCarvingMode] = useState<'negative' | 'positive'>('negative');
   const [carveDepth, setCarveDepth] = useState<number>(0.85); // how aggressively to carve
+  // What the audio loop reads, so it always sees the current slider value.
+  const carveDepthRef = useRef(carveDepth);
+  carveDepthRef.current = carveDepth;
   const [selectedSource, setSelectedSource] = useState<'drums' | 'arp' | 'vocal' | 'upload'>('drums');
   const [sourceName, setSourceName] = useState<string>('Synthetic drums, 135 BPM');
   
@@ -39,6 +42,8 @@ export function NoiseFossilLab() {
 
   // Stored loaded custom AudioBuffer
   const uploadedAudioBufferRef = useRef<AudioBuffer | null>(null);
+  // The latest startAudio, for restarts that happen after a state change (a new source).
+  const startRef = useRef<() => void>(() => {});
   const fileInputRef = useRef<HTMLInputElement>(null);
   const animationFrameRef = useRef<number | null>(null);
 
@@ -209,7 +214,7 @@ export function NoiseFossilLab() {
           // If already playing, trigger refresh
           if (isPlaying) {
             stopAudio();
-            setTimeout(() => startAudio(), 100);
+            setTimeout(() => startRef.current(), 100);
           }
         } catch (err) {
           alert("Could not decode this file. Try a WAV, MP3 or OGG file.");
@@ -264,7 +269,7 @@ export function NoiseFossilLab() {
 
       // Analyser for Source Signal
       const srcAnalyser = ctx.createAnalyser();
-      srcAnalyser.fftSize = 512;
+      srcAnalyser.fftSize = 2048; // bins of about 23 Hz, fine enough for the 120 Hz band
       sourceNode.connect(srcAnalyser);
       
       // Keep source in the background signal chain with 0 volume 
@@ -340,35 +345,22 @@ export function NoiseFossilLab() {
     noiseGains: GainNode[]
   ) => {
     const fData = new Uint8Array(srcAnalyser.frequencyBinCount);
-    
+    const bins = bandBins(FREQ_BANDS.map(b => b.freq), ctx.sampleRate, srcAnalyser.fftSize);
+
     const update = () => {
       if (!audioCtxRef.current || audioCtxRef.current.state === 'closed') return;
 
       srcAnalyser.getByteFrequencyData(fData);
       
-      // Map 256 FFT bins to our 6 physical control bands
+      const carveDepth = carveDepthRef.current;
       const energyLevels = [0, 0, 0, 0, 0, 0];
-      const binCount = fData.length;
 
-      // Group bins logarithmically for frequencies
-      // (Bands: 0-10, 10-25, 25-50, 50-95, 95-160, 160-256)
-      const boundaries = [10, 25, 50, 95, 160, 256];
-      let prevBound = 0;
-
-      for (let b = 0; b < 6; b++) {
+      bins.forEach(([first, end], b) => {
         let sum = 0;
-        const bound = Math.min(boundaries[b], binCount);
-        const count = bound - prevBound;
-        
-        for (let i = prevBound; i < bound; i++) {
-          sum += fData[i];
-        }
-        
-        const avg = count > 0 ? sum / count : 0;
+        for (let i = first; i < end; i++) sum += fData[i];
         // Normalize energy to 0 - 1.0 scale
-        energyLevels[b] = Math.min(1.0, avg / 180);
-        prevBound = bound;
-      }
+        energyLevels[b] = Math.min(1.0, sum / (end - first) / 180);
+      });
 
       setSourceBandEnergies(energyLevels);
 
@@ -409,9 +401,11 @@ export function NoiseFossilLab() {
 
     if (isPlaying) {
       stopAudio();
-      setTimeout(() => startAudio(), 100);
+      setTimeout(() => startRef.current(), 100);
     }
   };
+
+  startRef.current = startAudio;
 
   return (
     <div className="border border-zinc-850 bg-black/60 p-6 rounded-sm space-y-6 relative" id="noise-fossil-lab">
