@@ -237,7 +237,7 @@ export function Landing() {
             <div className="hidden lg:flex items-center gap-6 font-mono text-[9px] text-zinc-500 uppercase border border-zinc-900 bg-[#080808]/90 p-4">
               <div>
                 <span className="text-zinc-600 block">HOST ENVIRONMENT</span>
-                <span className="text-zinc-400">WASM / ELECTRON / WEBAPP</span>
+                <span className="text-zinc-400">WASM / RUST / WEBAPP</span>
               </div>
               <div className="w-[1px] h-8 bg-zinc-800" />
               <div>
