@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { AlertTriangle, ArrowUpRight, Flame, Volume2, VolumeX } from 'lucide-react';
-import { useOnReturn } from './useOnReturn';
+import { KEEP_UP, useOnReturn } from './useOnReturn';
 import { cn } from '../../lib/utils';
 import { api } from '../../lib/devApi';
 import { SAMPLES } from '../../data/samples';
@@ -115,7 +115,7 @@ export function useMomentum(onStreak: (streak: number) => void) {
   }).catch(e => setError(e instanceof Error ? e.message : String(e))), []);
 
   useEffect(() => { reload(); }, [reload]);
-  useOnReturn(reload);
+  useOnReturn(reload, KEEP_UP);
   return { data, error, reload, stats: useMemo(() => (data ? stats(data.events) : null), [data]) };
 }
 
@@ -201,7 +201,10 @@ const GAP = 2;
 
 export function Heatmap({ s, data, error }: { s: Stats | null; data: MomentumData | null; error: string }) {
   const [hover, setHover] = useState<{ key: string; x: number; y: number } | null>(null);
-  const [picked, setPicked] = useState<string>(() => dayKey(new Date()));
+  // Nothing picked: today, also after midnight in a tab left open.
+  const [choice, setPicked] = useState('');
+  const todayKey = dayKey(new Date());
+  const picked = choice || todayKey;
 
   // 53 weeks of columns, Monday first, ending this week.
   const weeks = useMemo(() => {
@@ -209,10 +212,9 @@ export function Heatmap({ s, data, error }: { s: Stats | null; data: MomentumDat
     const monday = addDays(today, -((today.getDay() + 6) % 7));
     const start = addDays(monday, -52 * 7);
     return Array.from({ length: 53 }, (_, w) => Array.from({ length: 7 }, (_, d) => addDays(start, w * 7 + d)));
-  }, []);
-  const todayKey = dayKey(new Date());
+  }, [todayKey]);
 
-  if (error) return <p className="font-mono text-xs text-red-400">{error}</p>;
+  if (error && !s) return <p className="font-mono text-xs text-red-400">{error}</p>;
 
   // A label where a month starts; none for a first month with under 3 weeks showing (it would collide with the next).
   const months = weeks.map((w, i) => {
@@ -253,7 +255,7 @@ export function Heatmap({ s, data, error }: { s: Stats | null; data: MomentumDat
                 className="cursor-pointer"
                 onMouseEnter={e => setHover({ key, x: (e.target as SVGRectElement).getBoundingClientRect().left, y: (e.target as SVGRectElement).getBoundingClientRect().top })}
                 onMouseLeave={() => setHover(null)}
-                onClick={() => setPicked(key)}>
+                onClick={() => setPicked(key === todayKey ? '' : key)}>
                 <title>{`${d.toLocaleDateString(undefined, { weekday: 'short', day: 'numeric', month: 'short' })}: ${n || 'nothing'}`}</title>
               </rect>
             );

@@ -4,6 +4,7 @@ import { cn } from '../../lib/utils';
 import { api, postJson } from '../../lib/devApi';
 import type { Sketch } from '../../data/sketches';
 import { PostPreview } from './PostPreview';
+import { KEEP_UP, useOnReturn } from './useOnReturn';
 import { button, errorText, ghostButton } from './ui';
 
 /**
@@ -26,13 +27,9 @@ export function DraftsPanel({ onPublished, onEditPost }: { onPublished: () => vo
   const [note, setNote] = useState('');
 
   const load = () => api<Drafts>('drafts').then(r => { setData(r); setError(''); }).catch(e => setError(errorText(e)));
-  useEffect(() => {
-    load();
-    // Claude may add drafts or close issues while this tab is open: reload when you come back to it.
-    const onVisible = () => { if (document.visibilityState === 'visible') load(); };
-    document.addEventListener('visibilitychange', onVisible);
-    return () => document.removeEventListener('visibilitychange', onVisible);
-  }, []);
+  useEffect(() => { load(); }, []);
+  // Claude may add drafts or close issues while this tab is open.
+  useOnReturn(load, KEEP_UP);
 
   async function publish(posts: string[], sketches: string[]) {
     const n = posts.length + sketches.length;
@@ -54,7 +51,7 @@ export function DraftsPanel({ onPublished, onEditPost }: { onPublished: () => vo
     }
   }
 
-  if (error) return <p className="font-mono text-xs text-red-400">Drafts: {error}</p>;
+  if (error && !data) return <p className="font-mono text-xs text-red-400">Drafts: {error}</p>;
   if (!data || (!data.posts.length && !data.sketches.length)) return note ? <p className="font-mono text-xs text-zinc-400">{note}</p> : null;
   const total = data.posts.length + data.sketches.length;
 

@@ -10,6 +10,7 @@ import { useProjects } from './useProjects';
 import { Heatmap, NudgeStrip, useMomentum, useSound } from './Momentum';
 import { DraftsPanel } from './DraftsPanel';
 import { TodayPanel, WeeklyReview } from './TodayPanel';
+import { KEEP_UP, useOnReturn } from './useOnReturn';
 import { button, errorText, ghostButton, input, label } from './ui';
 
 /**
@@ -451,7 +452,9 @@ export function LaunchpadTab({ onPost, onIssues, onShip, onMessages, onSamples, 
   const [view, setViewState] = useState<'list' | 'board'>(() => (localStorage.getItem(VIEW_KEY) === 'board' ? 'board' : 'list'));
   const setView = (v: 'list' | 'board') => { setViewState(v); localStorage.setItem(VIEW_KEY, v); };
   const [focus, setFocus] = useState('');
-  const { data: projectData } = useProjects();
+  // Goes up when you come back to the tab, and every two minutes while it's on screen.
+  const [reload, setReload] = useState(0);
+  const { data: projectData } = useProjects(reload);
 
   const projects = useMemo(
     () => (projectData?.ok ? projectData.items.filter(p => !p.archived && !p.fork).map(p => p.name) : []),
@@ -459,8 +462,14 @@ export function LaunchpadTab({ onPost, onIssues, onShip, onMessages, onSamples, 
   );
   const site = projectData?.ok ? projectData.site : '';
 
+  const shownStatus = useRef(status);
+  shownStatus.current = status;
+  /** A late answer for a list you already left is dropped. */
   const load = (s = status) =>
-    api<ListResult>(`ideas?status=${s}`).then(r => { setData(r); setError(''); }).catch(e => setError(errorText(e)));
+    api<ListResult>(`ideas?status=${s}`)
+      .then(r => { if (s === shownStatus.current) { setData(r); setError(''); } })
+      .catch(e => { if (s === shownStatus.current) setError(errorText(e)); });
+  useOnReturn(() => { setReload(n => n + 1); load(); }, KEEP_UP);
   /** After anything you do: the list, and the streak (which may cheer). */
   const changed = () => { load(); momentum.reload(); };
   useEffect(() => { setData(null); setTag(''); load(status); }, [status]);
@@ -483,7 +492,7 @@ export function LaunchpadTab({ onPost, onIssues, onShip, onMessages, onSamples, 
     let live = true;
     api<{ issues: IssueStates }>(`issue-states?refs=${encodeURIComponent(refs)}`).then(r => live && setIssueStates(s => ({ ...s, ...r.issues }))).catch(() => {});
     return () => { live = false; };
-  }, [refs]);
+  }, [refs, reload]);
   const shown = data ? (tag ? data.ideas.filter(i => i.tags.includes(tag)) : data.ideas) : [];
   const knownTags = data?.tags.map(t => t.tag) ?? [];
 
@@ -551,7 +560,8 @@ export function LaunchpadTab({ onPost, onIssues, onShip, onMessages, onSamples, 
           </div>
         )}
 
-        {error ? <p className="font-mono text-xs text-red-400">{error}</p>
+        {error && <p className="mb-3 font-mono text-xs text-red-400">{error}</p>}
+        {error && !data ? null
           : !data ? <p className="text-sm text-zinc-500">Loading…</p>
           : !shown.length ? (
             <p className="text-sm text-zinc-500 border border-dashed border-zinc-800 px-4 py-8 text-center">

@@ -1,7 +1,8 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { ArrowUpRight, Check, ChevronDown, ChevronRight, Repeat, SkipForward, X } from 'lucide-react';
 import { cn } from '../../lib/utils';
 import { api, postJson } from '../../lib/devApi';
+import { KEEP_UP, useOnReturn } from './useOnReturn';
 import { button, errorText, ghostButton, input } from './ui';
 
 /**
@@ -35,7 +36,9 @@ function writeSkips(keys: string[]) {
 export function WeeklyReview() {
   const [review, setReview] = useState<Review | null>(null);
   const [open, setOpen] = useState(false);
-  useEffect(() => { api<{ review: Review | null }>('review').then(r => setReview(r.review)).catch(() => setReview(null)); }, []);
+  const load = () => { api<{ review: Review | null }>('review').then(r => setReview(r.review)).catch(() => {}); };
+  useEffect(load, []);
+  useOnReturn(load, KEEP_UP);
   if (!review) return null;
   const days = Math.floor((Date.now() - review.created) / 86_400_000);
   return (
@@ -135,26 +138,25 @@ export function TodayPanel({ onChange }: { onChange: () => void }) {
   const [open, setOpen] = useState(0);
   const [error, setError] = useState('');
   const [busy, setBusy] = useState('');
+  // GitHub's search can still list an issue for a moment after it was closed.
+  const closed = useRef<string[]>([]);
 
   const load = () => Promise.all([
-    api<{ pick: Pick[]; open: number }>(`today?exclude=${encodeURIComponent(readSkips().join(','))}`)
+    api<{ pick: Pick[]; open: number }>(`today?exclude=${encodeURIComponent([...closed.current, ...readSkips()].slice(0, 50).join(','))}`)
       .then(r => { setPick(r.pick); setOpen(r.open); setError(''); }).catch(e => setError(errorText(e))),
     // Without a database there is just no suggestion.
     api<Morning>(`morning?day=${dayKey()}`).then(setMorning).catch(() => setMorning(null)),
   ]);
-  useEffect(() => {
-    load();
-    // Claude may add drafts or close issues while this tab is open: reload when you come back to it.
-    const onVisible = () => { if (document.visibilityState === 'visible') load(); };
-    document.addEventListener('visibilitychange', onVisible);
-    return () => document.removeEventListener('visibilitychange', onVisible);
-  }, []);
+  useEffect(() => { load(); }, []);
+  // Claude may add drafts or close issues while this tab is open.
+  useOnReturn(load, KEEP_UP);
 
   function skip(p: Pick) { writeSkips([...readSkips(), key(p)]); load(); }
   async function done(p: { repo: string; number: number }) {
     setBusy(key(p));
     try {
       await postJson('issue-save', { repo: p.repo, number: p.number, state: 'closed', reason: 'completed' });
+      closed.current = [key(p), ...closed.current];
       onChange();
       await load();
     } catch (e) { setError(errorText(e)); } finally { setBusy(''); }
@@ -205,7 +207,7 @@ export function TodayPanel({ onChange }: { onChange: () => void }) {
         <section aria-labelledby="today-h">
           <div className="flex items-baseline gap-3 mb-3">
             <h2 id="today-h" className="font-display font-bold text-xl text-white tracking-wide">Today</h2>
-            <span className="font-mono text-[11px] text-zinc-500">{automatic.length} of {open} open issues · "now" and small ones first</span>
+            <span className="font-mono text-[11px] text-zinc-500">{automatic.length} of {open} open issues not marked "later" · "now" and small ones first</span>
           </div>
           <ul className="grid gap-3 md:grid-cols-3">
             {automatic.map(p => (
