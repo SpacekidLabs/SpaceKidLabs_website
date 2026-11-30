@@ -36,10 +36,12 @@ export const DATABEND_RELEASES_URL = `${DATABEND_REPO_URL}/releases`;
 export const DATABEND_WEB_URL = 'https://databend.spacekidlabs.com/';
 
 /**
- * The app is built on Electron 25, which runs on macOS 10.13 High Sierra and later.
- * Update this if the app moves to a newer Electron (27+ needs macOS 10.15).
+ * 2.0 and later (Rust) need macOS 11: min_macos in data-bend's scripts/build-native-macos.sh.
+ * 1.x was built on Electron 25, which runs on macOS 10.13 and later. Follows the released version, so the page
+ * stays right until 2.0 is published.
  */
-export const MIN_MACOS = 'macOS 10.13 High Sierra or later';
+export const MIN_MACOS =
+  parseInt(DATABEND_RELEASE.version, 10) >= 2 ? 'macOS 11 Big Sur or later' : 'macOS 10.13 High Sierra or later';
 
 export const ARCH_LABEL: Record<ReleaseAsset['arch'], string> = {
   arm64: 'Apple Silicon (M1 and later)',
