@@ -107,7 +107,7 @@ export function ReleaseList({ list, empty }: { list: Release[]; empty: string })
         <li key={r.tag} className="flex items-baseline gap-3 text-sm">
           <Tag className="w-3.5 h-3.5 text-zinc-500 shrink-0 translate-y-0.5" aria-hidden />
           <ExtLink href={r.url} className={cn('font-mono', i === 0 ? 'text-white' : 'text-zinc-300')}>{r.tag}</ExtLink>
-          {r.prerelease && <span className="font-mono text-[10px] uppercase text-zinc-500 border border-zinc-700 px-1">pre</span>}
+          {r.prerelease && <span className="font-mono text-[10px] uppercase text-zinc-500 border border-zinc-800 px-1">pre</span>}
           <span className="text-xs text-zinc-500">{ago(r.date)}</span>
           <span className="ml-auto text-xs text-zinc-400 tabular-nums">{nf.format(r.downloads)} downloads</span>
         </li>

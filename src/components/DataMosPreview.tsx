@@ -96,10 +96,10 @@ export function DataMosPreview() {
         <div className="w-2 h-2 rounded-full bg-cyan-500 animate-pulse" />
         <div className="w-2 h-2 rounded-full bg-rose-500 animate-pulse delay-75" />
       </div>
-      <div className="absolute bottom-2 right-2 font-mono text-[9px] text-zinc-600 uppercase tracking-[0.2em] z-10 bg-black/80 px-1 border border-zinc-800/50">
+      <div className="absolute bottom-2 right-2 font-mono text-[9px] text-zinc-600 uppercase tracking-[0.2em] z-10 bg-black/80 px-1 border border-zinc-800">
         DATAMOS // MOSAIC_ENGINE
       </div>
-      <div className="absolute inset-4 border border-zinc-800/80 rounded-sm overflow-hidden z-0 bg-[#050505]">
+      <div className="absolute inset-4 border border-zinc-800 rounded-sm overflow-hidden z-0 bg-[#050505]">
         <canvas
           ref={canvasRef}
           width={800}

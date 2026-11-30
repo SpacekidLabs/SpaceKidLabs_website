@@ -475,7 +475,7 @@ export function AcousticCompressionLab() {
   startRef.current = startAudio;
 
   return (
-    <div className="border border-zinc-850 bg-black/60 p-6 rounded-sm space-y-6 relative" id="acoustic-compression-lab">
+    <div className="border border-zinc-900 bg-black/60 p-6 rounded-sm space-y-6 relative" id="acoustic-compression-lab">
       {/* Decorative corners indicating neon purple/indigo tech deck */}
       <div className="absolute -top-[1px] -left-[1px] w-4 h-[1px] bg-[#6366f1]" />
       <div className="absolute -top-[1px] -left-[1px] w-[1px] h-4 bg-[#6366f1]" />
@@ -742,7 +742,7 @@ export function AcousticCompressionLab() {
                     </div>
 
                     {/* Coupled Slider display comparison */}
-                    <div className="relative h-3.5 bg-zinc-950 border border-zinc-900/60 rounded-xs overflow-hidden flex items-center justify-between">
+                    <div className="relative h-3.5 bg-zinc-950 border border-zinc-900 rounded-sm overflow-hidden flex items-center justify-between">
                       {/* Original spectral value tracking (Dashed thin backdrop) */}
                       <div 
                         className="absolute left-0 top-0 bottom-0 bg-zinc-900/80 border-r border-[#6366f1]/20 transition-all duration-100" 

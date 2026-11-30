@@ -408,7 +408,7 @@ export function NoiseFossilLab() {
   startRef.current = startAudio;
 
   return (
-    <div className="border border-zinc-850 bg-black/60 p-6 rounded-sm space-y-6 relative" id="noise-fossil-lab">
+    <div className="border border-zinc-900 bg-black/60 p-6 rounded-sm space-y-6 relative" id="noise-fossil-lab">
       {/* Decorative corners */}
       <div className="absolute -top-[1px] -left-[1px] w-4 h-[1px] bg-[#f97316]" />
       <div className="absolute -top-[1px] -left-[1px] w-[1px] h-4 bg-[#f97316]" />
@@ -633,18 +633,18 @@ export function NoiseFossilLab() {
                     {/* Coupled sliding graphs */}
                     <div className="grid grid-cols-2 gap-4 h-4">
                       {/* Original Input energy bar */}
-                      <div className="h-full bg-zinc-950 border border-zinc-900/60 rounded-sm relative overflow-hidden">
+                      <div className="h-full bg-zinc-950 border border-zinc-900 rounded-sm relative overflow-hidden">
                         <motion.div
-                          className="h-full bg-zinc-800 rounded-r-xs"
+                          className="h-full bg-zinc-800 rounded-r-sm"
                           style={{ width: `${srcPercent}%` }}
                           transition={{ type: 'spring', stiffness: 200, damping: 20 }}
                         />
                       </div>
 
                       {/* Noise filter gain energy bar (FOSSIL NEGATIVE) */}
-                      <div className="h-full bg-zinc-950 border border-zinc-900/60 rounded-sm relative overflow-hidden">
+                      <div className="h-full bg-zinc-950 border border-zinc-900 rounded-sm relative overflow-hidden">
                         <motion.div
-                          className={`h-full rounded-r-xs ${carvingMode === 'negative' ? 'bg-[#f97316]/50' : 'bg-orange-500/50'}`}
+                          className={`h-full rounded-r-sm ${carvingMode === 'negative' ? 'bg-[#f97316]/50' : 'bg-orange-500/50'}`}
                           style={{ width: `${noisePercent}%` }}
                           transition={{ type: 'spring', stiffness: 200, damping: 20 }}
                         />

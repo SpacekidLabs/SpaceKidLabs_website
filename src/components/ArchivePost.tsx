@@ -143,10 +143,10 @@ export function ArchivePost({
         )}
 
         {/* Dynamic corner borders */}
-        <div className="absolute top-0 left-0 w-3 h-3 border-t-2 border-l-2 border-white/10 transition-colors group-hover:border-[var(--post-accent)] z-20" />
-        <div className="absolute top-0 right-0 w-3 h-3 border-t-2 border-r-2 border-white/10 transition-colors group-hover:border-[var(--post-accent)] z-20" />
-        <div className="absolute bottom-0 left-0 w-3 h-3 border-b-2 border-l-2 border-white/10 transition-colors group-hover:border-[var(--post-accent)] z-20" />
-        <div className="absolute bottom-0 right-0 w-3 h-3 border-b-2 border-r-2 border-white/10 transition-colors group-hover:border-[var(--post-accent)] z-20" />
+        <div className="absolute top-0 left-0 w-3 h-3 border-t-2 border-l-2 border-zinc-800 transition-colors group-hover:border-[var(--post-accent)] z-20" />
+        <div className="absolute top-0 right-0 w-3 h-3 border-t-2 border-r-2 border-zinc-800 transition-colors group-hover:border-[var(--post-accent)] z-20" />
+        <div className="absolute bottom-0 left-0 w-3 h-3 border-b-2 border-l-2 border-zinc-800 transition-colors group-hover:border-[var(--post-accent)] z-20" />
+        <div className="absolute bottom-0 right-0 w-3 h-3 border-b-2 border-r-2 border-zinc-800 transition-colors group-hover:border-[var(--post-accent)] z-20" />
         
         <header 
           className={`select-none relative z-10 ${isDetailed ? '' : 'cursor-pointer'}`}

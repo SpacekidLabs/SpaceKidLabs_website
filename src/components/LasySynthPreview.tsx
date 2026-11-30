@@ -7,7 +7,7 @@ const RULE_LEVELS = (() => { const r = seededRandom(7); return Array.from({ leng
 
 export function LasySynthPreview() {
   return (
-    <div className="w-full aspect-[16/10] bg-[#0c0c0e] rounded-lg border border-zinc-800 p-4 md:p-6 flex flex-col shadow-2xl relative overflow-hidden font-sans">
+    <div className="w-full aspect-[16/10] bg-[#0c0c0e] rounded-sm border border-zinc-800 p-4 md:p-6 flex flex-col shadow-2xl relative overflow-hidden font-sans">
       {/* Top Bar */}
       <div className="flex items-center justify-between gap-4 mb-6">
         <div className="text-xl md:text-2xl font-black italic text-white tracking-widest flex shrink-0 items-center">
@@ -37,7 +37,7 @@ export function LasySynthPreview() {
       {/* Main UI Area */}
       <div className="flex-1 flex gap-4 min-h-0 mb-4">
         {/* Left Mixer */}
-        <div className="w-16 bg-black/50 border border-zinc-800 rounded-md p-2 flex flex-col">
+        <div className="w-16 bg-black/50 border border-zinc-800 rounded-sm p-2 flex flex-col">
           <div className="text-[9px] text-zinc-600 font-bold text-center tracking-widest mb-4">MIX</div>
           <div className="flex-1 flex justify-between px-1">
             <div className="w-2 h-full bg-zinc-800 rounded-full relative">
@@ -60,7 +60,7 @@ export function LasySynthPreview() {
         </div>
 
         {/* Center Synth Engine */}
-        <div className="flex-1 bg-black/50 border border-zinc-800 rounded-md p-4 flex flex-col relative overflow-hidden">
+        <div className="flex-1 bg-black/50 border border-zinc-800 rounded-sm p-4 flex flex-col relative overflow-hidden">
           <div className="flex justify-between items-start mb-6">
             <div>
               <h3 className="font-bold text-white tracking-widest mb-1.5">KICK ENGINE</h3>
@@ -103,7 +103,7 @@ export function LasySynthPreview() {
         </div>
 
         {/* Right Rules Matrix */}
-        <div className="hidden lg:flex w-64 bg-black/50 border border-zinc-800 rounded-md p-4 flex-col gap-4">
+        <div className="hidden lg:flex w-64 bg-black/50 border border-zinc-800 rounded-sm p-4 flex-col gap-4">
           <div className="flex gap-2">
             <div className="flex-1 bg-[#ff8c00] text-black text-[10px] font-bold tracking-widest text-center py-1.5 rounded-sm">RULE.A</div>
             <div className="flex-1 bg-zinc-900 border border-zinc-800 text-zinc-500 text-[10px] font-bold tracking-widest text-center py-1.5 rounded-sm">RULE.B</div>
@@ -116,7 +116,7 @@ export function LasySynthPreview() {
               const heights = ['100%', '30%', '50%', '80%', '10%', '0%'];
               const height = heights[RULE_LEVELS[i]];
               return (
-                <div key={i} className="bg-zinc-900 rounded-[2px] relative overflow-hidden border border-zinc-800/50">
+                <div key={i} className="bg-zinc-900 rounded-sm relative overflow-hidden border border-zinc-800">
                   {height !== '0%' && (
                     <div className="absolute bottom-0 w-full bg-[#ff8c00]/80 transition-all duration-300" style={{ height }}></div>
                   )}
@@ -132,7 +132,7 @@ export function LasySynthPreview() {
       </div>
 
       {/* Bottom Sequencer */}
-      <div className="mt-auto bg-black/50 border border-zinc-800 rounded-md p-4 flex items-center justify-between gap-4">
+      <div className="mt-auto bg-black/50 border border-zinc-800 rounded-sm p-4 flex items-center justify-between gap-4">
         <div className="hidden sm:flex items-center gap-4 border-r border-zinc-800 pr-4 shrink-0">
           <span className="text-[10px] font-bold tracking-widest text-zinc-400 block w-16">SEQ // GRID</span>
         </div>

@@ -218,7 +218,7 @@ export function Archive() {
   usePageTitle(slug ? null : 'Archive');
   return (
     <Layout>
-      <section className="pt-24 pb-24 relative border-b border-white/5 bg-brand-dark overflow-hidden min-h-[50vh]">
+      <section className="pt-24 pb-24 relative border-b border-zinc-900 bg-brand-dark overflow-hidden min-h-[50vh]">
         <div className="absolute inset-0 z-0 opacity-10 pointer-events-none">
           <svg className="w-full h-full" xmlns="http://www.w3.org/2000/svg">
              <defs>

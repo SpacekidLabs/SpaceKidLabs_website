@@ -480,13 +480,13 @@ export function AudioPingPlayground() {
 
         {/* Informational overlay until triggered */}
         {!audioEnabled && (
-          <div className="relative z-10 text-center px-4 py-3 bg-black/80 rounded border border-zinc-900/60 max-w-sm">
+          <div className="relative z-10 text-center px-4 py-3 bg-black/80 rounded-sm border border-zinc-900 max-w-sm">
             <p className="text-xs text-zinc-400 font-sans font-light leading-relaxed mb-2">
               The browser starts audio only after a click. This button starts it and pings the filter.
             </p>
             <button 
               onClick={() => { initAudio(); handlePing('Filter'); }}
-              className="inline-flex items-center gap-1.5 px-3 py-1 font-mono text-[10px] text-[#38bdf8] bg-[#38bdf8]/10 hover:bg-[#38bdf8]/20 border border-[#38bdf8]/35 rounded-[2px] transition-all uppercase"
+              className="inline-flex items-center gap-1.5 px-3 py-1 font-mono text-[10px] text-[#38bdf8] bg-[#38bdf8]/10 hover:bg-[#38bdf8]/20 border border-[#38bdf8]/35 rounded-sm transition-all uppercase"
             >
               <Play className="h-3 w-3 fill-current" /> Start Audio
             </button>
@@ -494,7 +494,7 @@ export function AudioPingPlayground() {
         )}
 
         {audioEnabled && (
-          <div className="absolute top-2 right-2 flex items-center gap-1 px-1.5 py-0.5 bg-[#38bdf8]/10 border border-[#38bdf8]/20 rounded-[1px] font-mono text-[8px] text-[#38bdf8]">
+          <div className="absolute top-2 right-2 flex items-center gap-1 px-1.5 py-0.5 bg-[#38bdf8]/10 border border-[#38bdf8]/20 rounded-sm font-mono text-[8px] text-[#38bdf8]">
             <Activity className="h-2.5 w-2.5 animate-pulse" /> WAVEFORM
           </div>
         )}

@@ -205,7 +205,7 @@ export function MissingFundamental() {
             Missing Fundamental
           </h3>
         </div>
-        <span className="font-mono text-[9px] px-2 py-0.5 rounded-sm bg-zinc-900 text-[#3b82f6]/80 border border-zinc-850 self-start">
+        <span className="font-mono text-[9px] px-2 py-0.5 rounded-sm bg-zinc-900 text-[#3b82f6]/80 border border-zinc-900 self-start">
           8 SINE HARMONICS, 1/n
         </span>
       </div>
@@ -220,7 +220,7 @@ export function MissingFundamental() {
         
         {/* Left column: Parameters & Master Controls */}
         <div className="lg:col-span-4 space-y-5">
-          <div className="p-4 bg-zinc-950/60 border border-zinc-900/80 rounded-sm space-y-4">
+          <div className="p-4 bg-zinc-950/60 border border-zinc-900 rounded-sm space-y-4">
             <span className="text-zinc-500 font-mono text-[10px] tracking-wide block uppercase border-b border-zinc-900 pb-1.5">// Controls</span>
             
             {/* Play Button */}
@@ -289,12 +289,12 @@ export function MissingFundamental() {
           </div>
 
           {/* Quick preset triggers */}
-          <div className="p-4 bg-zinc-950/60 border border-zinc-900/80 rounded-sm space-y-3">
+          <div className="p-4 bg-zinc-950/60 border border-zinc-900 rounded-sm space-y-3">
             <span className="text-zinc-500 font-mono text-[10px] tracking-wide block uppercase border-b border-zinc-900 pb-1.5">// Presets</span>
             <div className="grid grid-cols-2 gap-2">
               <button
                 onClick={resetToFullSaw}
-                className="py-1.5 px-2 bg-zinc-900 hover:bg-zinc-850 text-zinc-300 font-mono text-[10px] uppercase border border-zinc-800 hover:border-zinc-700 transition-colors flex items-center justify-center gap-1.5"
+                className="py-1.5 px-2 bg-zinc-900 hover:bg-zinc-850 text-zinc-300 font-mono text-[10px] uppercase border border-zinc-800 hover:border-zinc-600 transition-colors flex items-center justify-center gap-1.5"
               >
                 <RefreshCw className="w-2.5 h-2.5" />
                 All on
@@ -328,19 +328,19 @@ export function MissingFundamental() {
               </span>
             </div>
 
-            <div className="relative bg-black/80 border border-zinc-950 flex items-center justify-center rounded-sm h-[130px] overflow-hidden">
+            <div className="relative bg-black/80 border border-zinc-900 flex items-center justify-center rounded-sm h-[130px] overflow-hidden">
               {/* Subtle background graphing grids */}
               <div className="absolute inset-0 grid grid-cols-8 grid-rows-4 pointer-events-none">
                 {Array.from({ length: 8 }).map((_, i) => (
-                  <div key={`col-${i}`} className="border-r border-zinc-900/30 h-full" />
+                  <div key={`col-${i}`} className="border-r border-zinc-900 h-full" />
                 ))}
                 {Array.from({ length: 4 }).map((_, i) => (
-                  <div key={`row-${i}`} className="border-b border-zinc-900/30 w-full" />
+                  <div key={`row-${i}`} className="border-b border-zinc-900 w-full" />
                 ))}
               </div>
 
               {/* Zero-crossing centerline */}
-              <div className="absolute top-[65px] left-0 right-0 border-b border-zinc-800/40" />
+              <div className="absolute top-[65px] left-0 right-0 border-b border-zinc-800" />
 
               <svg width="100%" height="100%" viewBox="0 0 400 120" preserveAspectRatio="none">
                 <motion.path
@@ -419,7 +419,7 @@ export function MissingFundamental() {
               })}
             </div>
 
-            <div className="flex flex-wrap gap-4 text-[10px] font-mono text-zinc-500 pt-1 border-t border-zinc-900/50 justify-between">
+            <div className="flex flex-wrap gap-4 text-[10px] font-mono text-zinc-500 pt-1 border-t border-zinc-900 justify-between">
               <div className="flex items-center gap-2">
                 <span className="inline-block w-2.5 h-2.5 bg-[#3b82f6]/40 border border-[#3b82f6]" />
                 Fundamental (f₀, bar f1)

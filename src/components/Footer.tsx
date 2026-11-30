@@ -5,7 +5,7 @@ import { TextLink } from './ui/Button';
 
 export function Footer() {
   return (
-    <footer className="border-t border-white/10 bg-black pt-16 pb-8">
+    <footer className="border-t border-zinc-800 bg-black pt-16 pb-8">
       <div className="max-w-7xl mx-auto px-6 grid grid-cols-1 md:grid-cols-4 gap-12 mb-16">
         <div className="col-span-1 md:col-span-2">
           <Link to="/" className="flex items-center gap-2 font-display font-bold text-2xl tracking-widest text-white mb-4">
@@ -58,7 +58,7 @@ export function Footer() {
         </div>
       </div>
       
-      <div className="max-w-7xl mx-auto px-6 pt-8 border-t border-white/5 flex flex-col md:flex-row items-center justify-between gap-4">
+      <div className="max-w-7xl mx-auto px-6 pt-8 border-t border-zinc-900 flex flex-col md:flex-row items-center justify-between gap-4">
         <span className="font-mono text-xs text-zinc-600">
           © {new Date().getFullYear()} SPACEKID. ALL FREQUENCIES RESERVED.
         </span>

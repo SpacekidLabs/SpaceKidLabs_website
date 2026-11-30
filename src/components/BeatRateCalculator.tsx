@@ -167,7 +167,7 @@ export function BeatRateCalculator() {
               step="0.01"
               value={volume}
               onChange={(e) => setVolume(parseFloat(e.target.value))}
-              className="w-full h-1 bg-zinc-800 rounded-lg appearance-none cursor-pointer accent-[#00ffbb]"
+              className="w-full h-1 bg-zinc-800 rounded-sm appearance-none cursor-pointer accent-[#00ffbb]"
             />
             <span className="font-mono text-[10px] text-zinc-400 w-8 text-right">
               {Math.round(volume * 250)}%
@@ -191,7 +191,7 @@ export function BeatRateCalculator() {
             step="0.01"
             value={freq1}
             onChange={(e) => setFreq1(parseFloat(e.target.value))}
-            className="w-full h-1 bg-zinc-850 rounded-lg appearance-none cursor-pointer accent-[#00ffbb]"
+            className="w-full h-1 bg-zinc-850 rounded-sm appearance-none cursor-pointer accent-[#00ffbb]"
           />
           <div className="flex gap-2">
             <input
@@ -205,7 +205,7 @@ export function BeatRateCalculator() {
                 const val = parseFloat(e.target.value);
                 if (!isNaN(val)) setFreq1(val);
               }}
-              className="w-full bg-black border border-zinc-850 px-3 py-1.5 text-sm font-mono text-white rounded-sm focus:border-[#00ffbb] focus:outline-none"
+              className="w-full bg-black border border-zinc-900 px-3 py-1.5 text-sm font-mono text-white rounded-sm focus:border-[#00ffbb] focus:outline-none"
             />
             <button
               onClick={() => setFreq1(440)}
@@ -230,7 +230,7 @@ export function BeatRateCalculator() {
             step="0.01"
             value={freq2}
             onChange={(e) => setFreq2(parseFloat(e.target.value))}
-            className="w-full h-1 bg-zinc-850 rounded-lg appearance-none cursor-pointer accent-[#00ffbb]"
+            className="w-full h-1 bg-zinc-850 rounded-sm appearance-none cursor-pointer accent-[#00ffbb]"
           />
           <div className="flex gap-2">
             <input
@@ -244,7 +244,7 @@ export function BeatRateCalculator() {
                 const val = parseFloat(e.target.value);
                 if (!isNaN(val)) setFreq2(val);
               }}
-              className="w-full bg-black border border-zinc-850 px-3 py-1.5 text-sm font-mono text-white rounded-sm focus:border-[#00ffbb] focus:outline-none"
+              className="w-full bg-black border border-zinc-900 px-3 py-1.5 text-sm font-mono text-white rounded-sm focus:border-[#00ffbb] focus:outline-none"
             />
             <button
               onClick={() => setFreq2(442)}

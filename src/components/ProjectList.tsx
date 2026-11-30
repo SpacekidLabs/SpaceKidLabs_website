@@ -269,7 +269,7 @@ export function ProjectList() {
                       </div>
                       <Link
                         to="/archive"
-                        className="inline-flex items-center gap-1.5 font-mono text-[10px] text-zinc-400 hover:text-white border border-zinc-800 hover:border-zinc-500 px-3.5 py-2 transition-colors uppercase"
+                        className="inline-flex items-center gap-1.5 font-mono text-[10px] text-zinc-400 hover:text-white border border-zinc-800 hover:border-zinc-600 px-3.5 py-2 transition-colors uppercase"
                       >
                         Read Research Logs <ArrowRight className="w-3 h-3" />
                       </Link>
@@ -308,14 +308,14 @@ export function ProjectList() {
                             href={proj.secondaryLink}
                             target="_blank"
                             rel="noreferrer"
-                            className="px-6 py-3.5 font-mono text-xs tracking-widest uppercase text-zinc-500 hover:text-zinc-300 border border-zinc-900 hover:border-zinc-700 bg-transparent transition-colors flex items-center gap-2"
+                            className="px-6 py-3.5 font-mono text-xs tracking-widest uppercase text-zinc-500 hover:text-zinc-300 border border-zinc-900 hover:border-zinc-600 bg-transparent transition-colors flex items-center gap-2"
                           >
                             {proj.secondaryLinkText}
                           </a>
                         ) : (
                           <Link
                             to={proj.secondaryLink}
-                            className="px-6 py-3.5 font-mono text-xs tracking-widest uppercase text-zinc-500 hover:text-zinc-300 border border-zinc-900 hover:border-zinc-700 bg-transparent transition-colors flex items-center gap-2"
+                            className="px-6 py-3.5 font-mono text-xs tracking-widest uppercase text-zinc-500 hover:text-zinc-300 border border-zinc-900 hover:border-zinc-600 bg-transparent transition-colors flex items-center gap-2"
                           >
                             {proj.secondaryLinkText}
                           </Link>
@@ -335,7 +335,7 @@ export function ProjectList() {
                 </div>
 
                 <div 
-                  className={`w-full relative shadow-3xl rounded-sm overflow-hidden border border-zinc-950 transition-all duration-500 group-hover:border-white/10 ${proj.isConcept ? 'grayscale opacity-35 brightness-75 contrast-75 pointer-events-none' : ''}`}
+                  className={`w-full relative shadow-3xl rounded-sm overflow-hidden border border-zinc-900 transition-all duration-500 group-hover:border-zinc-800 ${proj.isConcept ? 'grayscale opacity-35 brightness-75 contrast-75 pointer-events-none' : ''}`}
                   style={{
                     backgroundColor: '#050505',
                     boxShadow: `0 10px 40px -15px rgba(0,0,0,0.8), 0 0 40px -10px ${proj.color}05`
@@ -346,7 +346,7 @@ export function ProjectList() {
                 </div>
 
                 {proj.isConcept && (
-                  <div className="absolute inset-0 z-40 flex flex-col items-center justify-center bg-zinc-950/80 backdrop-blur-[2px] border border-dashed border-zinc-800/60 rounded-sm pointer-events-none p-6 text-center select-none">
+                  <div className="absolute inset-0 z-40 flex flex-col items-center justify-center bg-zinc-950/80 backdrop-blur-[2px] border border-dashed border-zinc-800 rounded-sm pointer-events-none p-6 text-center select-none">
                     <div className="mb-3 p-2 bg-zinc-900/90 border border-zinc-800 rounded-full">
                       <Cpu className="w-5 h-5 text-zinc-500 animate-pulse" />
                     </div>

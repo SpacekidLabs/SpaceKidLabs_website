@@ -187,7 +187,7 @@ export function ZwickerToneLab() {
             Zwicker Tone
           </h3>
         </div>
-        <span className="font-mono text-[9px] px-2 py-0.5 rounded-sm bg-zinc-900 text-[#14b8a6]/80 border border-zinc-850 self-start">
+        <span className="font-mono text-[9px] px-2 py-0.5 rounded-sm bg-zinc-900 text-[#14b8a6]/80 border border-zinc-900 self-start">
           ZWICKER 1964
         </span>
       </div>
@@ -202,7 +202,7 @@ export function ZwickerToneLab() {
         
         {/* Parameters Column */}
         <div className="lg:col-span-5 space-y-5">
-          <div className="p-4 bg-zinc-950/60 border border-zinc-900/80 rounded-sm space-y-4">
+          <div className="p-4 bg-zinc-950/60 border border-zinc-900 rounded-sm space-y-4">
             <span className="text-zinc-500 font-mono text-[10px] tracking-wide block uppercase border-b border-zinc-900 pb-1.5">// Noise and gap</span>
             
             {/* Play Notched Noise */}
@@ -212,7 +212,7 @@ export function ZwickerToneLab() {
                 className={`w-full py-2.5 px-4 font-mono text-xs font-bold tracking-wider border transition-all duration-300 flex items-center justify-center gap-2 ${
                   isPlaying 
                     ? 'bg-[#14b8a6]/20 border-[#14b8a6] text-[#14b8a6] shadow-[0_0_15px_rgba(20,184,166,0.1)]' 
-                    : 'bg-[#14b8a6]/5 border-zinc-800 text-zinc-300 hover:border-zinc-700 hover:bg-zinc-900'
+                    : 'bg-[#14b8a6]/5 border-zinc-800 text-zinc-300 hover:border-zinc-600 hover:bg-zinc-900'
                 }`}
               >
                 <Play className="w-3.5 h-3.5 fill-current" />
@@ -226,7 +226,7 @@ export function ZwickerToneLab() {
                 className={`w-full py-2.5 px-4 font-mono text-xs font-bold tracking-wider border transition-all duration-300 flex items-center justify-center gap-2 ${
                   isPlaying
                     ? 'bg-red-500/10 border-red-500/60 text-red-400 hover:bg-red-500/25 cursor-pointer shadow-[0_0_15px_rgba(239,68,68,0.15)]'
-                    : 'bg-zinc-950 border-zinc-950 text-zinc-700 cursor-not-allowed'
+                    : 'bg-zinc-950 border-zinc-900 text-zinc-700 cursor-not-allowed'
                 }`}
               >
                 <ZapOff className="w-3.5 h-3.5" />
@@ -312,15 +312,15 @@ export function ZwickerToneLab() {
             </div>
 
             {/* Canvas model representing the void */}
-            <div className="relative bg-black border border-zinc-950 flex items-center justify-center rounded-sm h-[130px] overflow-hidden">
+            <div className="relative bg-black border border-zinc-900 flex items-center justify-center rounded-sm h-[130px] overflow-hidden">
               
               {/* Plotting graph coordinates */}
               <div className="absolute inset-0 grid grid-cols-6 grid-rows-4 pointer-events-none">
                 {Array.from({ length: 6 }).map((_, i) => (
-                  <div key={`col-${i}`} className="border-r border-zinc-900/40 h-full" />
+                  <div key={`col-${i}`} className="border-r border-zinc-900 h-full" />
                 ))}
                 {Array.from({ length: 4 }).map((_, i) => (
-                  <div key={`row-${i}`} className="border-b border-zinc-900/40 w-full" />
+                  <div key={`row-${i}`} className="border-b border-zinc-900 w-full" />
                 ))}
               </div>
 

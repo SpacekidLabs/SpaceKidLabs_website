@@ -258,7 +258,7 @@ export function Heatmap({ s, data, error }: { s: Stats | null; data: MomentumDat
           }))}
         </svg>
         {hover && (
-          <div className="fixed z-50 pointer-events-none border border-zinc-700 bg-zinc-950 px-3 py-2 font-mono text-[11px] text-zinc-300 shadow-lg w-64"
+          <div className="fixed z-50 pointer-events-none border border-zinc-800 bg-zinc-950 px-3 py-2 font-mono text-[11px] text-zinc-300 shadow-lg w-64"
             style={{ left: hover.x + 280 > window.innerWidth ? hover.x - 264 : hover.x + 16, top: hover.y - 8 }}>
             <p className="text-white mb-1">{new Date(`${hover.key}T12:00`).toLocaleDateString(undefined, { weekday: 'long', day: 'numeric', month: 'long' })}</p>
             {hoverEvents.length ? hoverEvents.slice(0, 6).map((e, i) => (
@@ -269,7 +269,7 @@ export function Heatmap({ s, data, error }: { s: Stats | null; data: MomentumDat
         )}
       </div>
       <div className="flex items-center gap-1.5 mt-1 font-mono text-[10px] text-zinc-500">
-        Less {LEVELS.map(c => <span key={c} className="inline-block w-[11px] h-[11px] rounded-[2px]" style={{ background: c }} />)} More
+        Less {LEVELS.map(c => <span key={c} className="inline-block w-[11px] h-[11px] rounded-sm" style={{ background: c }} />)} More
         <span className="ml-3">Counts: anything public, issues closed as done, ideas captured, promo done.</span>
       </div>
 

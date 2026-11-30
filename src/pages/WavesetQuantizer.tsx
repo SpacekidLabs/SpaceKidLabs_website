@@ -345,7 +345,7 @@ export function WavesetQuantizer() {
                       </div>
 
                       <div className="pt-4">
-                        <label className="flex items-center justify-center w-full px-6 py-4 border border-zinc-700 hover:border-[#00ffcc] text-zinc-300 hover:text-[#00ffcc] transition-colors cursor-pointer bg-zinc-900/50">
+                        <label className="flex items-center justify-center w-full px-6 py-4 border border-zinc-800 hover:border-[#00ffcc] text-zinc-300 hover:text-[#00ffcc] transition-colors cursor-pointer bg-zinc-900/50">
                           <input type="file" accept="audio/*" onChange={handleFileUpload} className="hidden" />
                           <div className="flex items-center gap-2 font-mono text-sm uppercase tracking-widest">
                             <Upload className="w-4 h-4" /> Load Source Material

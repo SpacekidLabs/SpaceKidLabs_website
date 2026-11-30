@@ -392,7 +392,7 @@ export function WavesetsVisualizer() {
       )}
 
       {/* DYNAMIC SAMPLES LEVEL RADAR DISPLAY */}
-      <div className="relative bg-black/90 p-4 border border-zinc-950 rounded-sm">
+      <div className="relative bg-black/90 p-4 border border-zinc-900 rounded-sm">
         <div className="absolute top-2 left-2 text-[8px] font-mono text-zinc-600 tracking-widest uppercase flex items-center gap-1.5">
           <span className="inline-block w-1.5 h-1.5 rounded-full bg-[#00ffaa] animate-pulse"></span>
           Segments ({wavesets.length} between zero crossings)
@@ -438,7 +438,7 @@ export function WavesetsVisualizer() {
                   className={`h-full border-t border-b shrink-0 relative flex flex-col justify-between p-1 transition-all cursor-pointer rounded-sm group overflow-hidden ${
                     isSel 
                       ? 'bg-[#00ffaa]/5 border-[#00ffaa]/60 hover:bg-[#00ffaa]/10' 
-                      : 'bg-zinc-950/20 border-zinc-900 hover:border-zinc-700 hover:bg-zinc-900/10'
+                      : 'bg-zinc-950/20 border-zinc-900 hover:border-zinc-600 hover:bg-zinc-900/10'
                   }`}
                 >
                   {/* Local Header */}
@@ -472,7 +472,7 @@ export function WavesetsVisualizer() {
 
                   {/* Active selection dot */}
                   <div className={`absolute bottom-1 right-1 w-2 h-2 rounded-full border transition-transform ${
-                    isSel ? 'bg-[#00ffaa] border-[#00ffaa] scale-100' : 'bg-transparent border-zinc-800 scale-75 group-hover:border-zinc-500'
+                    isSel ? 'bg-[#00ffaa] border-[#00ffaa] scale-100' : 'bg-transparent border-zinc-800 scale-75 group-hover:border-zinc-600'
                   }`} />
                 </div>
               );
@@ -481,7 +481,7 @@ export function WavesetsVisualizer() {
         </div>
 
         {/* SELECTION ASSISTANCE */}
-        <div className="flex items-center justify-between text-[10px] font-mono text-zinc-500 mt-2 border-t border-zinc-900/60 pt-3">
+        <div className="flex items-center justify-between text-[10px] font-mono text-zinc-500 mt-2 border-t border-zinc-900 pt-3">
           <span>CLICK to select, SHIFT+CLICK for a range · number = length in samples</span>
           <div className="flex gap-2">
             <button 
@@ -543,7 +543,7 @@ export function WavesetsVisualizer() {
               step="0.01"
               value={volume}
               onChange={(e) => setVolume(parseFloat(e.target.value))}
-              className="w-24 sm:w-32 h-1 bg-zinc-800 rounded-lg appearance-none cursor-pointer accent-[#00ffaa]"
+              className="w-24 sm:w-32 h-1 bg-zinc-800 rounded-sm appearance-none cursor-pointer accent-[#00ffaa]"
             />
             <span className="text-zinc-400 w-8 text-right">
               {Math.round(volume * 333)}%

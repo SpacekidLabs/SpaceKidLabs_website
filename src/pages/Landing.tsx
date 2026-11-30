@@ -84,7 +84,7 @@ export function Landing() {
 
       
       {/* FEATURED: ALBUM & DATABEND */}
-      <section id="featured" className="py-24 relative border-t border-white/5 bg-zinc-950 overflow-hidden">
+      <section id="featured" className="py-24 relative border-t border-zinc-900 bg-zinc-950 overflow-hidden">
         <ScrollReveal className={cn(container('wide'), 'relative z-10 space-y-12')}>
           <div className="flex items-center gap-4 mb-4">
             <SectionTitle>Primary Focus</SectionTitle>
@@ -105,7 +105,7 @@ export function Landing() {
                 </p>
                 <div className="h-[1px] w-full bg-gradient-to-r from-brand-orange/30 to-transparent my-4" />
                 <ul className="text-xs md:text-sm font-mono text-zinc-500 space-y-3">
-                  <li className="border-b border-zinc-900/50 pb-2">
+                  <li className="border-b border-zinc-900 pb-2">
                     <Link 
                       to="/archive/impossible-instruments" 
                       className="group/link flex items-center gap-2 text-zinc-400 hover:text-brand-orange transition-colors duration-300"
@@ -115,7 +115,7 @@ export function Landing() {
                       <span className="text-[10px] text-zinc-600 ml-auto group-hover/link:text-brand-orange/80 transition-colors duration-300 hidden sm:inline-block">// ARCHIVE_LOG_12</span>
                     </Link>
                   </li>
-                  <li className="border-b border-zinc-900/50 pb-2">
+                  <li className="border-b border-zinc-900 pb-2">
                     <Link 
                       to="/archive/microtonal-software" 
                       className="group/link flex items-center gap-2 text-zinc-400 hover:text-brand-orange transition-colors duration-300"
@@ -125,7 +125,7 @@ export function Landing() {
                       <span className="text-[10px] text-zinc-600 ml-auto group-hover/link:text-brand-orange/80 transition-colors duration-300 hidden sm:inline-block">// ARCHIVE_LOG_13</span>
                     </Link>
                   </li>
-                  <li className="border-b border-zinc-900/50 pb-2">
+                  <li className="border-b border-zinc-900 pb-2">
                     <Link 
                       to="/archive/double-pendulum" 
                       className="group/link flex items-center gap-2 text-zinc-400 hover:text-brand-orange transition-colors duration-300"
@@ -167,7 +167,7 @@ export function Landing() {
                 When existing tools didn't break audio hard enough, I built my own. DATABEND is an experimental offline audio glitching and sound mangling app designed for sound designers and noise musicians.
               </p>
               <ul className="text-xs md:text-sm font-mono text-zinc-500 space-y-3 mb-8">
-                <li className="border-b border-zinc-900/50 pb-2">
+                <li className="border-b border-zinc-900 pb-2">
                   <Link 
                     to="/archive/databend" 
                     className="group/link flex items-center gap-2 text-zinc-400 hover:text-brand-orange transition-colors duration-300"
@@ -177,7 +177,7 @@ export function Landing() {
                     <span className="text-[10px] text-zinc-600 ml-auto group-hover/link:text-brand-orange/80 transition-colors duration-300 hidden sm:inline-block">// ARCHIVE_LOG_11</span>
                   </Link>
                 </li>
-                <li className="border-b border-zinc-900/50 pb-2">
+                <li className="border-b border-zinc-900 pb-2">
                   <Link 
                     to="/archive/wavesets" 
                     className="group/link flex items-center gap-2 text-zinc-400 hover:text-brand-orange transition-colors duration-300"
@@ -187,7 +187,7 @@ export function Landing() {
                     <span className="text-[10px] text-zinc-600 ml-auto group-hover/link:text-brand-orange/80 transition-colors duration-300 hidden sm:inline-block">// ARCHIVE_LOG_08</span>
                   </Link>
                 </li>
-                <li className="border-b border-zinc-900/50 pb-2">
+                <li className="border-b border-zinc-900 pb-2">
                   <Link 
                     to="/archive/systems-fail" 
                     className="group/link flex items-center gap-2 text-zinc-400 hover:text-brand-orange transition-colors duration-300"
@@ -221,7 +221,7 @@ export function Landing() {
       </section>
 
       {/* Code / Software Section */}
-      <section id="code" className="py-24 relative border-t border-white/5 bg-brand-dark overflow-hidden">
+      <section id="code" className="py-24 relative border-t border-zinc-900 bg-brand-dark overflow-hidden">
         <ScrollReveal className={cn(container('wide'), 'relative z-10')}>
           <div className="flex flex-col md:flex-row md:items-center justify-between gap-6 mb-16">
             <div className="flex items-center gap-4">
@@ -257,7 +257,7 @@ export function Landing() {
       </section>
 
       {/* Contact Section */}
-      <section id="contact" className="py-24 relative border-t border-white/5 bg-black overflow-hidden">
+      <section id="contact" className="py-24 relative border-t border-zinc-900 bg-black overflow-hidden">
         <ScrollReveal className={cn(container('wide'), 'relative z-10 text-center')}>
           <div className="inline-block mb-4 px-3 py-1 border border-brand-orange/30 bg-brand-orange/10 font-mono text-xs text-brand-orange tracking-[0.2em] rounded-sm">
             TERMINAL // CONTACT

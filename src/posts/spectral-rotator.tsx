@@ -78,7 +78,7 @@ export default function Post() {
       </p>
 
       <div className="mt-8 border-t border-zinc-900 pt-8 space-y-6">
-        <div className="w-full bg-[#111] border border-zinc-800 p-8 rounded relative overflow-hidden flex flex-col items-center justify-center min-h-[350px]">
+        <div className="w-full bg-[#111] border border-zinc-800 p-8 rounded-sm relative overflow-hidden flex flex-col items-center justify-center min-h-[350px]">
           <div className="text-xs font-mono text-zinc-500 absolute top-6 left-6 tracking-widest uppercase">Visual: 90° Axis Rotation</div>
 
           <svg viewBox="0 0 500 200" className="w-full max-w-[500px] h-auto overflow-visible mt-8">

@@ -78,35 +78,35 @@ export function DatabendPreview() {
   }, []);
 
   return (
-    <div className="w-full flex flex-col bg-[#080808] rounded-md overflow-hidden border border-[#222] shadow-[0_0_30px_rgba(255,170,0,0.15)] select-none">
+    <div className="w-full flex flex-col bg-[#080808] rounded-sm overflow-hidden border border-zinc-800 shadow-[0_0_30px_rgba(255,170,0,0.15)] select-none">
       {/* Top Bar */}
-      <div className="h-14 border-b border-[#1a1a1a] flex items-center justify-between px-6 shrink-0 bg-[#0d0d0d]">
+      <div className="h-14 border-b border-zinc-900 flex items-center justify-between px-6 shrink-0 bg-[#0d0d0d]">
         <div className="font-display font-black text-brand-orange text-lg tracking-[0.2em] relative top-0.5">DATABEND</div>
         
         {/* Toolbar */}
         <div className="flex items-center gap-3">
-          <div className="flex items-center border border-[#222] rounded bg-[#0a0a0a]">
+          <div className="flex items-center border border-zinc-800 rounded-sm bg-[#0a0a0a]">
             <div className="px-3 py-1.5 hover:bg-[#1a1a1a] text-[#888] hover:text-white transition-colors" title="Play"><Play className="w-4 h-4 fill-current" /></div>
-            <div className="px-3 py-1.5 hover:bg-[#1a1a1a] text-[#888] border-l border-[#222] hover:text-white transition-colors" title="Stop"><Square className="w-3.5 h-3.5 fill-current" /></div>
+            <div className="px-3 py-1.5 hover:bg-[#1a1a1a] text-[#888] border-l border-zinc-800 hover:text-white transition-colors" title="Stop"><Square className="w-3.5 h-3.5 fill-current" /></div>
           </div>
           
-          <div className="flex items-center border border-[#222] rounded bg-[#0a0a0a] text-xs font-mono text-[#aaa]">
+          <div className="flex items-center border border-zinc-800 rounded-sm bg-[#0a0a0a] text-xs font-mono text-[#aaa]">
             <div className="px-4 py-1.5 hover:bg-[#1a1a1a] hover:text-white transition-colors">FX</div>
-            <div className="px-3 py-1.5 hover:bg-[#1a1a1a] border-l border-[#222] flex items-center gap-2 hover:text-white transition-colors"><Scissors className="w-3.5 h-3.5"/> Slices</div>
-            <div className="px-4 py-1.5 hover:bg-[#1a1a1a] border-l border-[#222] hover:text-white transition-colors">Export</div>
-            <div className="px-3 py-1.5 hover:bg-[#1a1a1a] border-l border-[#222] flex items-center gap-2 hover:text-white transition-colors"><Move className="w-3.5 h-3.5"/> Drag</div>
+            <div className="px-3 py-1.5 hover:bg-[#1a1a1a] border-l border-zinc-800 flex items-center gap-2 hover:text-white transition-colors"><Scissors className="w-3.5 h-3.5"/> Slices</div>
+            <div className="px-4 py-1.5 hover:bg-[#1a1a1a] border-l border-zinc-800 hover:text-white transition-colors">Export</div>
+            <div className="px-3 py-1.5 hover:bg-[#1a1a1a] border-l border-zinc-800 flex items-center gap-2 hover:text-white transition-colors"><Move className="w-3.5 h-3.5"/> Drag</div>
           </div>
           
-          <div className="flex items-center border border-[#222] rounded bg-[#0a0a0a]">
+          <div className="flex items-center border border-zinc-800 rounded-sm bg-[#0a0a0a]">
              <div className="px-3 py-1.5 hover:bg-[#1a1a1a] text-[#888] hover:text-white transition-colors" title="Browse"><Folder fill="none" className="w-4 h-4" /></div>
-             <div className="px-3 py-1.5 hover:bg-[#1a1a1a] text-[#888] border-l border-[#222] hover:text-white transition-colors" title="Cancel/Clear"><Ban className="w-4 h-4" /></div>
-             <div className="px-3 py-1.5 hover:bg-[#1a1a1a] text-[#888] border-l border-[#222] hover:text-white transition-colors" title="Copy"><Copy className="w-4 h-4" /></div>
-             <div className="px-3 py-1.5 hover:bg-[#1a1a1a] text-[#888] border-l border-[#222] hover:text-white transition-colors" title="Delete"><Trash2 className="w-4 h-4" /></div>
+             <div className="px-3 py-1.5 hover:bg-[#1a1a1a] text-[#888] border-l border-zinc-800 hover:text-white transition-colors" title="Cancel/Clear"><Ban className="w-4 h-4" /></div>
+             <div className="px-3 py-1.5 hover:bg-[#1a1a1a] text-[#888] border-l border-zinc-800 hover:text-white transition-colors" title="Copy"><Copy className="w-4 h-4" /></div>
+             <div className="px-3 py-1.5 hover:bg-[#1a1a1a] text-[#888] border-l border-zinc-800 hover:text-white transition-colors" title="Delete"><Trash2 className="w-4 h-4" /></div>
           </div>
           
-          <div className="flex items-center border border-[#222] rounded bg-[#0a0a0a]">
+          <div className="flex items-center border border-zinc-800 rounded-sm bg-[#0a0a0a]">
              <div className="px-3 py-1.5 hover:bg-[#1a1a1a] text-[#888] hover:text-white transition-colors" title="Undo"><Undo className="w-4 h-4" /></div>
-             <div className="px-3 py-1.5 hover:bg-[#1a1a1a] text-[#888] border-l border-[#222] hover:text-white transition-colors" title="Redo"><Redo className="w-4 h-4" /></div>
+             <div className="px-3 py-1.5 hover:bg-[#1a1a1a] text-[#888] border-l border-zinc-800 hover:text-white transition-colors" title="Redo"><Redo className="w-4 h-4" /></div>
           </div>
         </div>
         
@@ -129,7 +129,7 @@ export function DatabendPreview() {
         <div className="absolute top-1/2 left-0 right-0 h-[1px] bg-brand-orange opacity-40 z-0" />
         
         {/* Waveform */}
-        <div className="absolute inset-0 flex items-center border-y border-[#222] z-10">
+        <div className="absolute inset-0 flex items-center border-y border-zinc-800 z-10">
           <svg width="100%" height="80%" viewBox="0 0 1000 200" preserveAspectRatio="none">
              {/* Glow / Dense layer */}
              <path d={secondaryWaveform} fill="none" stroke="#ffaa00" strokeWidth="0.8" strokeOpacity="0.3" />
@@ -142,8 +142,8 @@ export function DatabendPreview() {
       </div>
       
       {/* Bottom navigator view */}
-      <div className="h-12 border-t border-[#1a1a1a] shrink-0 bg-[#0d0d0d] flex items-center px-4">
-         <div className="w-full h-8 bg-[#080808] border border-[#1a1a1a] relative rounded-sm overflow-hidden opacity-50">
+      <div className="h-12 border-t border-zinc-900 shrink-0 bg-[#0d0d0d] flex items-center px-4">
+         <div className="w-full h-8 bg-[#080808] border border-zinc-900 relative rounded-sm overflow-hidden opacity-50">
            <svg width="100%" height="100%" viewBox="0 0 1000 40" preserveAspectRatio="none">
              <path d={miniWaveform} fill="none" stroke="#666" strokeWidth="0.5" />
            </svg>

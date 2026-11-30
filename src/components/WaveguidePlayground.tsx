@@ -315,7 +315,7 @@ export function WaveguidePlayground() {
         </div>
 
         {/* Diagram Nodes container */}
-        <div className="relative bg-black/60 border border-zinc-900/65 rounded p-5 flex flex-col md:flex-row items-center justify-between gap-6 overflow-hidden md:h-36">
+        <div className="relative bg-black/60 border border-zinc-900 rounded-sm p-5 flex flex-col md:flex-row items-center justify-between gap-6 overflow-hidden md:h-36">
           
           {/* Node: Excitation */}
           <button 
@@ -323,7 +323,7 @@ export function WaveguidePlayground() {
             className={`flex-1 w-full md:w-auto relative border p-3 rounded-sm transition-all text-left ${
               activeNode === 'excitation' 
                 ? 'border-brand-orange/80 bg-brand-orange/10 shadow-[0_0_12px_rgba(255,170,0,0.15)]' 
-                : 'border-zinc-850 bg-zinc-950/40 hover:border-zinc-700'
+                : 'border-zinc-900 bg-zinc-950/40 hover:border-zinc-600'
             }`}
           >
             <div className={`absolute top-0 right-0 h-1 w-8 rounded-r-sm ${isPlucking ? 'bg-amber-400 animate-ping' : ''}`} />
@@ -343,7 +343,7 @@ export function WaveguidePlayground() {
             className={`flex-1 w-full md:w-auto relative border p-3 rounded-sm transition-all text-left ${
               activeNode === 'delay' 
                 ? 'border-brand-orange/80 bg-brand-orange/10 shadow-[0_0_12px_rgba(255,170,0,0.15)]' 
-                : 'border-zinc-850 bg-zinc-950/40 hover:border-zinc-700'
+                : 'border-zinc-900 bg-zinc-950/40 hover:border-zinc-600'
             }`}
           >
             <div className="flex items-center gap-2 mb-1">
@@ -362,7 +362,7 @@ export function WaveguidePlayground() {
             className={`flex-1 w-full md:w-auto relative border p-3 rounded-sm transition-all text-left ${
               activeNode === 'filter' 
                 ? 'border-brand-orange/80 bg-brand-orange/10 shadow-[0_0_12px_rgba(255,170,0,0.15)]' 
-                : 'border-zinc-850 bg-zinc-950/40 hover:border-zinc-700'
+                : 'border-zinc-900 bg-zinc-950/40 hover:border-zinc-600'
             }`}
           >
             <div className="flex items-center gap-2 mb-1">
@@ -381,7 +381,7 @@ export function WaveguidePlayground() {
             className={`flex-1 w-full md:w-auto relative border p-3 rounded-sm transition-all text-left ${
               activeNode === 'shaper' 
                 ? 'border-brand-orange/80 bg-brand-orange/10 shadow-[0_0_12px_rgba(255,170,0,0.15)]' 
-                : 'border-zinc-850 bg-zinc-950/40 hover:border-zinc-700'
+                : 'border-zinc-900 bg-zinc-950/40 hover:border-zinc-600'
             }`}
           >
             <div className={`absolute left-0 bottom-0 top-0 w-0.5 rounded-l-sm bg-[#00ffcc]`} style={{ height: `${nonLinDrive * 100}%` }} />
@@ -397,7 +397,7 @@ export function WaveguidePlayground() {
 
       {/* 2. LIVE SECTOR: MATH DETAILS FROM CLICKED NODE (DYNAMIC GLOSSARY) */}
       {activeNode && (
-        <div className="bg-[#111116] border border-zinc-900/80 p-4 rounded-sm mb-8 relative overflow-hidden transition-all duration-300">
+        <div className="bg-[#111116] border border-zinc-900 p-4 rounded-sm mb-8 relative overflow-hidden transition-all duration-300">
           <div className="flex items-start gap-3.5">
             <div className="p-2 bg-brand-orange/10 border border-brand-orange/20 text-brand-orange rounded-sm mt-0.5">
               <Info className="w-4 h-4" />
@@ -436,7 +436,7 @@ export function WaveguidePlayground() {
 
             <div 
               onClick={handlePluck}
-              className="w-full bg-black/60 hover:bg-black/80 border border-zinc-900 rounded cursor-pointer relative group flex items-center justify-center h-[120px] transition-all overflow-hidden"
+              className="w-full bg-black/60 hover:bg-black/80 border border-zinc-900 rounded-sm cursor-pointer relative group flex items-center justify-center h-[120px] transition-all overflow-hidden"
               title="Click anywhere to pluck"
             >
               <canvas ref={canvasRef} className="absolute inset-0 w-full h-full" />
@@ -465,7 +465,7 @@ export function WaveguidePlayground() {
         </div>
 
         {/* Physics Control Sliders */}
-        <div className="w-full lg:w-[320px] bg-black/40 border border-zinc-900/60 p-5 flex flex-col justify-between rounded-sm">
+        <div className="w-full lg:w-[320px] bg-black/40 border border-zinc-900 p-5 flex flex-col justify-between rounded-sm">
           <div className="space-y-6">
             <div className="flex items-center gap-2 border-b border-zinc-900 pb-2">
               <Sliders className="w-3.5 h-3.5 text-brand-orange" />
@@ -483,7 +483,7 @@ export function WaveguidePlayground() {
                     className={`font-mono text-[9px] uppercase py-1 border rounded-sm transition-all ${
                       excitationType === type 
                         ? 'border-brand-orange text-brand-orange bg-brand-orange/10' 
-                        : 'border-zinc-850 text-zinc-500 hover:text-white'
+                        : 'border-zinc-900 text-zinc-500 hover:text-white'
                     }`}
                   >
                     {type}
@@ -506,7 +506,7 @@ export function WaveguidePlayground() {
                 step="5"
                 value={pitch}
                 onChange={(e) => setPitch(Number(e.target.value))}
-                className="w-full h-1 bg-zinc-850 rounded-lg appearance-none cursor-pointer accent-brand-orange"
+                className="w-full h-1 bg-zinc-850 rounded-sm appearance-none cursor-pointer accent-brand-orange"
               />
               <div className="flex justify-between font-mono text-[8px] text-zinc-600">
                 <span>110 Hz [LONGER DELAY]</span>
@@ -528,7 +528,7 @@ export function WaveguidePlayground() {
                 step="0.001"
                 value={damping}
                 onChange={(e) => setDamping(Number(e.target.value))}
-                className="w-full h-1 bg-zinc-850 rounded-lg appearance-none cursor-pointer accent-[#00ffcc]"
+                className="w-full h-1 bg-zinc-850 rounded-sm appearance-none cursor-pointer accent-[#00ffcc]"
               />
               <div className="flex justify-between font-mono text-[8px] text-zinc-600">
                 <span>95% [SHORT DECAY]</span>
@@ -537,7 +537,7 @@ export function WaveguidePlayground() {
             </div>
 
             {/* Parameter: Nonlinear Saturation Model */}
-            <div className="space-y-2 pt-2 border-t border-zinc-900/60">
+            <div className="space-y-2 pt-2 border-t border-zinc-900">
               <label className="font-mono text-xs text-zinc-400 block mb-1">4. Saturator in the loop</label>
               <div className="grid grid-cols-4 gap-1.5 mb-2">
                 {(['none', 'tanh', 'cubic', 'diode'] as NonlinearType[]).map((type) => (
@@ -547,7 +547,7 @@ export function WaveguidePlayground() {
                     className={`font-mono text-[9px] uppercase py-1 border rounded-sm transition-all ${
                       nonlinearType === type 
                         ? 'border-[#00ffcc] text-[#00ffcc] bg-[#00ffcc]/10' 
-                        : 'border-zinc-850 text-zinc-500 hover:text-white'
+                        : 'border-zinc-900 text-zinc-500 hover:text-white'
                     }`}
                   >
                     {type}
@@ -569,14 +569,14 @@ export function WaveguidePlayground() {
                     step="0.02"
                     value={nonLinDrive}
                     onChange={(e) => setNonLinDrive(Number(e.target.value))}
-                    className="w-full h-1 bg-zinc-850 rounded-lg appearance-none cursor-pointer accent-[#00ffcc]"
+                    className="w-full h-1 bg-zinc-850 rounded-sm appearance-none cursor-pointer accent-[#00ffcc]"
                   />
                 </div>
               )}
             </div>
           </div>
 
-          <div className="pt-4 border-t border-zinc-950 mt-6 text-[10px] font-mono text-zinc-500 leading-normal">
+          <div className="pt-4 border-t border-zinc-900 mt-6 text-[10px] font-mono text-zinc-500 leading-normal">
             <span className="text-brand-orange font-bold block mb-0.5">[TRY]</span>
             <span className="text-zinc-350">Noise</span> with the <span className="text-zinc-350">diode</span> saturator at about 90% drive gives a grittier pluck with added even harmonics.
           </div>

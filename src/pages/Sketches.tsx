@@ -108,7 +108,7 @@ function DemoCard({ sketch, number, playing, onPlay, onStop, onEnded }: {
         'scroll-mt-32 border p-5 md:p-6 transition-[border-color,background-color,box-shadow] duration-300',
         playing
           ? 'border-brand-orange/50 bg-brand-orange/[0.04] shadow-[0_0_48px_-16px_rgba(255,170,0,0.45)]'
-          : 'border-zinc-800 bg-zinc-900/30 hover:border-zinc-700',
+          : 'border-zinc-800 bg-zinc-900/30 hover:border-zinc-600',
       )}
     >
       <div className="flex items-center gap-4">
@@ -251,7 +251,7 @@ export function SketchesPage() {
           Rough demos and loose ideas. Things that might become tracks or tools, or might not.
         </p>
 
-        <div className="mt-8 mb-8 flex flex-wrap items-center justify-between gap-4 border-y border-zinc-800/80 py-4">
+        <div className="mt-8 mb-8 flex flex-wrap items-center justify-between gap-4 border-y border-zinc-800 py-4">
           <p className="font-mono text-xs uppercase tracking-widest text-zinc-400">
             {demos.length} {demos.length === 1 ? 'demo' : 'demos'}
             {totalSeconds > 0 && <> <span className="text-zinc-600">·</span> {formatTime(totalSeconds)} total</>}

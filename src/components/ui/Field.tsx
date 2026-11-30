@@ -20,7 +20,7 @@ const fieldSizes: Record<Size, string> = {
 
 export const fieldClass = (size: Size = 'md', className?: string) =>
   cn(
-    'w-full bg-black/50 border border-zinc-700 font-sans text-zinc-100 placeholder:text-zinc-600',
+    'w-full bg-black/50 border border-zinc-800 font-sans text-zinc-100 placeholder:text-zinc-600',
     'focus:border-brand-orange focus:outline-none transition-colors',
     fieldSizes[size],
     className,

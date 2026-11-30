@@ -36,7 +36,7 @@ export function SpotifyFacade({ playlistId, title, caption, height = 352 }: Spot
       onClick={() => setLoaded(true)}
       aria-label={`Load Spotify player: ${title}`}
       style={{ height }}
-      className="group/spotify w-full rounded-xl border border-zinc-800 bg-zinc-950 hover:border-[#1DB954]/60 transition-colors flex flex-col items-center justify-center gap-4 px-6 text-center cursor-pointer"
+      className="group/spotify w-full rounded-sm border border-zinc-800 bg-zinc-950 hover:border-[#1DB954]/60 transition-colors flex flex-col items-center justify-center gap-4 px-6 text-center cursor-pointer"
     >
       <span className="w-14 h-14 rounded-full bg-[#1DB954] flex items-center justify-center group-hover/spotify:scale-105 transition-transform">
         <Play className="w-6 h-6 text-black fill-current ml-0.5" />

@@ -61,7 +61,7 @@ export function Navbar() {
 
   return (
     <>
-    <nav aria-label="Main" className="fixed top-0 left-0 right-0 z-50 border-b border-white/5 bg-brand-dark/60 backdrop-blur-xl shadow-[0_4px_30px_rgba(0,0,0,0.5)]">
+    <nav aria-label="Main" className="fixed top-0 left-0 right-0 z-50 border-b border-zinc-900 bg-brand-dark/60 backdrop-blur-xl shadow-[0_4px_30px_rgba(0,0,0,0.5)]">
       <div className="max-w-7xl mx-auto px-6 h-16 flex items-center justify-between">
         <Link to="/" className="flex items-center gap-2 group z-50">
           <Headphones className="w-5 h-5 text-brand-orange group-hover:animate-pulse" aria-hidden="true" />
@@ -142,7 +142,7 @@ export function Navbar() {
             className="menu-fade fixed inset-x-0 bottom-0 top-16 bg-black z-40 md:hidden flex flex-col justify-between py-12 px-8"
           >
             <div className="menu-item flex flex-col space-y-6" style={{ animationDelay: '0.1s' }}>
-              <div aria-hidden="true" className="text-[10px] font-mono text-zinc-600 tracking-widest uppercase mb-2 border-b border-white/5 pb-2">
+              <div aria-hidden="true" className="text-[10px] font-mono text-zinc-600 tracking-widest uppercase mb-2 border-b border-zinc-900 pb-2">
                 INDEX SYSTEM // NAVIGATION
               </div>
               {navLinks.map((link, idx) => (
@@ -168,7 +168,7 @@ export function Navbar() {
               ))}
             </div>
 
-            <div className="menu-item border-t border-white/5 pt-6 text-center" style={{ animationDelay: '0.4s' }}>
+            <div className="menu-item border-t border-zinc-900 pt-6 text-center" style={{ animationDelay: '0.4s' }}>
               <div className="text-[9px] font-mono text-zinc-600 tracking-widest">
                 SPACEKID CREATIVE PORTFOLIO v2.6 // OFF-GRID RUNTIME
               </div>

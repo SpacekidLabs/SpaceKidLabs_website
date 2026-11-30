@@ -343,7 +343,7 @@ export function TuningComparator() {
                       backgroundColor: (isCurrent && isPlaying) ? `${activeSystem.color}08` : 'rgba(0,0,0,0.3)',
                     }}
                     className={`p-2.5 border rounded-sm text-center select-none transition-all ${
-                      isPlaying ? 'cursor-pointer hover:border-zinc-700' : 'opacity-40 cursor-not-allowed'
+                      isPlaying ? 'cursor-pointer hover:border-zinc-600' : 'opacity-40 cursor-not-allowed'
                     }`}
                   >
                     <span className="block font-mono text-[9px] text-zinc-650 leading-none mb-1">
@@ -360,7 +360,7 @@ export function TuningComparator() {
             </div>
 
             {/* Quick status box */}
-            <div className="mt-4 p-4 border border-zinc-850 bg-black/60 rounded-sm">
+            <div className="mt-4 p-4 border border-zinc-900 bg-black/60 rounded-sm">
               <p className="font-mono text-xs text-zinc-300">
                 Tuning: <strong style={{ color: activeSystem.color }}>{activeSystem.name}</strong>
               </p>
@@ -370,7 +370,7 @@ export function TuningComparator() {
             </div>
           </div>
 
-          <div className="border-t border-zinc-950 pt-3 mt-4 flex items-center justify-between">
+          <div className="border-t border-zinc-900 pt-3 mt-4 flex items-center justify-between">
             <span className="font-mono text-[9px] text-zinc-650">
               {isPlaying ? "Playing" : "Stopped"}
             </span>

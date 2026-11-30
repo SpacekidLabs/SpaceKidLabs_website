@@ -50,7 +50,7 @@ export function YoutubeFacade({ videoId, listId, title }: YoutubeFacadeProps) {
             />
           </picture>
           <div className="absolute inset-0 flex items-center justify-center bg-black/20 group-hover:bg-transparent transition-colors duration-500">
-            <div className="w-16 h-12 bg-red-600 rounded-lg flex items-center justify-center drop-shadow-lg group-hover:scale-105 transition-transform duration-300 backdrop-blur-sm shadow-[0_0_20px_rgba(220,38,38,0.5)]">
+            <div className="w-16 h-12 bg-red-600 rounded-sm flex items-center justify-center drop-shadow-lg group-hover:scale-105 transition-transform duration-300 backdrop-blur-sm shadow-[0_0_20px_rgba(220,38,38,0.5)]">
               <Play className="w-6 h-6 text-white fill-current" />
             </div>
           </div>

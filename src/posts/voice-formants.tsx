@@ -63,7 +63,7 @@ export default function Post() {
             {(activeFreq !== null || activeVowel !== null) && (
               <button
                 onClick={handleStopAll}
-                className="px-2.5 py-1 text-[10px] font-mono text-rose-400 bg-rose-400/10 hover:bg-rose-400/20 active:scale-95 border border-rose-400/20 rounded transition-all flex items-center gap-1.5 cursor-pointer"
+                className="px-2.5 py-1 text-[10px] font-mono text-rose-400 bg-rose-400/10 hover:bg-rose-400/20 active:scale-95 border border-rose-400/20 rounded-sm transition-all flex items-center gap-1.5 cursor-pointer"
               >
                 <span className="w-1.5 h-1.5 bg-rose-400 rounded-full animate-pulse" />
                 Stop Audio
@@ -84,7 +84,7 @@ export default function Post() {
               <th className="p-4 font-mono text-brand-orange text-sm tracking-wider uppercase text-right">F3 (Hz)</th>
             </tr>
           </thead>
-          <tbody className="text-zinc-400 font-sans font-light divide-y divide-zinc-800/50">
+          <tbody className="text-zinc-400 font-sans font-light divide-y divide-zinc-800">
             {VOWELS_DATA.map((vowel) => (
               <VowelRow
                 key={vowel.name}

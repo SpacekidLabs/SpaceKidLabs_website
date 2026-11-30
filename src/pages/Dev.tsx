@@ -745,7 +745,7 @@ function ArchiveTab() {
               {ACCENTS.map(a => (
                 <button key={a.hex} type="button" title={a.name} aria-label={`Accent: ${a.name}`} aria-pressed={accent.toLowerCase() === a.hex}
                   onClick={() => setAccent(a.hex)} disabled={Boolean(editing && 'accentColor' in editing.fixed)}
-                  className={cn('w-6 h-6 border-2 disabled:opacity-40', accent.toLowerCase() === a.hex ? 'border-white' : 'border-transparent hover:border-zinc-500')}
+                  className={cn('w-6 h-6 border-2 disabled:opacity-40', accent.toLowerCase() === a.hex ? 'border-white' : 'border-transparent hover:border-zinc-600')}
                   style={{ background: a.hex }} />
               ))}
               <input type="color" value={accent} onChange={e => setAccent(e.target.value)} disabled={Boolean(editing && 'accentColor' in editing.fixed)}

@@ -63,8 +63,8 @@ function ProjectDetail({ p, site, onBack, onIssues, onRoadmap }: { p: Project; s
       <header className="space-y-2">
         <div className="flex flex-wrap items-center gap-3">
           <h2 className="font-display font-bold text-2xl text-white">{p.name}</h2>
-          <span className="font-mono text-[10px] uppercase tracking-widest border border-zinc-700 text-zinc-400 px-1.5 py-0.5">{p.private ? 'private' : 'public'}</span>
-          {p.archived && <span className="font-mono text-[10px] uppercase tracking-widest border border-zinc-700 text-zinc-400 px-1.5 py-0.5">archived</span>}
+          <span className="font-mono text-[10px] uppercase tracking-widest border border-zinc-800 text-zinc-400 px-1.5 py-0.5">{p.private ? 'private' : 'public'}</span>
+          {p.archived && <span className="font-mono text-[10px] uppercase tracking-widest border border-zinc-800 text-zinc-400 px-1.5 py-0.5">archived</span>}
           <span className="ml-auto flex gap-4 font-mono text-[11px] text-zinc-400">
             {p.homepage && <a href={p.homepage} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 hover:text-white"><Globe className="w-3 h-3" aria-hidden /> Site</a>}
             <a href={p.url} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 hover:text-white">GitHub <ExternalLink className="w-3 h-3" aria-hidden /></a>

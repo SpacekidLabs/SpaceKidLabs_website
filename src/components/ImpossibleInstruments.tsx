@@ -142,7 +142,7 @@ export function ImpossibleInstruments() {
           </p>
 
           {/* Interactive Schematic Board */}
-          <div className="relative p-6 bg-black border border-zinc-950 rounded-sm flex flex-col justify-center items-center min-h-[290px]">
+          <div className="relative p-6 bg-black border border-zinc-900 rounded-sm flex flex-col justify-center items-center min-h-[290px]">
             
             {/* Component Blueprint grid backdrop */}
             <div className="absolute inset-0 select-none pointer-events-none grid grid-cols-12 grid-rows-6 opacity-5">
@@ -215,7 +215,7 @@ export function ImpossibleInstruments() {
                   </span>
                   
                   {/* Indicator parameters */}
-                  <div className="mt-2 text-[7px] font-mono text-[#ec4899] bg-zinc-900/50 px-1 py-0.5 rounded-[2px] border border-zinc-850">
+                  <div className="mt-2 text-[7px] font-mono text-[#ec4899] bg-zinc-900/50 px-1 py-0.5 rounded-sm border border-zinc-900">
                     PITCH: {pitch} Hz
                   </div>
 
@@ -226,7 +226,7 @@ export function ImpossibleInstruments() {
 
                 {/* Connecting arrow with moving signal bubble */}
                 <div className="relative w-12 md:w-20 h-0.5 bg-zinc-900">
-                  <div className="absolute top-0 right-0 w-1.5 h-1.5 border-t border-r border-zinc-650 transform rotate-45 -translate-y-0.5" />
+                  <div className="absolute top-0 right-0 w-1.5 h-1.5 border-t border-r border-zinc-600 transform rotate-45 -translate-y-0.5" />
                   {animationStep === 2 && (
                     <div className="absolute top-1/2 left-0 w-2.5 h-2.5 bg-cyan-400 rounded-full -translate-y-1/2 animate-pulse" />
                   )}
@@ -244,7 +244,7 @@ export function ImpossibleInstruments() {
                     Removes a little more high end on every pass, so the tone darkens as it decays
                   </span>
 
-                  <div className="mt-2 text-[7px] font-mono text-zinc-550 bg-zinc-900/50 px-1 py-0.5 rounded-[2px] border border-zinc-850">
+                  <div className="mt-2 text-[7px] font-mono text-zinc-550 bg-zinc-900/50 px-1 py-0.5 rounded-sm border border-zinc-900">
                     CUTOFF: {(dampingCutoff/1000).toFixed(1)} kHz
                   </div>
 
@@ -277,7 +277,7 @@ export function ImpossibleInstruments() {
 
                 {/* Return Circuit path line looped up back to Summing Node */}
                 <div className="absolute top-[40px] bottom-[110px] left-[calc(50%+45px)] md:left-[calc(50%+65px)] border-r-2 border-[#ec4899]/20 border-dashed pointer-events-none">
-                  <div className="absolute bottom-0 left-0 w-2.5 h-2.5 border-b-2 border-r-2 border-[#ec4899]/30 rounded-br-[4px]" />
+                  <div className="absolute bottom-0 left-0 w-2.5 h-2.5 border-b-2 border-r-2 border-[#ec4899]/30 rounded-br-sm" />
                   {animationStep === 5 && (
                     <div className="absolute left-[2px] top-1/2 w-2 h-2 bg-[#ec4899] rounded-full -translate-y-1/2 animate-ping" />
                   )}
@@ -388,7 +388,7 @@ export function ImpossibleInstruments() {
           </p>
 
           {/* Resonator Diagram Board */}
-          <div className="relative p-6 bg-black border border-zinc-950 rounded-sm flex flex-col justify-center items-center min-h-[290px]">
+          <div className="relative p-6 bg-black border border-zinc-900 rounded-sm flex flex-col justify-center items-center min-h-[290px]">
             
             {/* GRID GRAPHICS */}
             <div className="absolute inset-0 select-none pointer-events-none grid grid-cols-12 grid-rows-6 opacity-5">

@@ -103,7 +103,7 @@ export function HeroGraphic() {
       <div className="absolute bottom-0 left-0 w-8 h-8 border-b-2 border-l-2 border-cyan-500/40 group-hover:border-cyan-500 transition-colors" />
       <div className="absolute bottom-0 right-0 w-8 h-8 border-b-2 border-r-2 border-brand-orange/40 group-hover:border-brand-orange transition-colors" />
       
-      <div className="absolute inset-0 border border-zinc-800/80 bg-zinc-900/20 backdrop-blur-sm z-0" />
+      <div className="absolute inset-0 border border-zinc-800 bg-zinc-900/20 backdrop-blur-sm z-0" />
       
       <div className="relative z-10 w-full h-full border border-brand-orange/20 overflow-hidden box-glow bg-black/60">
         <canvas

@@ -489,7 +489,7 @@ export function SamplesPage() {
                       <X className="w-4 h-4" />
                     </button>
                   ) : (
-                    <kbd className="hidden md:block absolute right-3 top-1/2 -translate-y-1/2 font-mono text-[10px] text-zinc-500 border border-zinc-700 px-1.5" aria-hidden="true">/</kbd>
+                    <kbd className="hidden md:block absolute right-3 top-1/2 -translate-y-1/2 font-mono text-[10px] text-zinc-500 border border-zinc-800 px-1.5" aria-hidden="true">/</kbd>
                   )}
                 </div>
               </div>

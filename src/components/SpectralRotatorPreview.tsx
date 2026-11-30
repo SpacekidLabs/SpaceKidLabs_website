@@ -3,7 +3,7 @@ import { Play, Square } from 'lucide-react';
 
 export function SpectralRotatorPreview() {
   return (
-    <div className="w-full aspect-[16/10] bg-[#111] rounded-lg border border-zinc-800 p-4 shrink-0 flex flex-col shadow-2xl overflow-hidden font-mono relative">
+    <div className="w-full aspect-[16/10] bg-[#111] rounded-sm border border-zinc-800 p-4 shrink-0 flex flex-col shadow-2xl overflow-hidden font-mono relative">
       {/* Header */}
       <div className="flex items-center justify-between mb-4 pb-4 border-b border-zinc-800">
         <div className="flex gap-4 items-center">

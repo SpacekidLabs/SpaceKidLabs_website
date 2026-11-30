@@ -22,7 +22,7 @@ export function BarChart({ points, describe, firstLabel, lastLabel }: {
       <p className="text-sm text-zinc-300 mb-3 min-h-5" aria-live="polite">{describe(shown)}</p>
       <div className="relative" style={{ height: H }}>
         {/* Recessive grid: baseline and the max line only. */}
-        <div className="absolute inset-x-0 bottom-0 border-t border-zinc-700" aria-hidden />
+        <div className="absolute inset-x-0 bottom-0 border-t border-zinc-800" aria-hidden />
         <div className="absolute inset-x-0 top-0 border-t border-dashed border-zinc-800" aria-hidden />
         <span className="absolute -top-2 right-0 bg-[#0d0d0d] pl-1 font-mono text-[10px] text-zinc-500" aria-hidden>{nf.format(max)}</span>
         <div className="absolute inset-0 flex items-end gap-[2px] pr-8" onMouseLeave={() => setHover(null)}>
@@ -37,7 +37,7 @@ export function BarChart({ points, describe, firstLabel, lastLabel }: {
               className="relative flex-1 h-full flex items-end outline-none"
             >
               <span
-                className={cn('block w-full rounded-t-[4px] transition-colors', p.value ? (hover === i ? 'bg-brand-gold' : 'bg-brand-orange') : 'bg-transparent')}
+                className={cn('block w-full rounded-t-sm transition-colors', p.value ? (hover === i ? 'bg-brand-gold' : 'bg-brand-orange') : 'bg-transparent')}
                 style={{ height: p.value ? Math.max(3, (p.value / max) * (H - 4)) : 0 }}
               />
             </button>

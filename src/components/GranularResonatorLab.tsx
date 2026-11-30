@@ -502,7 +502,7 @@ export function GranularResonatorLab() {
   startRef.current = startAudio;
 
   return (
-    <div className="border border-zinc-850 bg-black/60 p-6 rounded-sm space-y-6 relative" id="granular-resonator-lab">
+    <div className="border border-zinc-900 bg-black/60 p-6 rounded-sm space-y-6 relative" id="granular-resonator-lab">
       {/* Visual glowing anchors */}
       <div className="absolute -top-[1px] -left-[1px] w-4 h-[1px] bg-[#d946ef]" />
       <div className="absolute -top-[1px] -left-[1px] w-[1px] h-4 bg-[#d946ef]" />
@@ -787,14 +787,14 @@ export function GranularResonatorLab() {
             </span>
 
             {/* Interactive Timeline scanner display */}
-            <div className="h-[120px] bg-black border border-zinc-950 relative overflow-hidden rounded-sm flex items-center justify-center">
+            <div className="h-[120px] bg-black border border-zinc-900 relative overflow-hidden rounded-sm flex items-center justify-center">
               
               {/* Vertical grids representing 4 beats */}
               <div className="absolute inset-0 grid grid-cols-4 pointer-events-none">
-                <div className="border-r border-zinc-900/30 height-full" />
-                <div className="border-r border-zinc-900/30 height-full" />
-                <div className="border-r border-zinc-900/30 height-full" />
-                <div className="border-r border-zinc-900/30 height-full" />
+                <div className="border-r border-zinc-900 height-full" />
+                <div className="border-r border-zinc-900 height-full" />
+                <div className="border-r border-zinc-900 height-full" />
+                <div className="border-r border-zinc-900 height-full" />
               </div>
 
               {/* Visualized particles (Grain triggers) */}
@@ -859,7 +859,7 @@ export function GranularResonatorLab() {
                     </div>
 
                     {/* Elastic wire layout representing resonance */}
-                    <div className="relative h-2.5 bg-zinc-950 rounded-xs overflow-hidden flex items-center justify-center border border-zinc-950">
+                    <div className="relative h-2.5 bg-zinc-950 rounded-sm overflow-hidden flex items-center justify-center border border-zinc-900">
                       
                       {/* Resonant string vector */}
                       <svg width="100%" height="10" className="absolute select-none pointer-events-none">

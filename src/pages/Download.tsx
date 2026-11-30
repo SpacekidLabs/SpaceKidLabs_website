@@ -87,7 +87,7 @@ export function DownloadPage() {
       <Page>
 
         {/* Header */}
-        <div className="mb-16 border-b border-white/10 pb-12 text-center md:text-left">
+        <div className="mb-16 border-b border-zinc-800 pb-12 text-center md:text-left">
           <Eyebrow className="mb-4">// DATABEND for macOS and the web</Eyebrow>
           <PageTitle className="mb-4 glitch-wrapper">
             <span className="glitch-text text-glow" data-text="ACQUIRE DATABEND">

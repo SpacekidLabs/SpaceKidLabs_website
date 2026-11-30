@@ -539,7 +539,7 @@ export function DatabendJpg() {
   };
 
   return (
-    <div className="w-full flex flex-col bg-[#08080a] rounded-sm overflow-hidden border border-zinc-850 shadow-[0_0_40px_rgba(210,0,255,0.1)] select-none" id="databend-picture-engine">
+    <div className="w-full flex flex-col bg-[#08080a] rounded-sm overflow-hidden border border-zinc-900 shadow-[0_0_40px_rgba(210,0,255,0.1)] select-none" id="databend-picture-engine">
       {/* Offscreen Canvas for static source generation */}
       <canvas 
         ref={offscreenCanvasRef} 
@@ -552,7 +552,7 @@ export function DatabendJpg() {
       <div className="min-h-14 border-b border-zinc-900 flex flex-wrap items-center justify-between gap-2 py-2 px-4 sm:px-6 shrink-0 bg-[#0c0c10]">
         <div className="flex items-center gap-3">
           <span className="font-display font-black text-violet-500 text-sm tracking-widest relative top-0.5">DATABEND.jpg</span>
-          <span className="hidden lg:inline-block px-1.5 py-0.5 rounded bg-amber-500/10 border border-amber-500/25 text-amber-500 font-mono text-[8px] font-bold uppercase tracking-wider animate-pulse">
+          <span className="hidden lg:inline-block px-1.5 py-0.5 rounded-sm bg-amber-500/10 border border-amber-500/25 text-amber-500 font-mono text-[8px] font-bold uppercase tracking-wider animate-pulse">
             Browser sketch; a larger version is in progress
           </span>
         </div>
@@ -564,7 +564,7 @@ export function DatabendJpg() {
             aria-label="Effect sliders"
             aria-pressed={showFxControls}
             onClick={() => setShowFxControls(!showFxControls)}
-            className={`px-3 py-1.5 border rounded text-[10px] font-mono flex items-center gap-1.5 transition-all cursor-pointer ${
+            className={`px-3 py-1.5 border rounded-sm text-[10px] font-mono flex items-center gap-1.5 transition-all cursor-pointer ${
               showFxControls 
                 ? 'border-violet-500 bg-violet-950/20 text-violet-400' 
                 : 'border-zinc-800 bg-black text-zinc-500 hover:text-white'
@@ -579,7 +579,7 @@ export function DatabendJpg() {
             aria-label="Slice guide lines"
             aria-pressed={showGridOverlay}
             onClick={() => setShowGridOverlay(!showGridOverlay)}
-            className={`px-3 py-1.5 border rounded text-[10px] font-mono flex items-center gap-1.5 transition-all cursor-pointer ${
+            className={`px-3 py-1.5 border rounded-sm text-[10px] font-mono flex items-center gap-1.5 transition-all cursor-pointer ${
               showGridOverlay 
                 ? 'border-emerald-500 bg-emerald-950/20 text-emerald-400' 
                 : 'border-zinc-800 bg-black text-zinc-500 hover:text-white'
@@ -591,7 +591,7 @@ export function DatabendJpg() {
 
           {/* Vector Presets loader */}
           <div className="relative group/presets">
-            <button className="px-3 py-1.5 border border-zinc-800 bg-black text-zinc-400 hover:text-white rounded text-[10px] font-mono flex items-center gap-1.5 cursor-pointer">
+            <button className="px-3 py-1.5 border border-zinc-800 bg-black text-zinc-400 hover:text-white rounded-sm text-[10px] font-mono flex items-center gap-1.5 cursor-pointer">
               <Layers className="w-3.5 h-3.5 text-cyan-400" />
               <span>Presets</span>
             </button>
@@ -620,7 +620,7 @@ export function DatabendJpg() {
           </div>
 
           {/* Undo / Redo controls */}
-          <div className="flex items-center border border-zinc-800 rounded bg-black">
+          <div className="flex items-center border border-zinc-800 rounded-sm bg-black">
             <button 
               onClick={triggerUndo} 
               disabled={historyIndex <= 0}
@@ -642,7 +642,7 @@ export function DatabendJpg() {
           {/* Clear variables */}
           <button 
             onClick={triggerReset} 
-            className="p-1.5 border border-zinc-850 hover:border-zinc-700 bg-black hover:bg-zinc-900 rounded text-zinc-400 hover:text-white transition-all cursor-pointer"
+            className="p-1.5 border border-zinc-900 hover:border-zinc-600 bg-black hover:bg-zinc-900 rounded-sm text-zinc-400 hover:text-white transition-all cursor-pointer"
             title="Set all five effects to 0"
           >
             <Ban className="w-4 h-4 text-red-500" />
@@ -683,7 +683,7 @@ export function DatabendJpg() {
           />
           <button 
             onClick={() => fileInputRef.current?.click()}
-            className="px-3 py-1.5 bg-zinc-950/90 hover:bg-zinc-900 border border-zinc-850 hover:border-violet-500 text-zinc-300 hover:text-white font-mono text-[9px] uppercase font-bold tracking-wider rounded-sm transition-all flex items-center gap-2 cursor-pointer outline-none shadow-md"
+            className="px-3 py-1.5 bg-zinc-950/90 hover:bg-zinc-900 border border-zinc-900 hover:border-violet-500 text-zinc-300 hover:text-white font-mono text-[9px] uppercase font-bold tracking-wider rounded-sm transition-all flex items-center gap-2 cursor-pointer outline-none shadow-md"
           >
             <Upload className="w-3.5 h-3.5 text-violet-400" />
             {customImageSrc ? "Load another image" : "Load your own image"}
@@ -697,7 +697,7 @@ export function DatabendJpg() {
             className={`px-3 py-1.5 border font-mono text-[9px] uppercase font-black tracking-wider rounded-sm transition-all flex items-center gap-1.5 cursor-pointer shadow-md ${
               isLiveAnimating 
                 ? 'border-violet-500/50 bg-violet-950/80 text-violet-300 animate-pulse' 
-                : 'border-zinc-850 bg-zinc-950/90 text-zinc-500 hover:text-white'
+                : 'border-zinc-900 bg-zinc-950/90 text-zinc-500 hover:text-white'
             }`}
           >
             {isLiveAnimating ? (
@@ -716,7 +716,7 @@ export function DatabendJpg() {
           <button 
             aria-label="Export PNG"
             onClick={triggerScreenshotDownload}
-            className="px-3 py-1.5 bg-zinc-950/90 hover:bg-zinc-900 border border-zinc-850 hover:border-cyan-500 text-zinc-300 hover:text-white font-mono text-[9px] uppercase font-bold tracking-wider rounded-sm transition-all flex items-center gap-1.5 cursor-pointer outline-none shadow-md"
+            className="px-3 py-1.5 bg-zinc-950/90 hover:bg-zinc-900 border border-zinc-900 hover:border-cyan-500 text-zinc-300 hover:text-white font-mono text-[9px] uppercase font-bold tracking-wider rounded-sm transition-all flex items-center gap-1.5 cursor-pointer outline-none shadow-md"
             title="Download as PNG"
           >
             <Download className="w-3.5 h-3.5 text-cyan-400" />
@@ -741,7 +741,7 @@ export function DatabendJpg() {
               max="150"
               value={sliceOffset}
               onChange={(e) => handleParamChange(() => setSliceOffset(parseInt(e.target.value)))}
-              className="w-full h-1 bg-zinc-900 accent-violet-500 cursor-pointer rounded"
+              className="w-full h-1 bg-zinc-900 accent-violet-500 cursor-pointer rounded-sm"
             />
             <span className="block text-[8px] text-zinc-600 font-mono">Shifts some of the 14 horizontal bands sideways, by up to 2× this value in px.</span>
           </div>
@@ -759,7 +759,7 @@ export function DatabendJpg() {
               max="60"
               value={rgbSeparation}
               onChange={(e) => handleParamChange(() => setRgbSeparation(parseInt(e.target.value)))}
-              className="w-full h-1 bg-zinc-900 accent-cyan-400 cursor-pointer rounded"
+              className="w-full h-1 bg-zinc-900 accent-cyan-400 cursor-pointer rounded-sm"
             />
             <span className="block text-[8px] text-zinc-600 font-mono">Offsets the red and blue channels sideways in opposite directions, in px.</span>
           </div>
@@ -777,7 +777,7 @@ export function DatabendJpg() {
               max="100"
               value={colorMelt}
               onChange={(e) => handleParamChange(() => setColorMelt(parseInt(e.target.value)))}
-              className="w-full h-1 bg-zinc-900 accent-[#00ffbb] cursor-pointer rounded"
+              className="w-full h-1 bg-zinc-900 accent-[#00ffbb] cursor-pointer rounded-sm"
             />
             <span className="block text-[8px] text-zinc-600 font-mono">Smears pixels down some columns; smear length is 3.5× this value in px.</span>
           </div>
@@ -795,7 +795,7 @@ export function DatabendJpg() {
               max="50"
               value={waveDistortion}
               onChange={(e) => handleParamChange(() => setWaveDistortion(parseInt(e.target.value)))}
-              className="w-full h-1 bg-zinc-900 accent-brand-orange cursor-pointer rounded"
+              className="w-full h-1 bg-zinc-900 accent-brand-orange cursor-pointer rounded-sm"
             />
             <span className="block text-[8px] text-zinc-600 font-mono">Bends rows sideways along sine waves, by up to 1.5× this value in px.</span>
           </div>
@@ -813,7 +813,7 @@ export function DatabendJpg() {
               max="35"
               value={byteCorruption}
               onChange={(e) => handleParamChange(() => setByteCorruption(parseInt(e.target.value)))}
-              className="w-full h-1 bg-zinc-900 accent-red-400 cursor-pointer rounded"
+              className="w-full h-1 bg-zinc-900 accent-red-400 cursor-pointer rounded-sm"
             />
             <span className="block text-[8px] text-zinc-600 font-mono">Overwrites rectangular blocks with stripe and noise patterns; higher values add more blocks.</span>
           </div>

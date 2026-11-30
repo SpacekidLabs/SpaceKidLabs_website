@@ -116,7 +116,7 @@ export function MicrotonalCatalog() {
       {/* Main Container */}
       <div className="flex flex-col space-y-4">
         {/* Categorized List of Links */}
-        <div className="space-y-6 border border-zinc-900/40 bg-zinc-950/20 rounded-sm p-4">
+        <div className="space-y-6 border border-zinc-900 bg-zinc-950/20 rounded-sm p-4">
           {Object.entries(CATEGORY_LABELS).map(([catKey, catLabel]) => {
             if (catKey === 'all') return null;
             const items = CATALOG_DATA.filter(i => i.category === catKey);
@@ -129,7 +129,7 @@ export function MicrotonalCatalog() {
                 </h4>
                 <div className="space-y-1.5">
                   {items.map((item, idx) => (
-                    <div key={idx} className="flex flex-col sm:flex-row sm:items-baseline justify-between py-1 border-b border-zinc-900/30 last:border-0 pb-1 gap-1.5">
+                    <div key={idx} className="flex flex-col sm:flex-row sm:items-baseline justify-between py-1 border-b border-zinc-900 last:border-0 pb-1 gap-1.5">
                       <div className="flex items-center gap-2 min-w-0 shrink-0">
                         <a 
                           href={item.url} 

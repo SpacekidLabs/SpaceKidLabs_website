@@ -17,14 +17,14 @@ function SiteIcon({ url, title }: { url: string; title: string }) {
         height={16}
         loading="lazy"
         decoding="async"
-        className="w-4 h-4 shrink-0 object-contain rounded-[2px] grayscale opacity-70 group-hover/link:grayscale-0 group-hover/link:opacity-100 [@media(hover:none)]:grayscale-0 [@media(hover:none)]:opacity-100 transition"
+        className="w-4 h-4 shrink-0 object-contain rounded-sm grayscale opacity-70 group-hover/link:grayscale-0 group-hover/link:opacity-100 [@media(hover:none)]:grayscale-0 [@media(hover:none)]:opacity-100 transition"
       />
     );
   }
   return (
     <span
       aria-hidden="true"
-      className="w-4 h-4 shrink-0 rounded-[2px] flex items-center justify-center font-mono text-[9px] font-bold leading-none opacity-70 group-hover/link:opacity-100 [@media(hover:none)]:opacity-100 transition"
+      className="w-4 h-4 shrink-0 rounded-sm flex items-center justify-center font-mono text-[9px] font-bold leading-none opacity-70 group-hover/link:opacity-100 [@media(hover:none)]:opacity-100 transition"
       style={{ backgroundColor: `${ACCENT}26`, color: ACCENT }}
     >
       {title.charAt(0).toUpperCase()}
