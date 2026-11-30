@@ -199,7 +199,7 @@ export function Landing() {
                 </li>
               </ul>
               
-              <AudioComparison type="DATABEND" color="#ff8c00" />
+              <AudioComparison type="DATABEND" color="var(--color-brand-orange)" />
 
               <div className="flex flex-wrap gap-4 mt-4">
                 <ButtonLink to="/download" size="lg">
@@ -234,7 +234,7 @@ export function Landing() {
               </div>
             </div>
             
-            <div className="hidden lg:flex items-center gap-6 font-mono text-[9px] text-zinc-500 uppercase border border-zinc-900 bg-[#080808]/90 p-4">
+            <div className="hidden lg:flex items-center gap-6 font-mono text-[9px] text-zinc-500 uppercase border border-zinc-900 bg-black/60 p-4">
               <div>
                 <span className="text-zinc-600 block">HOST ENVIRONMENT</span>
                 <span className="text-zinc-400">WASM / RUST / WEBAPP</span>

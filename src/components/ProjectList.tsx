@@ -1,25 +1,46 @@
 import { ArrowRight, ExternalLink, Cpu, Sliders } from 'lucide-react';
-import { Link } from 'react-router-dom';
 import { AudioComparison } from './AudioComparison';
 import { SpectralRotatorPreview } from './SpectralRotatorPreview';
 import { NoiseForgePreview } from './NoiseForgePreview';
-import { Suspense, useEffect, useRef, useState, type ReactNode } from 'react';
+import { Suspense, useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import { lazyNamed } from '../lib/lazyNamed';
 import { LasySynthPreview } from './LasySynthPreview';
 import { PeopleVstPreview } from './PeopleVstPreview';
 import { DataMosPreview } from './DataMosPreview';
 import { GendyPreview } from './GendyPreview';
+import { accentVar, ButtonLink, type Accent } from './ui/Button';
+import { SectionTitle } from './ui/Heading';
+
+interface Project {
+  id: string;
+  title: string;
+  subterm: string;
+  accent: Accent;
+  type: string;
+  previewId: string;
+  tags: string[];
+  status: string;
+  hook: string;
+  description: string;
+  features: string[];
+  primaryLink?: string;
+  primaryLinkText?: string;
+  secondaryLink?: string;
+  secondaryLinkText?: string;
+  isConcept?: boolean;
+  statusText?: string;
+}
 
 // These two animate with Motion; loaded on demand so the home page doesn't need Motion up front.
 const WavesetPreview = lazyNamed(() => import('./WavesetPreview'), 'WavesetPreview');
 const DataPaintPreview = lazyNamed(() => import('./DataPaintPreview'), 'DataPaintPreview');
 
-const PROJECTS_DATA = [
+const PROJECTS_DATA: Project[] = [
   {
     id: 'gendy',
     title: 'GENDY',
     subterm: 'DYNAMIC STOCHASTIC SYNTHESIS INSTRUMENT',
-    color: '#7fd6f6',
+    accent: 'sky',
     type: 'GENDY',
     previewId: 'gendy',
     tags: ['VST3', 'CLAP', 'STOCHASTIC'],
@@ -34,7 +55,7 @@ const PROJECTS_DATA = [
     id: 'spectral',
     title: 'SPECTRAL ROTATOR FX',
     subterm: 'TIME-FREQUENCY COORDINATE SWAP',
-    color: '#1db954',
+    accent: 'teal',
     type: 'SPECTRAL',
     previewId: 'spectral',
     tags: ['WEB APP', 'DSP', 'MATH'],
@@ -51,7 +72,7 @@ const PROJECTS_DATA = [
     id: 'noiseforge',
     title: 'NOISE FORGE',
     subterm: 'DIGITAL DEGRADATION LABORATORY',
-    color: '#ff5555',
+    accent: 'rose',
     type: 'NOISEFORGE',
     previewId: 'noiseforge',
     tags: ['WEB APP', 'BITCRUSH', 'LO-FI'],
@@ -66,7 +87,7 @@ const PROJECTS_DATA = [
     id: 'waveset',
     title: 'WAVESET K-MEANS QUANTIZER',
     subterm: 'ZERO-CROSSING CLUSTERING SYNTH',
-    color: '#00ffcc',
+    accent: 'mint',
     type: 'WAVESET',
     previewId: 'waveset',
     tags: ['WEB APP', 'ML DSP', 'EXPERIMENTAL'],
@@ -81,7 +102,7 @@ const PROJECTS_DATA = [
     id: 'datapaint',
     title: 'DATAPAINT',
     subterm: 'CANVAS FREQUENCY RECONSTRUCTOR',
-    color: '#ff69b4',
+    accent: 'pink',
     type: 'DATAPAINT',
     previewId: 'datapaint',
     tags: ['WEB APP', 'INTERACTIVE', 'FM SYNTH'],
@@ -96,7 +117,7 @@ const PROJECTS_DATA = [
     id: 'lasy',
     title: 'LASy-X //',
     subterm: 'CELLULAR AUTOMATA SYNTHESIS',
-    color: '#ff8c00',
+    accent: 'orange',
     type: 'LASY',
     previewId: 'lasy',
     tags: ['WEB SYNTH', 'CELLULAR AUTOMATA'],
@@ -111,7 +132,7 @@ const PROJECTS_DATA = [
     id: 'people',
     title: 'PEOPLE VST',
     subterm: 'CORRUPTIVE WAVESET DISTORTION VST',
-    color: '#e4c590',
+    accent: 'brand-gold',
     type: 'PEOPLE',
     previewId: 'people',
     tags: ['VST3', 'AU', 'DISTORTION'],
@@ -126,7 +147,7 @@ const PROJECTS_DATA = [
     id: 'datamos',
     title: 'DATAMOS',
     subterm: 'CONCATENATIVE MOSAIC ENGINE',
-    color: '#00e5ff',
+    accent: 'cyan',
     type: 'DATAMOS',
     previewId: 'datamos',
     tags: ['VST3', 'WEB APP', 'CONCATENATIVE'],
@@ -159,6 +180,15 @@ function WhenNear({ children }: { children: ReactNode }) {
   return near ? <>{children}</> : <div ref={ref} className="w-full h-full" />;
 }
 
+/** A project's button: in-app links keep the page, other sites open in a new tab. */
+function ProjectLink({ to, accent, quiet, children }: { to: string; accent?: Accent; quiet?: boolean; children: ReactNode }) {
+  const external = to.startsWith('http');
+  const Icon = external ? ExternalLink : ArrowRight;
+  const style = { variant: quiet ? 'quiet' : 'secondary', accent } as const;
+  const content = <>{children} {!quiet && <Icon aria-hidden="true" className="w-4 h-4" />}</>;
+  return external ? <ButtonLink href={to} {...style}>{content}</ButtonLink> : <ButtonLink to={to} {...style}>{content}</ButtonLink>;
+}
+
 export function ProjectList() {
   const renderPreview = (id: string) => {
     switch (id) {
@@ -179,11 +209,10 @@ export function ProjectList() {
       {PROJECTS_DATA.map((proj, idx) => {
         const isAlternate = idx % 2 === 1;
         return (
-          <div key={proj.id} className="relative group">
+          <div key={proj.id} className="relative group" style={{ '--post-accent': accentVar(proj.accent) } as CSSProperties}>
             {/* Ambient Background Glow matching the active project's color */}
             <div 
-              className="absolute -inset-10 opacity-[0.02] group-hover:opacity-[0.06] transition-opacity duration-1000 blur-3xl rounded-full pointer-events-none"
-              style={{ backgroundColor: proj.color }}
+              className="absolute -inset-10 opacity-[0.02] group-hover:opacity-[0.06] transition-opacity duration-1000 blur-3xl rounded-full pointer-events-none bg-post-accent"
             />
 
             <div className={`flex flex-col xl:flex-row gap-12 xl:gap-16 items-center ${isAlternate ? 'xl:flex-row-reverse' : ''}`}>
@@ -191,14 +220,7 @@ export function ProjectList() {
               <div className="flex-1 space-y-6 w-full">
                 {/* Status Bezel */}
                 <div className="flex flex-wrap items-center gap-3">
-                  <span 
-                    className="inline-block px-3 py-1 font-mono text-[9px] uppercase tracking-widest border"
-                    style={{ 
-                      borderColor: `${proj.color}30`, 
-                      backgroundColor: `${proj.color}10`,
-                      color: proj.color 
-                    }}
-                  >
+                  <span className="inline-block px-3 py-1 rounded-sm font-mono text-[10px] uppercase tracking-widest border border-post-accent/20 bg-post-accent/5 text-post-accent">
                     {proj.status}
                   </span>
                   <div className="h-[1px] flex-1 bg-zinc-900" />
@@ -207,12 +229,7 @@ export function ProjectList() {
 
                 {/* Subtitle & Title */}
                 <div>
-                  <h3 
-                    className="text-3xl md:text-4xl font-display font-black tracking-wider uppercase mb-1"
-                    style={{ color: proj.color }}
-                  >
-                    {proj.title}
-                  </h3>
+                  <SectionTitle as="h3" className="text-post-accent mb-1">{proj.title}</SectionTitle>
                   <p className="font-mono text-zinc-500 text-xs tracking-widest uppercase">
                     {proj.subterm}
                   </p>
@@ -234,7 +251,7 @@ export function ProjectList() {
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2">
                   {proj.features.map((feature, fIdx) => (
                     <div key={fIdx} className="flex items-start gap-2">
-                      <span className="font-mono text-sm leading-none mt-0.5" style={{ color: proj.color }}>+</span>
+                      <span className="font-mono text-sm leading-none mt-0.5 text-post-accent">+</span>
                       <span className="font-mono text-xs text-zinc-500 uppercase tracking-wide">{feature}</span>
                     </div>
                   ))}
@@ -253,13 +270,13 @@ export function ProjectList() {
                       </span>
                     )}
                   </div>
-                  <AudioComparison type={proj.type} color={proj.color} />
+                  <AudioComparison type={proj.type} color="var(--post-accent)" />
                 </div>
 
                 {/* Actions Bezel */}
                 <div className="flex flex-wrap gap-4 pt-2">
                   {proj.isConcept ? (
-                    <div className="w-full border border-zinc-900 bg-[#080808]/90 p-5 flex items-center justify-between rounded-sm">
+                    <div className="w-full border border-zinc-900 bg-black/60 p-5 flex items-center justify-between rounded-sm">
                       <div className="flex items-center gap-3">
                         <span className="w-2.5 h-2.5 rounded-full bg-amber-500 animate-pulse shrink-0" />
                         <div>
@@ -267,60 +284,14 @@ export function ProjectList() {
                           <p className="text-[10px] font-mono text-zinc-600 uppercase mt-0.5">Stage: {proj.statusText}</p>
                         </div>
                       </div>
-                      <Link
-                        to="/archive"
-                        className="inline-flex items-center gap-1.5 font-mono text-[10px] text-zinc-400 hover:text-white border border-zinc-800 hover:border-zinc-600 px-3.5 py-2 transition-colors uppercase"
-                      >
+                      <ButtonLink to="/archive" variant="quiet" size="sm">
                         Read Research Logs <ArrowRight className="w-3 h-3" />
-                      </Link>
+                      </ButtonLink>
                     </div>
                   ) : (
                     <>
-                      {proj.primaryLink.startsWith('http') ? (
-                        <a
-                          href={proj.primaryLink}
-                          target="_blank"
-                          rel="noreferrer"
-                          style={{
-                            borderColor: proj.color,
-                            color: proj.color,
-                          }}
-                          className="px-6 py-3.5 font-mono text-xs font-black tracking-widest uppercase border bg-transparent hover:bg-white hover:text-black hover:border-white transition-all duration-300 flex items-center gap-2"
-                        >
-                          {proj.primaryLinkText} <ExternalLink className="w-4 h-4" />
-                        </a>
-                      ) : (
-                        <Link
-                          to={proj.primaryLink}
-                          style={{
-                            borderColor: proj.color,
-                            color: proj.color,
-                          }}
-                          className="px-6 py-3.5 font-mono text-xs font-black tracking-widest uppercase border bg-transparent hover:bg-white hover:text-black hover:border-white transition-all duration-300 flex items-center gap-2"
-                        >
-                          {proj.primaryLinkText} <ArrowRight className="w-4 h-4" />
-                        </Link>
-                      )}
-
-                      {proj.secondaryLink && (
-                        proj.secondaryLink.startsWith('http') ? (
-                          <a
-                            href={proj.secondaryLink}
-                            target="_blank"
-                            rel="noreferrer"
-                            className="px-6 py-3.5 font-mono text-xs tracking-widest uppercase text-zinc-500 hover:text-zinc-300 border border-zinc-900 hover:border-zinc-600 bg-transparent transition-colors flex items-center gap-2"
-                          >
-                            {proj.secondaryLinkText}
-                          </a>
-                        ) : (
-                          <Link
-                            to={proj.secondaryLink}
-                            className="px-6 py-3.5 font-mono text-xs tracking-widest uppercase text-zinc-500 hover:text-zinc-300 border border-zinc-900 hover:border-zinc-600 bg-transparent transition-colors flex items-center gap-2"
-                          >
-                            {proj.secondaryLinkText}
-                          </Link>
-                        )
-                      )}
+                      <ProjectLink to={proj.primaryLink!} accent={proj.accent}>{proj.primaryLinkText}</ProjectLink>
+                      {proj.secondaryLink && <ProjectLink to={proj.secondaryLink} quiet>{proj.secondaryLinkText}</ProjectLink>}
                     </>
                   )}
                 </div>
@@ -329,17 +300,13 @@ export function ProjectList() {
               {/* Graphics Visualizer / Canvas block column */}
               <div className="w-full xl:w-[500px] shrink-0 relative">
                 {/* Floating telemetry lines inside the preview framework to level up its visual craft */}
-                <div className="absolute top-3 left-3 flex gap-2 font-mono text-[8px] uppercase tracking-widest text-zinc-600 z-30 select-none bg-black/40 px-2 py-0.5 rounded-sm">
+                <div className="absolute bottom-full left-0 mb-2 flex items-center gap-2 font-mono text-[10px] uppercase tracking-widest text-zinc-600 select-none">
                   <span className="w-1.5 h-1.5 rounded-full bg-zinc-500" />
                   FEED // {proj.id.toUpperCase()}_SPECTROGRAM
                 </div>
 
                 <div 
-                  className={`w-full relative shadow-3xl rounded-sm overflow-hidden border border-zinc-900 transition-all duration-500 group-hover:border-zinc-800 ${proj.isConcept ? 'grayscale opacity-35 brightness-75 contrast-75 pointer-events-none' : ''}`}
-                  style={{
-                    backgroundColor: '#050505',
-                    boxShadow: `0 10px 40px -15px rgba(0,0,0,0.8), 0 0 40px -10px ${proj.color}05`
-                  }}
+                  className={`w-full relative bg-brand-dark shadow-2xl rounded-sm overflow-hidden border border-zinc-900 transition-all duration-500 group-hover:border-zinc-800 ${proj.isConcept ? 'grayscale opacity-35 brightness-75 contrast-75 pointer-events-none' : ''}`}
                   aria-hidden="true"
                 >
                   {renderPreview(proj.id)}
@@ -350,7 +317,7 @@ export function ProjectList() {
                     <div className="mb-3 p-2 bg-zinc-900/90 border border-zinc-800 rounded-full">
                       <Cpu className="w-5 h-5 text-zinc-500 animate-pulse" />
                     </div>
-                    <span className="font-mono text-[10px] tracking-[0.3em] text-[#e4c590] uppercase font-bold animate-pulse">
+                    <span className="font-mono text-[10px] tracking-[0.3em] text-brand-gold uppercase font-bold animate-pulse">
                       COMING SOON
                     </span>
                     <span className="font-mono text-[8px] tracking-widest text-zinc-500 uppercase mt-1">

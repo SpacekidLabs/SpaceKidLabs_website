@@ -156,7 +156,7 @@ export function AudioComparison({ type, color }: AudioComparisonProps) {
     <div className="flex flex-wrap gap-3 mt-6 mb-8">
       <button 
         onClick={() => playing === 'original' ? stop() : play('original')}
-        className={`flex items-center gap-2 px-4 py-2 font-mono text-xs tracking-widest uppercase border transition-colors ${playing === 'original' ? 'bg-white text-black border-white' : 'bg-transparent text-zinc-400 border-zinc-800 hover:border-zinc-600'}`}
+        className={`flex items-center gap-2 px-4 py-2 rounded-sm font-mono text-xs tracking-widest uppercase border transition-colors ${playing === 'original' ? 'bg-white text-black border-white' : 'bg-transparent text-zinc-400 border-zinc-800 hover:border-zinc-600'}`}
       >
         {playing === 'original' ? <Square className="w-3 h-3" /> : <Play className="w-3 h-3" />}
         Original
@@ -168,7 +168,7 @@ export function AudioComparison({ type, color }: AudioComparisonProps) {
           backgroundColor: playing === 'processed' ? color : 'transparent',
           color: playing === 'processed' ? '#000' : color,
         }}
-        className="flex items-center gap-2 px-4 py-2 font-mono text-xs tracking-widest uppercase border transition-colors hover:brightness-125"
+        className="flex items-center gap-2 px-4 py-2 rounded-sm font-mono text-xs tracking-widest uppercase border transition-colors hover:brightness-125"
       >
         {playing === 'processed' ? <Square className="w-3 h-3" /> : <Play className="w-3 h-3" />}
         Processed

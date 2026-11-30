@@ -3,11 +3,11 @@ import { Play, Square } from 'lucide-react';
 
 export function SpectralRotatorPreview() {
   return (
-    <div className="w-full aspect-[16/10] bg-[#111] rounded-sm border border-zinc-800 p-4 shrink-0 flex flex-col shadow-2xl overflow-hidden font-mono relative">
+    <div className="w-full aspect-[16/10] bg-zinc-950 rounded-sm border border-zinc-800 p-4 shrink-0 flex flex-col shadow-2xl overflow-hidden font-mono relative">
       {/* Header */}
       <div className="flex items-center justify-between mb-4 pb-4 border-b border-zinc-800">
         <div className="flex gap-4 items-center">
-          <div className="w-3 h-3 rounded-full bg-[#1db954] shadow-[0_0_8px_rgba(29,185,84,0.6)]"></div>
+          <div className="w-3 h-3 rounded-full bg-post-accent shadow-[0_0_8px] shadow-post-accent/60"></div>
           <div>
             <div className="text-white font-bold tracking-[0.2em]">90° FX</div>
             <div className="text-[9px] text-zinc-500 tracking-[0.1em]">SPECTRAL ROTATION PROCESSOR</div>
@@ -35,13 +35,13 @@ export function SpectralRotatorPreview() {
               return (
                 <div 
                   key={i} 
-                  className="w-full bg-[#1db954]/60 mix-blend-screen"
+                  className="w-full bg-post-accent/60 mix-blend-screen"
                   style={{ height: `${height}%` }}
                 ></div>
               );
             })}
           </div>
-          <div className="absolute w-full h-[10%] bg-[#1db954]/20 border-y border-[#1db954]/30 mix-blend-screen shadow-[0_0_15px_rgba(29,185,84,0.1)]"></div>
+          <div className="absolute w-full h-[10%] bg-post-accent/20 border-y border-post-accent/30 mix-blend-screen shadow-[0_0_15px] shadow-post-accent/10"></div>
         </div>
         <div className="absolute bottom-0 w-full h-8 bg-gradient-to-t from-black/80 to-transparent"></div>
         <div className="absolute top-0 w-full h-8 bg-gradient-to-b from-black/80 to-transparent"></div>
@@ -63,7 +63,7 @@ export function SpectralRotatorPreview() {
           </div>
           <div className="flex-1 border border-zinc-800 bg-black flex flex-col items-center justify-center">
              <div className="text-[9px] text-zinc-600 mb-1 tracking-widest">TIME INDEX</div>
-             <div className="text-xl text-[#1db954] font-bold tracking-widest">0.00<span className="text-sm">s</span></div>
+             <div className="text-xl text-post-accent font-bold tracking-widest">0.00<span className="text-sm">s</span></div>
           </div>
         </div>
 
@@ -74,10 +74,10 @@ export function SpectralRotatorPreview() {
             return (
               <div 
                 key={i} 
-                className={`border ${isActive ? 'border-[#1db954]' : 'border-zinc-800'} ${isActive ? 'bg-[#1db954]/5' : 'bg-zinc-950'} flex flex-col items-center justify-center gap-2`}
+                className={`border ${isActive ? 'border-post-accent' : 'border-zinc-800'} ${isActive ? 'bg-post-accent/5' : 'bg-zinc-950'} flex flex-col items-center justify-center gap-2`}
               >
-                 <div className={`w-1.5 h-1.5 rounded-full ${isActive ? 'bg-[#1db954] shadow-[0_0_5px_rgba(29,185,84,0.8)]' : 'bg-zinc-800'}`}></div>
-                 <div className={`text-[8px] tracking-widest ${isActive ? 'text-[#1db954]' : 'text-zinc-500'}`}>{fx}</div>
+                 <div className={`w-1.5 h-1.5 rounded-full ${isActive ? 'bg-post-accent shadow-[0_0_5px] shadow-post-accent/80' : 'bg-zinc-800'}`}></div>
+                 <div className={`text-[8px] tracking-widest ${isActive ? 'text-post-accent' : 'text-zinc-500'}`}>{fx}</div>
               </div>
             );
           })}
@@ -91,7 +91,7 @@ export function SpectralRotatorPreview() {
              <div className="flex items-center justify-between gap-4">
                 <span className="text-[9px] text-zinc-400 w-8">SIZE</span>
                 <div className="flex-1 h-[2px] bg-zinc-800 relative">
-                   <div className="absolute top-1/2 -translate-y-1/2 left-[70%] w-2 h-3 bg-[#1db954]"></div>
+                   <div className="absolute top-1/2 -translate-y-1/2 left-[70%] w-2 h-3 bg-post-accent"></div>
                 </div>
                 <span className="text-[9px] text-zinc-500 w-6 text-right">70</span>
              </div>
@@ -99,7 +99,7 @@ export function SpectralRotatorPreview() {
              <div className="flex items-center justify-between gap-4">
                 <span className="text-[9px] text-zinc-400 w-8">MIX</span>
                 <div className="flex-1 h-[2px] bg-zinc-800 relative">
-                   <div className="absolute top-1/2 -translate-y-1/2 left-[50%] w-2 h-3 bg-[#1db954]"></div>
+                   <div className="absolute top-1/2 -translate-y-1/2 left-[50%] w-2 h-3 bg-post-accent"></div>
                 </div>
                 <span className="text-[9px] text-zinc-500 w-6 text-right">50</span>
              </div>

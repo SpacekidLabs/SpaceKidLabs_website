@@ -1,11 +1,11 @@
 import type { ReactNode } from 'react';
 import { seededRandom } from '../lib/seededRandom';
 
-// GENDY's pastel palette, set on a dark panel so it sits with the site's other previews:
+// GENDY's pastel palette (its blue is the site's sky accent), set on a dark panel so it sits with the site's other previews:
 // pastels become outlines, tints and highlights instead of solid fills.
-const BG = '#0d0e11';
-const SCREEN = '#08090b';
-const SKY = '#7fd6f6';
+const BG = 'var(--color-zinc-950)';
+const SCREEN = '#0a0a0a';
+const SKY = '#38bdf8';
 const PINK = '#f5b3d8';
 const MINT = '#a8f0b8';
 const LILAC = '#bcb0f5';
@@ -56,7 +56,7 @@ function Chip({ color, active, children, className = '' }: { color: string; acti
       className={`rounded-sm border px-1.5 ${className}`}
       style={active
         ? { backgroundColor: `${color}26`, borderColor: color, color }
-        : { borderColor: '#2a2a30', color: '#8a8a94' }}
+        : { borderColor: 'var(--color-zinc-800)', color: 'var(--color-zinc-500)' }}
     >
       {children}
     </span>
@@ -66,7 +66,7 @@ function Chip({ color, active, children, className = '' }: { color: string; acti
 export function GendyPreview() {
   return (
     <div
-      className="w-full sm:aspect-[4/3] rounded-sm border border-zinc-800 p-2.5 pt-8 md:p-3 md:pt-9 flex flex-col gap-2 select-none overflow-hidden text-zinc-400"
+      className="w-full sm:aspect-[4/3] rounded-sm border border-zinc-800 p-2.5 md:p-3 flex flex-col gap-2 select-none overflow-hidden text-zinc-400"
       style={{
         backgroundColor: BG,
         backgroundImage: 'linear-gradient(#ffffff06 1px, transparent 1px), linear-gradient(90deg, #ffffff06 1px, transparent 1px)',
@@ -132,7 +132,7 @@ export function GendyPreview() {
         <div className="flex justify-between px-1">
           {KNOBS.map(k => (
             <div key={k.label} className="flex flex-col items-center gap-0.5">
-              <div className="relative w-7 h-7 md:w-8 md:h-8 rounded-full border bg-[#16171b]" style={{ borderColor: `${MINT}80` }}>
+              <div className="relative w-7 h-7 md:w-8 md:h-8 rounded-full border bg-zinc-900" style={{ borderColor: `${MINT}80` }}>
                 <div
                   className="absolute left-1/2 top-[3px] w-[2px] h-[7px] rounded-full origin-[50%_calc(100%+6px)] md:origin-[50%_calc(100%+7px)]"
                   style={{ backgroundColor: MINT, transform: `translateX(-50%) rotate(${k.angle}deg)` }}

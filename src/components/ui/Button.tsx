@@ -28,7 +28,7 @@ export type Accent = (typeof ACCENTS)[number]['name'];
 type Style = { variant?: ButtonVariant; size?: ButtonSize; block?: boolean; accent?: Accent };
 
 const base =
-  'inline-flex items-center justify-center gap-2 font-mono font-bold uppercase tracking-widest transition-colors ' +
+  'inline-flex items-center justify-center gap-2 rounded-sm font-mono font-bold uppercase tracking-widest transition-colors ' +
   'disabled:opacity-40 disabled:cursor-not-allowed';
 
 const variants: Record<ButtonVariant, string> = {
@@ -47,7 +47,7 @@ const sizes: Record<ButtonSize, string> = {
 export const buttonClass = ({ variant = 'primary', size = 'md', block = false }: Style = {}, className?: string) =>
   cn(base, variants[variant], sizes[size], variant === 'quiet' && 'px-0', block && 'w-full', className);
 
-const accentVar = (accent: Accent) =>
+export const accentVar = (accent: Accent) =>
   accent.startsWith('brand-') ? `var(--color-${accent})` : `var(--color-accent-${accent})`;
 
 /** Colour for secondary/quiet/TextLink; primary keeps the brand orange so the main action always looks the same. */

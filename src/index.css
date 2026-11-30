@@ -9,6 +9,25 @@
   --color-brand-gold: #ffcc66;
   --color-brand-dark: #0a0a0a;
 
+  /* Lighter than Tailwind's defaults (#71717a / #52525b) so small grey text passes WCAG AA (4.5:1)
+     on the near-black and zinc-900 backgrounds. 400 > 500 > 600 still go from bright to dim. */
+  --color-zinc-500: #8b8b94;
+  --color-zinc-600: #80808a;
+
+  /* In-between greys the archive posts and labs use (Tailwind only ships 50, 100, 200 … 950).
+     Without these, classes like bg-zinc-850 did nothing, which left slider tracks invisible.
+     Text shades (350 to 650) stay at or above the AA-passing 600. */
+  --color-zinc-150: #ececee;
+  --color-zinc-350: #bbbbc1;
+  --color-zinc-450: #96969f;
+  --color-zinc-550: #85858f;
+  --color-zinc-650: #80808a;
+  --color-zinc-750: #333338;
+  --color-zinc-850: #1f1f22;
+}
+
+/* `static`: always in the CSS, also the ones only reached through var() (Button's `accent`, the project list). */
+@theme static {
   /* Accent colours: each archive post (and its lab) picks one as its `accentColor`, and its links and
      highlights follow it through --post-accent (set by ArchivePost). Every one passes WCAG AA (4.5:1) as
      text on brand-dark and on zinc-900 cards. Keep this list in sync with src/lib/accents.ts. */
@@ -26,22 +45,6 @@
   --color-accent-fuchsia: #d946ef;
   --color-accent-purple: #ab5cf7;
   --color-accent-electric: #d71aff;
-
-  /* Lighter than Tailwind's defaults (#71717a / #52525b) so small grey text passes WCAG AA (4.5:1)
-     on the near-black and zinc-900 backgrounds. 400 > 500 > 600 still go from bright to dim. */
-  --color-zinc-500: #8b8b94;
-  --color-zinc-600: #80808a;
-
-  /* In-between greys the archive posts and labs use (Tailwind only ships 50, 100, 200 … 950).
-     Without these, classes like bg-zinc-850 did nothing, which left slider tracks invisible.
-     Text shades (350 to 650) stay at or above the AA-passing 600. */
-  --color-zinc-150: #ececee;
-  --color-zinc-350: #bbbbc1;
-  --color-zinc-450: #96969f;
-  --color-zinc-550: #85858f;
-  --color-zinc-650: #80808a;
-  --color-zinc-750: #333338;
-  --color-zinc-850: #1f1f22;
 }
 
 /* The accent of the post something is in, for the labs: text-post-accent, bg-post-accent/10, … */
