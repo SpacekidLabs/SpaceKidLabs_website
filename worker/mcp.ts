@@ -98,7 +98,10 @@ export function buildServer(rawEnv: DevEnv): McpServer {
         'To sort the inbox ("go through my ideas"), call triage_inbox, read files you need with read_idea_file, show the user ' +
         'ONE table with your proposal for every idea, and call apply_triage only after they approve it (with their changes). ' +
         'New sketches and archive posts you add are saved as hidden drafts: show the user what you made (list_drafts), and ' +
-        'call publish_drafts only after they say yes in this chat. They can also publish them from /dev (Launchpad → Drafts). ' +
+        'call publish_drafts only after they say yes in this chat. Not everything that ships needs promo: in the same question, ask ' +
+        'which of the items to promote, before publishing. Ask that too before releasing anything another way (start_release, a ' +
+        `GitHub release, a commit that adds to the site); if the answer is no, once it is out, tick_promo it with "${SKIP}". ` +
+        'They can also publish them from /dev (Launchpad → Drafts). ' +
         'Edits to things already on the site commit straight to the website, which goes live about 2 minutes later. ' +
         'Give every issue you create a size (small/medium/big) and priority (now/later) when you can tell. ' +
         'Closing issues in bulk (close_issues) only after the user approved the exact list. ' +
@@ -561,15 +564,30 @@ export function buildServer(rawEnv: DevEnv): McpServer {
     title: 'Publish drafts',
     description:
       'Puts draft posts and hidden sketches on the site (live about 2 minutes later). Only call this after the user has said yes ' +
-      'to publishing these exact items in the chat. One commit per item, so each counts as a ship on the Launchpad.',
+      'to publishing these exact items in the chat, and said which of them need promo: ask both in one question, never assume. ' +
+      'One commit per item, so each counts as a ship on the Launchpad; the ones without promo are marked "no promo needed".',
     inputSchema: {
       posts: z.array(z.string()).max(50).optional().describe('Draft post slugs (list_drafts)'),
       sketches: z.array(z.string()).max(50).optional().describe('Hidden sketch ids (list_drafts)'),
+      promo: z.record(z.string(), z.boolean()).describe('The user\'s answer for every slug and id above: true = needs promo, false = no promo needed'),
     },
     annotations: { ...WRITE, idempotentHint: true },
-  }, ({ posts, sketches }) => run(async () => {
+  }, ({ posts, sketches, promo }) => run(async () => {
+    const unanswered = [...(posts ?? []), ...(sketches ?? [])].filter(id => !Object.hasOwn(promo, id));
+    if (unanswered.length) throw new HttpError(400, `Nothing was published. Ask the user whether these need promo: ${unanswered.join(', ')}`);
     const r = await publishDrafts(gh, { posts, sketches });
-    return { ...r, published: r.published.map(p => ({ ...p, url: `${SITE}${p.url}` })), live: 'in about 2 minutes' };
+    const published: Array<Record<string, unknown>> = [];
+    for (const { sha, ...p } of r.published) {
+      let state = promo[p.id] ? 'on the checklist' : 'not needed';
+      if (!promo[p.id]) {
+        // The checklist's key: the URL GitHub gives the commit in worker/momentum.ts.
+        const ref = `https://github.com/${env.GITHUB_REPO}/commit/${sha}`;
+        try { await tickPromo(env, { ref, channel: SKIP, done: true, label: p.id }); }
+        catch (err) { state = `published, but not marked "no promo needed" (${err instanceof Error ? err.message : String(err)}); use tick_promo with ref ${ref}`; }
+      }
+      published.push({ ...p, url: `${SITE}${p.url}`, promo: state });
+    }
+    return { ...r, published, live: 'in about 2 minutes' };
   }));
 
   // ---------- Idea inbox (private) ----------
@@ -793,7 +811,7 @@ export function buildServer(rawEnv: DevEnv): McpServer {
 
   server.registerTool('start_release', {
     title: 'Start a sample release',
-    description: "Queues the audio files in a pack's Drive folder (and its subfolders) that aren't on the site yet (all of them, or only `names`). Nothing is published yet: the owner opens /dev → Samples and presses Release, which makes the MP3 previews in the browser and publishes them with their Drive ids in one commit. Tell the user to do that.",
+    description: "Queues the audio files in a pack's Drive folder (and its subfolders) that aren't on the site yet (all of them, or only `names`). Ask the user first whether this release needs promo. Nothing is published yet: the owner opens /dev → Samples and presses Release, which makes the MP3 previews in the browser and publishes them with their Drive ids in one commit. Tell the user to do that.",
     inputSchema: {
       pack: z.string(),
       category: z.string().min(1).max(60).optional().describe('Category for all of them, e.g. "Kicks". Leave out to use each file\'s subfolder name as its category (one release per subfolder)'),
@@ -890,7 +908,7 @@ export function buildServer(rawEnv: DevEnv): McpServer {
 
   server.registerTool('tick_promo', {
     title: 'Tick off promo',
-    description: `Marks channels as done (or not) for one ship from promo_checklist, after the user says they posted there. Channel "${SKIP}" means "no promo needed". A tick counts toward the streak.`,
+    description: `Marks channels as done (or not) for one ship from promo_checklist, after the user says they posted there. Channel "${SKIP}" means "no promo needed": use it when the user says so. A tick counts toward the streak.`,
     inputSchema: {
       ref: z.string().url().describe('The ship\'s ref from promo_checklist'),
       channels: z.array(z.string().min(1).max(40)).min(1).max(12),

@@ -547,12 +547,12 @@ export async function publishDrafts(gh: GitHub, input: { posts?: unknown; sketch
   const posts = list(input.posts);
   const sketches = list(input.sketches);
   if (!posts.length && !sketches.length) throw new HttpError(400, 'Nothing to publish');
-  const published: Array<{ kind: 'post' | 'sketch'; id: string; url: string }> = [];
+  const published: Array<{ kind: 'post' | 'sketch'; id: string; url: string; sha: string }> = [];
   const failed: Array<{ kind: 'post' | 'sketch'; id: string; error: string }> = [];
   for (const slug of posts) {
     try {
-      await editPost(gh, slug, {}, undefined, false);
-      published.push({ kind: 'post', id: slug, url: `/archive/${slug}` });
+      const { sha } = await editPost(gh, slug, {}, undefined, false);
+      published.push({ kind: 'post', id: slug, url: `/archive/${slug}`, sha });
     } catch (err) {
       failed.push({ kind: 'post', id: slug, error: err instanceof Error ? err.message : String(err) });
     }
@@ -561,12 +561,12 @@ export async function publishDrafts(gh: GitHub, input: { posts?: unknown; sketch
   const titles = sketches.length ? new Map((((await content(gh)).sketches) as SketchEntry[]).map(s => [s.id, s.title])) : new Map<string, string>();
   for (const id of sketches) {
     try {
-      await gh.change(`Sketches: publish "${(titles.get(id) ?? id).slice(0, 60)}"`, async read => {
+      const sha = await gh.change(`Sketches: publish "${(titles.get(id) ?? id).slice(0, 60)}"`, async read => {
         const r = setSketchHidden(await must(read, SKETCHES), id, false);
         if (!r.was) throw new HttpError(400, `"${id}" is already on the site`);
         return [{ path: SKETCHES, content: r.text }];
       });
-      published.push({ kind: 'sketch', id, url: `/sketches#${id}` });
+      published.push({ kind: 'sketch', id, url: `/sketches#${id}`, sha });
     } catch (err) {
       failed.push({ kind: 'sketch', id, error: err instanceof Error ? err.message : String(err) });
     }

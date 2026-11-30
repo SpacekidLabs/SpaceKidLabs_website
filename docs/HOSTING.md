@@ -259,7 +259,7 @@ on the free plan, with no extra secrets.
 | `site_traffic` | Cloudflare analytics for the site (7 or 30 days), plus plays and downloads |
 | `list_sketches`, `add_sketch`, `update_sketch`, `delete_sketch` | the Sketches page (ideas and demo placeholders; new audio still goes through /dev). `add_sketch` saves a **hidden draft** |
 | `list_posts`, `get_post`, `publish_archive_post`, `update_post`, `delete_post` | archive posts, with the same limits as /dev. `publish_archive_post` saves a **draft** |
-| `list_drafts`, `publish_drafts` | what's saved but not on the site (draft posts, hidden sketches); publish them, which Claude does only after you say yes in the chat |
+| `list_drafts`, `publish_drafts` | what's saved but not on the site (draft posts, hidden sketches); publish them, which Claude does only after you say yes in the chat and say which ones need promo (the others are marked "No promo needed") |
 | `list_samples`, `update_samples`, `delete_samples` | samples: rename, category, pack, Drive ID, delete |
 | `drive_folder_status`, `link_drive_ids`, `start_release`, `list_queued_releases` | a pack's Drive folder vs the site; fill in missing download IDs by file name; queue the new files in a folder for release (then press Release in /dev → Samples) |
 | `list_messages`, `mark_message_answered` | contact form messages, unanswered or answered; mark one answered after you replied |
