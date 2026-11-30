@@ -75,6 +75,8 @@ export function GranularResonatorLab() {
     };
   }, [grainPosition, grainSize, grainDensity, grainPitch, resonanceQ, feedbackLevel, exciterSource]);
 
+  // The latest startAudio, for restarts that happen after a state change (a new source).
+  const startRef = useRef<() => void>(() => {});
   const fileInputRef = useRef<HTMLInputElement>(null);
   const timerIdRef = useRef<any>(null);
   const pIdCounterRef = useRef<number>(0);
@@ -82,7 +84,7 @@ export function GranularResonatorLab() {
   // Stop everything safely
   const stopAudio = () => {
     if (timerIdRef.current) {
-      clearInterval(timerIdRef.current);
+      clearTimeout(timerIdRef.current);
       timerIdRef.current = null;
     }
     // Fade out, then close the context: closing stops and frees every node, with no click.
@@ -99,7 +101,16 @@ export function GranularResonatorLab() {
 
   useEffect(() => {
     return () => stopAudio();
-  }, [exciterSource, feedbackLevel]);
+  }, [exciterSource]);
+
+  // Change the feedback of the running resonators
+  useEffect(() => {
+    const ctx = audioCtxRef.current;
+    if (!ctx) return;
+    feedbackGainNodesRef.current.forEach(node => {
+      node.gain.setTargetAtTime(feedbackLevel * 0.9, ctx.currentTime, 0.03);
+    });
+  }, [feedbackLevel]);
 
   // Handle master volume adjustments in real-time
   useEffect(() => {
@@ -273,7 +284,7 @@ export function GranularResonatorLab() {
           
           if (isPlaying) {
             stopAudio();
-            setTimeout(() => startAudio(), 100);
+            setTimeout(() => startRef.current(), 100);
           }
         } catch (err) {
           alert('Could not decode this audio file.');
@@ -363,11 +374,15 @@ export function GranularResonatorLab() {
 
       setIsPlaying(true);
 
-      // Launch Granular scheduler loop
-      const grainPeriodMs = 1000 / grainDensity;
-      timerIdRef.current = setInterval(() => {
+      // Launch Granular scheduler loop. Each grain sets the time of the next one from the current density.
+      let nextAt = performance.now();
+      const nextGrain = () => {
         triggerGrainSchedule();
-      }, grainPeriodMs);
+        const now = performance.now();
+        nextAt = Math.max(now, nextAt + 1000 / paramsRef.current.grainDensity);
+        timerIdRef.current = setTimeout(nextGrain, nextAt - now);
+      };
+      nextGrain();
 
     } catch (err) {
       console.error('Failed to initialize Granular Resonator engine', err);
@@ -388,13 +403,12 @@ export function GranularResonatorLab() {
       feedbackLevel: fback
     } = paramsRef.current;
 
-    // 1. Calculate boundaries of chunk
+    // 1. Calculate boundaries of chunk. A grain of sizeSec seconds reads sizeSec × pitch seconds of the buffer.
     const duration = exciterBuffer.duration;
-    const sizeSec = sizeMs / 1000;
-    
-    // Grab sample centered at current position index
-    const startOffset = Math.max(0, Math.min(duration - sizeSec, posVal * duration));
-    
+    const sizeSec = Math.min(sizeMs / 1000, duration / pitchVal);
+    const readSec = sizeSec * pitchVal;
+    const startOffset = Math.max(0, Math.min(duration - readSec, posVal * duration));
+
     // 2. Play micro source segment
     const grainNode = ctx.createBufferSource();
     grainNode.buffer = exciterBuffer;
@@ -421,9 +435,9 @@ export function GranularResonatorLab() {
       grainEnvelope.connect(filterNode);
     });
 
-    // Start immediately, play for exactly sizeSec
+    // Start immediately. The third argument counts buffer time, so this plays for exactly sizeSec.
     try {
-      grainNode.start(0, startOffset, sizeSec);
+      grainNode.start(0, startOffset, readSec);
     } catch(err) {}
 
     // Add particle bubble representing live grain excitation
@@ -481,9 +495,11 @@ export function GranularResonatorLab() {
 
     if (isPlaying) {
       stopAudio();
-      setTimeout(() => startAudio(), 100);
+      setTimeout(() => startRef.current(), 100);
     }
   };
+
+  startRef.current = startAudio;
 
   return (
     <div className="border border-zinc-850 bg-black/60 p-6 rounded-sm space-y-6 relative" id="granular-resonator-lab">
@@ -733,7 +749,7 @@ export function GranularResonatorLab() {
                 className="w-full accent-[#d946ef] bg-zinc-900 h-1 rounded-sm cursor-pointer"
               />
               <span className="text-[9px] text-zinc-650 block leading-tight font-mono">
-                Share of each resonator's output fed back into it through a one-period delay, 0–95%; more feedback rings longer. Changing it stops playback.
+                Share of each resonator's output fed back into it through a one-period delay, 0–95%; more feedback rings longer.
               </span>
             </div>
 
