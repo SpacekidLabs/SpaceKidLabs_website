@@ -1,10 +1,14 @@
 import React, { useState, useEffect, useRef } from 'react';
+import { fadeOutAndClose } from '../lib/audio';
 import { Play, Square, RotateCcw, HelpCircle, Shuffle, ChevronRight, Square as SquareIcon, Sparkles } from 'lucide-react';
 
 interface Waveset {
   id: string;
   samples: number[];
 }
+
+/** Seconds the loop takes to fade in, and to fade out when it is swapped for an edited one. */
+const LOOP_FADE = 0.015;
 
 export function WavesetsVisualizer() {
   const [wavesets, setWavesets] = useState<Waveset[]>([]);
@@ -17,6 +21,7 @@ export function WavesetsVisualizer() {
   const audioCtxRef = useRef<AudioContext | null>(null);
   const bufferSourceRef = useRef<AudioBufferSourceNode | null>(null);
   const gainNodeRef = useRef<GainNode | null>(null);
+  const loopGainRef = useRef<GainNode | null>(null);
 
   // Generate pristine/original wave on load
   const generatePristine = () => {
@@ -111,10 +116,8 @@ export function WavesetsVisualizer() {
     try {
       if (!keepPlaying) {
         stopAudio();
-      } else if (bufferSourceRef.current) {
-        try { bufferSourceRef.current.stop(); } catch(e){}
-        bufferSourceRef.current.disconnect();
-        bufferSourceRef.current = null;
+      } else {
+        fadeOutLoop();
       }
 
       const flat = getFlatSamples();
@@ -150,9 +153,14 @@ export function WavesetsVisualizer() {
       const source = ctx.createBufferSource();
       source.buffer = audioBuffer;
       source.loop = true;
-      source.connect(gainNodeRef.current);
+      const loopGain = ctx.createGain();
+      loopGain.gain.setValueAtTime(0, ctx.currentTime);
+      loopGain.gain.linearRampToValueAtTime(1, ctx.currentTime + LOOP_FADE);
+      source.connect(loopGain);
+      loopGain.connect(gainNodeRef.current);
       source.start();
       bufferSourceRef.current = source;
+      loopGainRef.current = loopGain;
       
       setIsPlaying(true);
     } catch (err) {
@@ -160,22 +168,28 @@ export function WavesetsVisualizer() {
     }
   };
 
+  // Fades out the loop that is playing; the next one fades in over the same time.
+  const fadeOutLoop = () => {
+    const ctx = audioCtxRef.current;
+    const source = bufferSourceRef.current;
+    const loopGain = loopGainRef.current;
+    bufferSourceRef.current = null;
+    loopGainRef.current = null;
+    if (!ctx || !source || !loopGain) return;
+    const now = ctx.currentTime;
+    loopGain.gain.cancelScheduledValues(now);
+    loopGain.gain.setValueAtTime(loopGain.gain.value, now);
+    loopGain.gain.linearRampToValueAtTime(0, now + LOOP_FADE);
+    source.stop(now + LOOP_FADE + 0.01);
+    source.onended = () => loopGain.disconnect();
+  };
+
   const stopAudio = () => {
-    if (bufferSourceRef.current) {
-      try { bufferSourceRef.current.stop(); } catch(e){}
-      bufferSourceRef.current.disconnect();
-      bufferSourceRef.current = null;
-    }
-    if (gainNodeRef.current) {
-      gainNodeRef.current.disconnect();
-      gainNodeRef.current = null;
-    }
-    if (audioCtxRef.current) {
-      if (audioCtxRef.current.state !== 'closed') {
-        audioCtxRef.current.close().catch(() => {});
-      }
-      audioCtxRef.current = null;
-    }
+    fadeOutAndClose(audioCtxRef.current, gainNodeRef.current);
+    audioCtxRef.current = null;
+    gainNodeRef.current = null;
+    bufferSourceRef.current = null;
+    loopGainRef.current = null;
     setIsPlaying(false);
   };
 
