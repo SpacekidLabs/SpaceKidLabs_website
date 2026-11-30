@@ -104,9 +104,9 @@ export default function Post() {
         The first lab below is a Karplus-Strong string running in the browser. You can choose the excitation (noise,
         sine, click or saw), set the pitch from 110 to 660 Hz, set how much energy is kept on each pass of the loop
         (0.950 to 0.999), and add a tanh, cubic or diode-style saturator inside the feedback path, then click to
-        pluck it. The second lab is a diagram: it animates a pulse travelling around a Karplus-Strong loop, with
-        controls for delay length, damping cutoff and feedback, and a second tab shows modal synthesis as parallel
-        resonators. Its preview sound is a simple filtered oscillator rather than a real simulation of the loop.
+        pluck it. The second lab is a playable diagram: a Karplus-Strong loop with controls for delay length,
+        damping cutoff and feedback, and a second tab with modal synthesis, three parallel resonators tuned like a metal
+        bar and struck once. Both play the model they show while a pulse travels through the diagram.
       </p>
 
       {/* Interactive Lab Segment */}

@@ -1,4 +1,6 @@
 import React, { useState, useEffect, useRef } from 'react';
+import { fadeOutAndClose } from '../lib/audio';
+import { BAR_MODES, MODEL_RATE, renderModes, renderString, stringPitch } from '../lib/physicalModels';
 import { Zap, Sliders, Activity, FolderSync, Volume2 } from 'lucide-react';
 
 interface DiagramNode {
@@ -18,55 +20,40 @@ export function ImpossibleInstruments() {
   
   // Custom circuit modifications for playability
   const [delaySamples, setDelaySamples] = useState<number>(128); // physical size of string
-  const [dampingCutoff, setDampingCutoff] = useState<number>(3000); // Hz
-  const [feedbackGain, setFeedbackGain] = useState<number>(0.85); // damping multiplier
+  const [dampingCutoff, setDampingCutoff] = useState<number>(6000); // Hz
+  const [feedbackGain, setFeedbackGain] = useState<number>(0.98); // gain per pass of the loop
 
   const audioCtxRef = useRef<AudioContext | null>(null);
+  const masterRef = useRef<GainNode | null>(null);
+  const stepTimerRef = useRef<ReturnType<typeof setInterval> | null>(null);
 
-  // Trigger safety pulse & brief sound sample modeling this exact loop schematic
+  // Plays the model in the open tab and animates a pulse through its diagram
   const triggerImpulse = () => {
     if (isAnimating) return;
     setIsAnimating(true);
     setAnimationStep(0);
 
-    // Audio Trigger representing the waveguide setup
     try {
       if (!audioCtxRef.current) {
         const AudioContextClass = window.AudioContext || (window as any).webkitAudioContext;
         audioCtxRef.current = new AudioContextClass();
+        masterRef.current = audioCtxRef.current.createGain();
+        masterRef.current.connect(audioCtxRef.current.destination);
       }
       const ctx = audioCtxRef.current;
       if (ctx.state === 'suspended') {
         ctx.resume();
       }
 
-      const now = ctx.currentTime;
-      const baseHz = 220 * (128 / delaySamples); // Map physical delay setting to pitch
-
-      // Dynamic Impulse synth modeling
-      const osc = ctx.createOscillator();
-      const gainNode = ctx.createGain();
-      const lowpass = ctx.createBiquadFilter();
-
-      osc.type = activeTab === 'string' ? 'triangle' : 'sine';
-      osc.frequency.setValueAtTime(baseHz, now);
-
-      lowpass.type = 'lowpass';
-      lowpass.frequency.setValueAtTime(dampingCutoff, now);
-      lowpass.Q.setValueAtTime(0.2, now);
-
-      // Model waveguide gain attenuation envelope
-      gainNode.gain.setValueAtTime(0.20, now);
-      const decayDuration = feedbackGain * (activeTab === 'string' ? 1.6 : 3.0);
-      gainNode.gain.exponentialRampToValueAtTime(0.001, now + decayDuration);
-
-      osc.connect(lowpass);
-      lowpass.connect(gainNode);
-      gainNode.connect(ctx.destination);
-
-      osc.start(now);
-      osc.stop(now + decayDuration + 0.1);
-
+      const samples = activeTab === 'string'
+        ? renderString({ delaySamples, cutoff: dampingCutoff, feedback: feedbackGain })
+        : renderModes();
+      const buffer = ctx.createBuffer(1, samples.length, MODEL_RATE);
+      buffer.copyToChannel(samples, 0);
+      const source = ctx.createBufferSource();
+      source.buffer = buffer;
+      source.connect(masterRef.current!);
+      source.start();
     } catch (e) {
       console.warn("Audio feedback preview failed", e);
     }
@@ -75,7 +62,7 @@ export function ImpossibleInstruments() {
     let currentStep = 0;
     const totalSteps = activeTab === 'string' ? 6 : 4;
     
-    const interval = setInterval(() => {
+    const interval = stepTimerRef.current = setInterval(() => {
       currentStep++;
       if (currentStep >= totalSteps) {
         clearInterval(interval);
@@ -87,13 +74,26 @@ export function ImpossibleInstruments() {
     }, 280);
   };
 
-  useEffect(() => {
-    return () => {
-      if (audioCtxRef.current) {
-        audioCtxRef.current.close();
-      }
-    };
+  const stopAnimation = () => {
+    if (stepTimerRef.current) clearInterval(stepTimerRef.current);
+    stepTimerRef.current = null;
+    setIsAnimating(false);
+    setAnimationStep(-1);
+  };
+
+  const selectTab = (tab: 'string' | 'resonator') => {
+    setActiveTab(tab);
+    stopAnimation();
+  };
+
+  useEffect(() => () => {
+    if (stepTimerRef.current) clearInterval(stepTimerRef.current);
+    fadeOutAndClose(audioCtxRef.current, masterRef.current);
+    audioCtxRef.current = null;
+    masterRef.current = null;
   }, []);
+
+  const pitch = Math.round(stringPitch(delaySamples, dampingCutoff));
 
   return (
     <div id="waveguide-diagram-lab" className="border border-zinc-900 bg-[#070708] rounded-sm p-4 sm:p-6 overflow-hidden">
@@ -112,7 +112,7 @@ export function ImpossibleInstruments() {
         {/* Dynamic selector */}
         <div className="flex gap-1 bg-black/60 p-1 border border-zinc-900 rounded-sm">
           <button
-            onClick={() => { setActiveTab('string'); setIsAnimating(false); setAnimationStep(-1); }}
+            onClick={() => selectTab('string')}
             className={`px-3 py-1.5 font-mono text-[9px] uppercase font-bold tracking-wider rounded-sm transition-all ${
               activeTab === 'string'
                 ? 'bg-[#ec4899]/10 text-[#ec4899] border border-[#ec4899]/30'
@@ -122,7 +122,7 @@ export function ImpossibleInstruments() {
             01 Karplus-Strong loop
           </button>
           <button
-            onClick={() => { setActiveTab('resonator'); setIsAnimating(false); setAnimationStep(-1); }}
+            onClick={() => selectTab('resonator')}
             className={`px-3 py-1.5 font-mono text-[9px] uppercase font-bold tracking-wider rounded-sm transition-all ${
               activeTab === 'resonator'
                 ? 'bg-[#ec4899]/10 text-[#ec4899] border border-[#ec4899]/30'
@@ -138,7 +138,7 @@ export function ImpossibleInstruments() {
         // TAB 1: WAVEGUIDE FEEDBACK CIRCUIT WITH INTERACTIVE PROPAGATION
         <div className="space-y-6">
           <p className="text-zinc-400 font-sans font-light text-xs leading-relaxed max-w-2xl">
-            This diagram shows a <strong>Karplus-Strong loop</strong>: a short burst goes into a delay line, through a low-pass filter and a gain stage, and back to the input, so it repeats every d samples, loses a little high end each time, and settles into a pitched tone. Play preview animates a pulse around the loop. The sound is a single oscillator through a low-pass filter, set from the controls below, not a simulation of the loop.
+            This diagram shows a <strong>Karplus-Strong loop</strong>: a short burst goes into a delay line, through a low-pass filter and a gain stage, and back to the input, so it repeats every d samples, loses a little high end each time, and settles into a pitched tone. Play preview runs that loop with the settings below, at 48 kHz, and animates a pulse around it.
           </p>
 
           {/* Interactive Schematic Board */}
@@ -211,12 +211,12 @@ export function ImpossibleInstruments() {
                   <Activity className="w-4 h-4 mb-1.5 text-cyan-500" />
                   <span className="font-mono text-[9px] uppercase font-bold tracking-wider text-cyan-400">Delay line</span>
                   <span className="font-sans text-[8px] text-zinc-550 mt-1 text-center font-light leading-normal">
-                    Delays the signal by <strong className="text-white">{delaySamples} samples</strong>; in a real loop the pitch is f_s / d
+                    Delays the signal by <strong className="text-white">{delaySamples} samples</strong>; the pitch is about f_s / d
                   </span>
                   
                   {/* Indicator parameters */}
                   <div className="mt-2 text-[7px] font-mono text-[#ec4899] bg-zinc-900/50 px-1 py-0.5 rounded-[2px] border border-zinc-850">
-                    PREVIEW: {Math.round(220 * (128 / delaySamples))} Hz
+                    PITCH: {pitch} Hz
                   </div>
 
                   <span className="absolute -top-1.5 -right-1.5 w-4 h-4 bg-zinc-900 border border-zinc-800 rounded-full flex items-center justify-center font-mono text-[8px] text-zinc-400">
@@ -319,7 +319,7 @@ export function ImpossibleInstruments() {
                 className="w-full accent-[#ec4899] bg-zinc-900" 
               />
               <p className="text-[8px] text-zinc-650 leading-normal font-sans font-light">
-                Length of the delay line, 32 to 256 samples. Longer means lower; the preview plays 220 Hz × 128 / d.
+                Length of the delay line, 32 to 256 samples. Longer means lower: now {pitch} Hz, with the filter adding a little to the delay.
               </p>
             </div>
 
@@ -340,7 +340,7 @@ export function ImpossibleInstruments() {
                 className="w-full accent-violet-500 bg-zinc-900" 
               />
               <p className="text-[8px] text-zinc-650 leading-normal font-sans font-light">
-                Cutoff of the low-pass filter, 0.3 to 12 kHz. Lower values give a duller tone.
+                Cutoff of the low-pass filter, 0.3 to 12 kHz. Lower values give a duller tone that dies away sooner.
               </p>
             </div>
 
@@ -354,14 +354,14 @@ export function ImpossibleInstruments() {
                 aria-label="Feedback gain"
                 type="range"
                 min="0.10"
-                max="0.94"
+                max="0.99"
                 step="0.01"
                 value={feedbackGain}
                 onChange={(e) => setFeedbackGain(parseFloat(e.target.value))}
                 className="w-full accent-cyan-400 bg-zinc-900" 
               />
               <p className="text-[8px] text-zinc-650 leading-normal font-sans font-light">
-                Gain per pass, 10 to 94%. In the preview it sets the fade time: about g × 1.6 s.
+                Gain per pass, 10 to 99%. Close to 99% it rings like a string; low values only give a thud.
               </p>
             </div>
 
@@ -384,7 +384,7 @@ export function ImpossibleInstruments() {
         // TAB 2: PARALLEL MODAL RESONATOR MATRIX SCHEMATIC
         <div className="space-y-6">
           <p className="text-zinc-400 font-sans font-light text-xs leading-relaxed max-w-2xl">
-            <strong>Modal synthesis</strong> is the other common resonator. There is no feedback loop: one excitation feeds several band-pass resonators in parallel, one per mode of the object, and their outputs are added together. Inharmonic mode frequencies give bell- or bar-like sounds. The preview here is a single decaying sine (about g × 3 s), not a model of the modes.
+            <strong>Modal synthesis</strong> is the other common resonator. There is no feedback loop: one excitation feeds several resonators in parallel, one per mode of the object, and their outputs are added together. Inharmonic mode frequencies give bell- or bar-like sounds. Play preview hits three resonators at once, tuned like the first modes of a free bar (1 : 2.76 : 5.40).
           </p>
 
           {/* Resonator Diagram Board */}
@@ -440,10 +440,10 @@ export function ImpossibleInstruments() {
                 }`}>
                   <span className="font-mono text-[9px] font-bold text-emerald-400">Mode 1 (f1)</span>
                   <span className="font-sans text-[7px] text-zinc-650 mt-1 text-center font-light leading-normal">
-                    Fundamental<br />band-pass
+                    Fundamental<br />resonator
                   </span>
                   <div className="mt-1.5 text-[7px] font-mono text-zinc-500">
-                    High Q, long ring
+                    {BAR_MODES[0].hz} Hz, rings {BAR_MODES[0].ring} s
                   </div>
                 </div>
 
@@ -455,10 +455,10 @@ export function ImpossibleInstruments() {
                 }`}>
                   <span className="font-mono text-[9px] font-bold text-cyan-400">Mode 2 (f2)</span>
                   <span className="font-sans text-[7px] text-zinc-650 mt-1 text-center font-light leading-normal">
-                    Overtone<br />band-pass
+                    Overtone<br />resonator
                   </span>
                   <div className="mt-1.5 text-[7px] font-mono text-zinc-500">
-                    Medium Q
+                    {BAR_MODES[1].hz} Hz, rings {BAR_MODES[1].ring} s
                   </div>
                 </div>
 
@@ -470,10 +470,10 @@ export function ImpossibleInstruments() {
                 }`}>
                   <span className="font-mono text-[9px] font-bold text-fuchsia-400">Mode 3 (f3)</span>
                   <span className="font-sans text-[7px] text-zinc-650 mt-1 text-center font-light leading-normal">
-                    Inharmonic<br />band-pass
+                    Inharmonic<br />resonator
                   </span>
                   <div className="mt-1.5 text-[7px] font-mono text-zinc-500">
-                    Low Q, short ring
+                    {BAR_MODES[2].hz} Hz, rings {BAR_MODES[2].ring} s
                   </div>
                 </div>
 
