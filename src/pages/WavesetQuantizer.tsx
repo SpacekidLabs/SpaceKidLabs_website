@@ -5,7 +5,8 @@ import { LabUse } from '../lib/lazyNamed';
 import { Eyebrow, PageTitle } from '../components/ui/Heading';
 import { container } from '../components/ui/Page';
 import { cn } from '../lib/utils';
-import { Upload, Play, Square, Settings, Download as DownloadIcon, Layers } from 'lucide-react';
+import { ActionButton, Lab, LabHeader, optionClass, PlayButton, Readout, Slider } from '../components/ui/Lab';
+import { Upload, Settings, Download as DownloadIcon, Layers } from 'lucide-react';
 
 export function WavesetQuantizer() {
   usePageTitle('Waveset Quantizer');
@@ -277,7 +278,7 @@ export function WavesetQuantizer() {
             
             <Eyebrow className="mb-4">// Interactive lab</Eyebrow>
             <div className="flex items-center gap-4 mb-4">
-               <Layers className="w-8 h-8 text-[#00ffcc]" />
+               <Layers className="w-8 h-8 text-post-accent" />
                <PageTitle>WAVESET K-MEANS QUANTIZER</PageTitle>
             </div>
             
@@ -290,83 +291,41 @@ export function WavesetQuantizer() {
                </p>
             </div>
 
-            <div className="border border-zinc-800 bg-black/80 backdrop-blur-md shadow-2xl relative">
-              <div className="absolute -top-1 -left-1 w-2 h-2 bg-[#00ffcc]" />
-              <div className="absolute -top-1 -right-1 w-2 h-2 bg-[#00ffcc]" />
-              <div className="absolute -bottom-1 -left-1 w-2 h-2 bg-[#00ffcc]" />
-              <div className="absolute -bottom-1 -right-1 w-2 h-2 bg-[#00ffcc]" />
-
-              <div className="p-8">
-                {/* Header Status */}
-                <div className="flex items-center justify-between border-b border-zinc-800 pb-4 mb-8">
-                  <div className="font-mono text-xs uppercase tracking-widest text-zinc-500">
-                    PROCESSOR MODE // DESTRUCTIVE WAVESET
-                  </div>
-                  <div className="font-mono text-xs text-[#00ffcc] uppercase tracking-widest bg-[#00ffcc]/10 px-3 py-1 border border-[#00ffcc]/30">
-                    STATUS: {statusText}
-                  </div>
-                </div>
+            <Lab>
+                <LabHeader eyebrow="Waveset lab" title="Destructive waveset processor">
+                  <Readout label="Status">{statusText}</Readout>
+                </LabHeader>
 
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
                   {/* Controls */}
                    <div className="space-y-6">
-                      <div>
-                        <label className="flex justify-between font-mono text-xs text-zinc-400 uppercase tracking-widest mb-2">
-                          <span>Cluster Count (K)</span>
-                          <span className="text-white">{numClusters}</span>
-                        </label>
-                        <input 
-                          aria-label="Cluster Count (K)"
-                          type="range" 
-                          min="4" 
-                          max="256" 
-                          step="4"
-                          value={numClusters}
-                          onChange={(e) => setNumClusters(Int32Array.from([parseInt(e.target.value)])[0])}
-                          className="w-full accent-[#00ffcc] bg-zinc-800 outline-none h-1"
-                        />
-                      </div>
+                      <Slider
+                        label="Cluster Count (K)"
+                        display={numClusters}
+                        min={4} max={256} step={4} value={numClusters} onValue={setNumClusters}
+                      />
 
-                      <div>
-                        <label className="flex justify-between font-mono text-xs text-zinc-400 uppercase tracking-widest mb-2">
-                          <span>Zero-Crossings per Segment</span>
-                          <span className="text-white">{cyclesPerWaveset * 2}</span>
-                        </label>
-                        <input 
-                          aria-label="Zero-Crossings per Segment"
-                          type="range" 
-                          min="1" 
-                          max="8" 
-                          step="1"
-                          value={cyclesPerWaveset}
-                          onChange={(e) => setCyclesPerWaveset(Int32Array.from([parseInt(e.target.value)])[0])}
-                          className="w-full accent-[#00ffcc] bg-zinc-800 outline-none h-1"
-                        />
-                      </div>
+                      <Slider
+                        label="Zero-Crossings per Segment"
+                        display={cyclesPerWaveset * 2}
+                        min={1} max={8} step={1} value={cyclesPerWaveset} onValue={setCyclesPerWaveset}
+                      />
 
-                      <div className="pt-4">
-                        <label className="flex items-center justify-center w-full px-6 py-4 border border-zinc-800 hover:border-[#00ffcc] text-zinc-300 hover:text-[#00ffcc] transition-colors cursor-pointer bg-zinc-900/50">
-                          <input type="file" accept="audio/*" onChange={handleFileUpload} className="hidden" />
-                          <div className="flex items-center gap-2 font-mono text-sm uppercase tracking-widest">
-                            <Upload className="w-4 h-4" /> Load Source Material
-                          </div>
-                        </label>
-                      </div>
+                      <label className={optionClass(false, 'py-3 border-zinc-800 focus-within:border-post-accent')}>
+                        <input type="file" accept="audio/*" onChange={handleFileUpload} className="sr-only" />
+                        <Upload aria-hidden="true" className="w-4 h-4" /> Load source material
+                      </label>
 
-                      <button 
-                        onClick={processAudio}
-                        disabled={!audioBuffer || isProcessing}
-                        className="w-full flex items-center justify-center gap-2 px-6 py-4 bg-[#00ffcc]/10 text-[#00ffcc] border border-[#00ffcc] hover:bg-[#00ffcc] hover:text-black transition-all font-mono font-bold text-sm uppercase tracking-widest disabled:opacity-50 disabled:cursor-not-allowed uppercase"
-                      >
+                      <ActionButton onClick={processAudio} disabled={!audioBuffer || isProcessing} className="w-full">
                          <Settings className={`w-4 h-4 ${isProcessing ? 'animate-spin' : ''}`} />
                          {isProcessing ? 'Processing...' : 'Run Quantizer'}
-                      </button>
+                      </ActionButton>
                    </div>
 
                    {/* Visualizer / Output Box */}
-                   <div className="border border-zinc-800 bg-zinc-900/30 p-6 flex flex-col relative">
+                   <div className="border border-zinc-900 bg-zinc-950/60 rounded-sm p-4 flex flex-col relative overflow-hidden">
                      {isProcessing && (
-                       <div className="absolute top-0 left-0 h-1 bg-[#00ffcc] transition-all" style={{ width: `${progress}%` }} />
+                       <div className="absolute top-0 left-0 h-1 bg-post-accent transition-all" style={{ width: `${progress}%` }} />
                      )}
                      
                      <div className="flex-1 flex flex-col items-center justify-center space-y-4">
@@ -376,38 +335,25 @@ export function WavesetQuantizer() {
                            <div className="w-full h-full flex items-center justify-between px-2 gap-[1px]">
                              {/* Fake wave for aesthetics */}
                              {Array.from({length: 40}).map((_, i) => (
-                               <div key={i} className={`w-full bg-[#00ffcc] opacity-${Math.random() > 0.5 ? '40' : '20'}`} style={{height: `${Math.random() * 80 + 10}%`}} />
+                               <div key={i} className={`w-full bg-post-accent opacity-${Math.random() > 0.5 ? '40' : '20'}`} style={{height: `${Math.random() * 80 + 10}%`}} />
                              ))}
                            </div>
                          ) : (
-                           <span className="font-mono text-xs text-zinc-700 uppercase tracking-widest">NO AUDIO LOADED</span>
+                           <span className="relative z-10 font-mono text-xs text-zinc-500 uppercase tracking-widest">NO AUDIO LOADED</span>
                          )}
                          <div className="absolute inset-0 bg-gradient-to-t from-black/80 to-transparent" />
                        </div>
 
-                       <div className="w-full grid grid-cols-2 gap-4 mt-auto pt-4">
-                         <button 
-                            onClick={() => isPlaying ? stopPlayback() : playBuffer(processedBuffer || audioBuffer)}
-                            disabled={!audioBuffer}
-                            className="flex items-center justify-center gap-2 py-3 bg-zinc-800 text-white hover:bg-white hover:text-black disabled:opacity-50 disabled:cursor-not-allowed font-mono text-xs tracking-widest transition-colors uppercase"
-                          >
-                           {isPlaying ? <Square className="w-3 h-3" /> : <Play className="w-3 h-3" />}
-                           {isPlaying ? 'STOP' : 'AUDITION'}
-                         </button>
-                         <button 
-                            onClick={downloadProcessed}
-                            disabled={!processedBuffer}
-                            className="flex items-center justify-center gap-2 py-3 bg-zinc-800 text-[#00ffcc] hover:bg-[#00ffcc] hover:text-black disabled:opacity-50 disabled:cursor-not-allowed font-mono text-xs tracking-widest transition-colors uppercase"
-                          >
-                           <DownloadIcon className="w-3 h-3" /> EXPORT
-                         </button>
+                       <div className="w-full grid grid-cols-1 sm:grid-cols-2 gap-3 mt-auto pt-4">
+                         <PlayButton playing={isPlaying} label="Audition" onClick={() => isPlaying ? stopPlayback() : playBuffer(processedBuffer || audioBuffer)} disabled={!audioBuffer} />
+                         <ActionButton onClick={downloadProcessed} disabled={!processedBuffer}>
+                           <DownloadIcon aria-hidden="true" className="w-3 h-3" /> Export
+                         </ActionButton>
                        </div>
                      </div>
                    </div>
                 </div>
-
-              </div>
-            </div>
+            </Lab>
           </div>
         </div>
         </LabUse>

@@ -62,7 +62,7 @@ export default function Post() {
       </p>
 
       <div className="mt-8 border-t border-zinc-900 pt-8">
-        <div className="w-full bg-[#111] border border-zinc-800 p-8 rounded-sm relative overflow-hidden flex flex-col items-center justify-center min-h-[300px]">
+        <div className="w-full bg-zinc-950/60 border border-zinc-800 p-8 rounded-sm relative overflow-hidden flex flex-col items-center justify-center min-h-[300px]">
           <div className="text-xs font-mono text-zinc-500 absolute top-6 left-6 tracking-widest uppercase">Visual: Wave Splicing Modulator</div>
 
           <svg viewBox="-60 -70 480 180" className="w-full max-w-[500px] h-auto overflow-visible mt-8">

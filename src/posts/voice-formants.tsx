@@ -54,7 +54,7 @@ export default function Post() {
         triangle wave at that pitch.
       </p>
 
-      <div className="overflow-x-auto border border-zinc-800 rounded-sm bg-[#111]">
+      <div className="overflow-x-auto border border-zinc-800 rounded-sm bg-zinc-950/60">
         <div className="p-4 bg-white/5 border-b border-zinc-800 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
           <div className="flex items-center gap-3">
             <span className="font-mono text-[10px] text-[var(--post-accent)] uppercase tracking-wider font-semibold">

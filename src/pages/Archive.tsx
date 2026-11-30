@@ -101,7 +101,7 @@ function SortedPosts({ children, activeSlug }: SortedPostsProps) {
                 <Link 
                   key={r.slug}
                   to={`/archive/${r.slug}`}
-                  className="group block border border-zinc-900 bg-[#0a0a0a] p-8 hover:bg-[#111] hover:border-zinc-800 transition-all rounded-sm relative overflow-hidden"
+                  className="group block border border-zinc-900 bg-brand-dark p-8 hover:bg-zinc-900/60 hover:border-zinc-800 transition-all rounded-sm relative overflow-hidden"
                   style={{ '--post-accent': r.accentColor } as React.CSSProperties}
                 >
                   <div className="absolute top-0 left-0 w-1 h-full bg-zinc-950 group-hover:bg-[var(--post-accent)] transition-colors" />

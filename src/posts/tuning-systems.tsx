@@ -91,7 +91,7 @@ export default function Post() {
         />
       </ul>
 
-      <div className="bg-[#111] p-4 border border-zinc-800 flex items-center justify-between rounded-sm">
+      <div className="bg-zinc-950/60 p-4 border border-zinc-800 flex items-center justify-between rounded-sm">
         <div className="font-mono text-sm text-zinc-400">31edo.scl</div>
         <ButtonLink href="/scales/31edo.scl" download variant="secondary" size="sm" accent="orange">Download (.scl)</ButtonLink>
       </div>
@@ -149,7 +149,7 @@ export default function Post() {
         />
       </ul>
 
-      <div className="bg-[#111] p-4 border border-zinc-800 flex items-center justify-between rounded-sm">
+      <div className="bg-zinc-950/60 p-4 border border-zinc-800 flex items-center justify-between rounded-sm">
         <div className="font-mono text-sm text-zinc-400">22edo.scl</div>
         <ButtonLink href="/scales/22edo.scl" download variant="secondary" size="sm" accent="cyan">Download (.scl)</ButtonLink>
       </div>
@@ -247,7 +247,7 @@ export default function Post() {
         />
       </ul>
 
-      <div className="bg-[#111] p-4 border border-zinc-800 flex items-center justify-between rounded-sm">
+      <div className="bg-zinc-950/60 p-4 border border-zinc-800 flex items-center justify-between rounded-sm">
         <div className="font-mono text-sm text-zinc-400">41edo.scl</div>
         <ButtonLink href="/scales/41edo.scl" download variant="secondary" size="sm" accent="brand-orange">Download (.scl)</ButtonLink>
       </div>
@@ -310,7 +310,7 @@ export default function Post() {
         />
       </ul>
 
-      <div className="bg-[#111] p-4 border border-zinc-800 flex items-center justify-between rounded-sm">
+      <div className="bg-zinc-950/60 p-4 border border-zinc-800 flex items-center justify-between rounded-sm">
         <div className="font-mono text-sm text-zinc-400">bohlen_pierce.scl</div>
         <ButtonLink href="/scales/bohlen_pierce.scl" download variant="secondary" size="sm" accent="rose">Download (.scl)</ButtonLink>
       </div>

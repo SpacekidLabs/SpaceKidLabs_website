@@ -226,7 +226,7 @@ export function TuningComparator() {
   };
 
   return (
-    <div className="border border-zinc-800 bg-[#070707] p-6 rounded-sm mt-8 relative overflow-hidden" id="tuning-progression-comparator">
+    <div className="border border-zinc-800 bg-black/60 p-6 rounded-sm mt-8 relative overflow-hidden" id="tuning-progression-comparator">
       {/* Decorative clean line */}
       <div 
         className="absolute top-0 left-0 right-0 h-[2px] transition-all duration-300" 
@@ -235,8 +235,8 @@ export function TuningComparator() {
 
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-zinc-900 pb-5 mb-6">
         <div>
-          <span className="font-mono text-[9px] text-[#aaff00] uppercase tracking-wider font-semibold flex items-center gap-1.5 mb-1">
-            <Sparkles className="w-3 h-3 text-[#aaff00] animate-pulse" /> Chord loop
+          <span className="font-mono text-[10px] text-post-accent uppercase tracking-wider font-semibold flex items-center gap-1.5 mb-1">
+            <Sparkles className="w-3 h-3 text-post-accent animate-pulse" /> Chord loop
           </span>
           <h3 className="text-lg font-display font-medium text-white tracking-tight">
             Tuning Comparison
@@ -263,7 +263,7 @@ export function TuningComparator() {
             </>
           ) : (
             <>
-              <Play className="w-4 h-4 fill-current text-[#aaff00]" />
+              <Play className="w-4 h-4 fill-current text-post-accent" />
               Play
             </>
           )}
@@ -273,7 +273,7 @@ export function TuningComparator() {
       <div className="grid grid-cols-1 md:grid-cols-12 gap-6">
         {/* Tuning selection (Left column) */}
         <div className="md:col-span-6 space-y-4">
-          <label className="font-mono text-[9px] text-zinc-500 uppercase tracking-widest block">
+          <label className="font-mono text-[10px] text-zinc-500 uppercase tracking-widest block">
             Tuning
           </label>
           <div className="space-y-2">
@@ -316,7 +316,7 @@ export function TuningComparator() {
         {/* Live visualization/play list status (Right column) */}
         <div className="md:col-span-6 flex flex-col justify-between bg-black/40 border border-zinc-900 p-5 rounded-sm">
           <div>
-            <span className="font-mono text-[9px] text-zinc-500 uppercase tracking-widest block mb-3">
+            <span className="font-mono text-[10px] text-zinc-500 uppercase tracking-widest block mb-3">
               Chord (click to jump while playing)
             </span>
             
@@ -346,7 +346,7 @@ export function TuningComparator() {
                       isPlaying ? 'cursor-pointer hover:border-zinc-600' : 'opacity-40 cursor-not-allowed'
                     }`}
                   >
-                    <span className="block font-mono text-[9px] text-zinc-650 leading-none mb-1">
+                    <span className="block font-mono text-[10px] text-zinc-650 leading-none mb-1">
                       Step {idx + 1}
                     </span>
                     <span className={`font-mono text-[10px] font-bold ${
@@ -371,10 +371,10 @@ export function TuningComparator() {
           </div>
 
           <div className="border-t border-zinc-900 pt-3 mt-4 flex items-center justify-between">
-            <span className="font-mono text-[9px] text-zinc-650">
+            <span className="font-mono text-[10px] text-zinc-650">
               {isPlaying ? "Playing" : "Stopped"}
             </span>
-            <span className="font-mono text-[8px] text-zinc-600">
+            <span className="font-mono text-[10px] text-zinc-600">
               3 sine waves, no overtones
             </span>
           </div>

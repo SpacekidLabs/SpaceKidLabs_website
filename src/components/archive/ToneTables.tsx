@@ -39,7 +39,7 @@ export function VowelRow({
   return (
     <tr 
       className={`transition-colors divide-x divide-zinc-800 ${
-        isActiveVowel ? 'bg-[#aa00ff]/10 hover:bg-[#aa00ff]/15' : 'hover:bg-white/[0.01]'
+        isActiveVowel ? 'bg-post-accent/10 hover:bg-post-accent/15' : 'hover:bg-white/[0.01]'
       }`}
     >
       <td className="p-0 font-medium text-zinc-300 transition-all select-none group">
@@ -50,10 +50,10 @@ export function VowelRow({
           aria-label={`${isActiveVowel ? 'Stop' : 'Play'} vowel ${name}`}
           className="w-full p-4 flex items-center justify-between text-left cursor-pointer">
           <span className="flex items-center gap-2">
-            <span className={`w-2 h-2 rounded-full ${isActiveVowel ? 'bg-[#aa00ff] animate-pulse' : 'bg-zinc-700'} transition-all`} />
-            <span className={isActiveVowel ? 'text-[#aa00ff] font-bold' : 'group-hover:text-[#aa00ff] transition-colors'}>{name}</span>
+            <span className={`w-2 h-2 rounded-full ${isActiveVowel ? 'bg-post-accent animate-pulse' : 'bg-zinc-700'} transition-all`} />
+            <span className={isActiveVowel ? 'text-post-accent font-bold' : 'group-hover:text-post-accent transition-colors'}>{name}</span>
           </span>
-          <span className="text-[9px] font-mono text-[#aa00ff]/70 border border-[#aa00ff]/30 px-1.5 py-0.5 rounded-sm bg-[#aa00ff]/5 uppercase tracking-wider font-light">
+          <span className="text-[10px] font-mono text-post-accent border border-post-accent/30 px-1.5 py-0.5 rounded-sm bg-post-accent/5 uppercase tracking-wider font-light">
             {isActiveVowel ? 'Playing Vowel' : 'Audition'}
           </span>
         </button>
@@ -65,8 +65,8 @@ export function VowelRow({
       <td
         className={`p-0 font-mono text-right select-none transition-all relative group ${
           activeFreq === f1 
-            ? 'text-[#00e5ff] font-bold bg-[#00e5ff]/10 border-b border-[#00e5ff]/50' 
-            : 'text-zinc-500 hover:text-[#00e5ff] hover:bg-white/[0.03]'
+            ? 'text-accent-cyan font-bold bg-accent-cyan/10 border-b border-accent-cyan/50' 
+            : 'text-zinc-500 hover:text-accent-cyan hover:bg-white/[0.03]'
         }`}
       >
         <button
@@ -76,7 +76,7 @@ export function VowelRow({
           aria-label={`${activeFreq === f1 ? 'Stop' : 'Play'} F1 ${f1} hertz for ${name}`}
           className="w-full p-4 flex items-center justify-end gap-1.5 cursor-pointer"
         >
-          {activeFreq === f1 && <span className="w-1.5 h-1.5 rounded-full bg-[#00e5ff] animate-ping" />}
+          {activeFreq === f1 && <span className="w-1.5 h-1.5 rounded-full bg-accent-cyan animate-ping" />}
           <span>{f1}</span>
         </button>
       </td>
@@ -177,7 +177,7 @@ export function RatioItem({
               <span className="w-1 h-1.5 rounded-sm bg-current animate-pulse" style={{ color: accentColor, animationDelay: '300ms' }} />
             </span>
           ) : (
-            <span className="opacity-0 group-hover:opacity-100 font-mono text-[8px] uppercase tracking-wider transition-opacity font-semibold" style={{ color: accentColor }}>
+            <span className="opacity-0 group-hover:opacity-100 font-mono text-[10px] uppercase tracking-wider transition-opacity font-semibold" style={{ color: accentColor }}>
               Play
             </span>
           )}

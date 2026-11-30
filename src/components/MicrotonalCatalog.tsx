@@ -102,7 +102,7 @@ const CATEGORY_LABELS: Record<string, string> = {
 
 export function MicrotonalCatalog() {
   return (
-    <div id="microtonal-catalog-list" className="border border-zinc-900 bg-[#070708] rounded-sm p-4 sm:p-6 overflow-hidden">
+    <div id="microtonal-catalog-list" className="border border-zinc-800 bg-black/60 rounded-sm p-4 sm:p-6 overflow-hidden">
       
       {/* Header section with micro subheadings */}
       <div className="flex flex-col md:flex-row justify-between items-start md:items-center border-b border-zinc-900 pb-4 mb-6 gap-3">
@@ -124,7 +124,7 @@ export function MicrotonalCatalog() {
             
             return (
               <div key={catKey} className="space-y-2">
-                <h4 className="font-mono text-[9px] font-bold uppercase tracking-widest text-[#d200ff]/80 border-b border-zinc-900 pb-1.5 mb-2">
+                <h4 className="font-mono text-[10px] font-bold uppercase tracking-widest text-post-accent border-b border-zinc-900 pb-1.5 mb-2">
                   // {catLabel}
                 </h4>
                 <div className="space-y-1.5">
@@ -135,13 +135,13 @@ export function MicrotonalCatalog() {
                           href={item.url} 
                           target="_blank" 
                           rel="noopener noreferrer" 
-                          className="font-mono text-xs text-zinc-100 hover:text-[#d200ff] hover:underline inline-flex items-center gap-1 transition-colors group shrink-0"
+                          className="font-mono text-xs text-zinc-100 hover:text-post-accent hover:underline inline-flex items-center gap-1 transition-colors group shrink-0"
                         >
                           {item.name}
-                          <ExternalLink className="w-3 h-3 text-zinc-600 group-hover:text-[#d200ff] transition-colors" />
+                          <ExternalLink className="w-3 h-3 text-zinc-600 group-hover:text-post-accent transition-colors" />
                         </a>
                         {item.isFree && (
-                          <span className="font-mono text-[8px] sm:text-[9px] px-1 py-[0.5px] sm:py-[1px] rounded-sm bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 font-bold uppercase tracking-wider select-none shrink-0">
+                          <span className="font-mono text-[10px] px-1 py-[0.5px] sm:py-[1px] rounded-sm bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 font-bold uppercase tracking-wider select-none shrink-0">
                             Free
                           </span>
                         )}

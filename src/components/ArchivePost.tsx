@@ -98,8 +98,8 @@ export function ArchivePost({
         className={`border p-8 md:p-12 relative overflow-hidden group transition-all duration-700 ${
           isDetailed ? 'border-zinc-900 bg-black/60 shadow-2xl' :
           isSpecial 
-            ? 'bg-[#120c04] hover:bg-[#1a1105]' 
-            : 'border-zinc-800 bg-[#0a0a0a] hover:bg-[#111]'
+            ? 'bg-brand-orange/5 hover:bg-brand-orange/10' 
+            : 'border-zinc-800 bg-brand-dark hover:bg-zinc-900/60'
         } ${!isDetailed && !isOpenLocal ? 'cursor-pointer' : ''}`}
         style={{ 
           '--post-accent': accentColor,
@@ -179,7 +179,7 @@ export function ArchivePost({
               {!isDetailed && isOpen && (
                 <Link
                   to={`/archive/${computedSlug}`}
-                  className="px-3 py-1.5 rounded-full border border-zinc-800 text-[10px] font-mono text-zinc-400 hover:text-white hover:border-[var(--post-accent)] transition-all flex items-center gap-1 bg-[#111] hover:bg-[#1a1a1a]"
+                  className="px-3 py-1.5 rounded-full border border-zinc-800 text-[10px] font-mono text-zinc-400 hover:text-white hover:border-[var(--post-accent)] transition-all flex items-center gap-1 bg-zinc-950 hover:bg-zinc-900"
                   style={{ '--post-accent': accentColor } as React.CSSProperties}
                   onClick={(e) => e.stopPropagation()}
                 >
@@ -196,7 +196,7 @@ export function ArchivePost({
                   aria-expanded={isOpen}
                   aria-controls={`post-body-${index}`}
                   aria-label={`${isOpen ? 'Collapse' : 'Expand'} ${title}`}
-                  className="w-10 h-10 rounded-full border border-zinc-800 flex items-center justify-center shrink-0 transition-colors duration-500 bg-[#111]"
+                  className="w-10 h-10 rounded-full border border-zinc-800 flex items-center justify-center shrink-0 transition-colors duration-500 bg-zinc-950"
                   style={{ 
                     borderColor: isOpen ? accentColor : undefined,
                     color: isOpen ? accentColor : '#8b8b94',

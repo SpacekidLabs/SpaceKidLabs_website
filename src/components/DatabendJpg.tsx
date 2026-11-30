@@ -1,5 +1,6 @@
 import React, { useState, useRef, useEffect, ChangeEvent } from 'react';
 import { Play, Square, Scissors, Ban, Undo, Redo, Upload, Sliders, Download, Layers } from 'lucide-react';
+import { optionClass, Slider } from './ui/Lab';
 
 interface Preset {
   name: string;
@@ -539,7 +540,7 @@ export function DatabendJpg() {
   };
 
   return (
-    <div className="w-full flex flex-col bg-[#08080a] rounded-sm overflow-hidden border border-zinc-900 shadow-[0_0_40px_rgba(210,0,255,0.1)] select-none" id="databend-picture-engine">
+    <div className="w-full flex flex-col bg-black/60 rounded-sm overflow-hidden border border-zinc-800 select-none" id="databend-picture-engine">
       {/* Offscreen Canvas for static source generation */}
       <canvas 
         ref={offscreenCanvasRef} 
@@ -549,10 +550,10 @@ export function DatabendJpg() {
       />
 
       {/* Primary Top Bar matching databend.jpg layout */}
-      <div className="min-h-14 border-b border-zinc-900 flex flex-wrap items-center justify-between gap-2 py-2 px-4 sm:px-6 shrink-0 bg-[#0c0c10]">
+      <div className="min-h-14 border-b border-zinc-900 flex flex-wrap items-center justify-between gap-2 py-2 px-4 sm:px-6 shrink-0 bg-zinc-950">
         <div className="flex items-center gap-3">
-          <span className="font-display font-black text-violet-500 text-sm tracking-widest relative top-0.5">DATABEND.jpg</span>
-          <span className="hidden lg:inline-block px-1.5 py-0.5 rounded-sm bg-amber-500/10 border border-amber-500/25 text-amber-500 font-mono text-[8px] font-bold uppercase tracking-wider animate-pulse">
+          <span className="font-display font-black text-post-accent text-sm tracking-widest relative top-0.5">DATABEND.jpg</span>
+          <span className="hidden lg:inline-block px-1.5 py-0.5 rounded-sm bg-amber-500/10 border border-amber-500/25 text-amber-500 font-mono text-[10px] font-bold uppercase tracking-wider animate-pulse">
             Browser sketch; a larger version is in progress
           </span>
         </div>
@@ -564,11 +565,7 @@ export function DatabendJpg() {
             aria-label="Effect sliders"
             aria-pressed={showFxControls}
             onClick={() => setShowFxControls(!showFxControls)}
-            className={`px-3 py-1.5 border rounded-sm text-[10px] font-mono flex items-center gap-1.5 transition-all cursor-pointer ${
-              showFxControls 
-                ? 'border-violet-500 bg-violet-950/20 text-violet-400' 
-                : 'border-zinc-800 bg-black text-zinc-500 hover:text-white'
-            }`}
+            className={optionClass(showFxControls, 'px-3 py-1.5')}
           >
             <Sliders className="w-3.5 h-3.5" />
             <span className="hidden md:inline">Sliders</span>
@@ -579,11 +576,7 @@ export function DatabendJpg() {
             aria-label="Slice guide lines"
             aria-pressed={showGridOverlay}
             onClick={() => setShowGridOverlay(!showGridOverlay)}
-            className={`px-3 py-1.5 border rounded-sm text-[10px] font-mono flex items-center gap-1.5 transition-all cursor-pointer ${
-              showGridOverlay 
-                ? 'border-emerald-500 bg-emerald-950/20 text-emerald-400' 
-                : 'border-zinc-800 bg-black text-zinc-500 hover:text-white'
-            }`}
+            className={optionClass(showGridOverlay, 'px-3 py-1.5')}
           >
             <Scissors className="w-3.5 h-3.5" />
             <span className="hidden md:inline">Slices</span>
@@ -591,14 +584,14 @@ export function DatabendJpg() {
 
           {/* Vector Presets loader */}
           <div className="relative group/presets">
-            <button className="px-3 py-1.5 border border-zinc-800 bg-black text-zinc-400 hover:text-white rounded-sm text-[10px] font-mono flex items-center gap-1.5 cursor-pointer">
-              <Layers className="w-3.5 h-3.5 text-cyan-400" />
+            <button className={optionClass(false, 'px-3 py-1.5')}>
+              <Layers className="w-3.5 h-3.5 text-post-accent" />
               <span>Presets</span>
             </button>
             
             {/* Hover floating dropdown list */}
-            <div className="absolute right-0 top-full mt-1.5 w-64 bg-[#0d0d12] border border-zinc-800 rounded-sm shadow-xl p-1 z-50 opacity-0 pointer-events-none group-focus-within/presets:opacity-100 group-hover/presets:opacity-100 group-hover/presets:pointer-events-auto transition-opacity duration-150">
-              <div className="p-2 border-b border-zinc-900 text-[8px] font-mono text-zinc-550 uppercase">Generated Images</div>
+            <div className="absolute right-0 top-full mt-1.5 w-64 bg-zinc-950 border border-zinc-800 rounded-sm shadow-xl p-1 z-50 opacity-0 pointer-events-none group-focus-within/presets:opacity-100 group-hover/presets:opacity-100 group-hover/presets:pointer-events-auto transition-opacity duration-150">
+              <div className="p-2 border-b border-zinc-900 text-[10px] font-mono text-zinc-550 uppercase">Generated Images</div>
               {PRESETS.map((p, pIdx) => (
                 <button
                   key={pIdx}
@@ -608,12 +601,12 @@ export function DatabendJpg() {
                   }}
                   className={`w-full text-left p-2 rounded-sm text-[10.5px] font-mono flex flex-col transition-colors cursor-pointer ${
                     activePresetIndex === pIdx && !customImageSrc
-                      ? 'bg-zinc-900 text-cyan-400' 
+                      ? 'bg-zinc-900 text-post-accent' 
                       : 'text-zinc-400 hover:bg-zinc-950 hover:text-white'
                   }`}
                 >
                   <span className="font-bold">{p.name}</span>
-                  <span className="text-[8.5px] text-zinc-600 line-clamp-1 mt-0.5">{p.desc}</span>
+                  <span className="text-[10px] text-zinc-600 line-clamp-1 mt-0.5">{p.desc}</span>
                 </button>
               ))}
             </div>
@@ -650,12 +643,12 @@ export function DatabendJpg() {
         </div>
 
         <div className="font-mono text-[10px] text-zinc-650 tracking-wider relative top-0.5">
-          SOURCE: <span className="text-emerald-400 font-bold">{customImageSrc ? 'YOUR IMAGE' : PRESETS[activePresetIndex].name.toUpperCase()}</span>
+          SOURCE: <span className="text-post-accent font-bold">{customImageSrc ? 'YOUR IMAGE' : PRESETS[activePresetIndex].name.toUpperCase()}</span>
         </div>
       </div>
 
       {/* Main Image Editor Stage Canvas */}
-      <div className="relative bg-[#020204] aspect-[16/10] overflow-hidden group/canvas flex items-center justify-center p-4">
+      <div className="relative bg-black aspect-[16/10] overflow-hidden group/canvas flex items-center justify-center p-4">
         {/* Glowing alignment guidelines matching scanlines */}
         <div className="absolute inset-x-0 top-0 h-[1.5px] bg-gradient-to-r from-red-500/20 via-cyan-500/80 to-blue-500/20 shadow-[0_0_8px_rgba(0,170,255,0.4)] z-40 pointer-events-none animate-scanline" />
         
@@ -683,9 +676,9 @@ export function DatabendJpg() {
           />
           <button 
             onClick={() => fileInputRef.current?.click()}
-            className="px-3 py-1.5 bg-zinc-950/90 hover:bg-zinc-900 border border-zinc-900 hover:border-violet-500 text-zinc-300 hover:text-white font-mono text-[9px] uppercase font-bold tracking-wider rounded-sm transition-all flex items-center gap-2 cursor-pointer outline-none shadow-md"
+            className={optionClass(false, 'px-3 py-1.5 bg-zinc-950/90 border-zinc-800 text-zinc-300')}
           >
-            <Upload className="w-3.5 h-3.5 text-violet-400" />
+            <Upload className="w-3.5 h-3.5 text-post-accent" />
             {customImageSrc ? "Load another image" : "Load your own image"}
           </button>
         </div>
@@ -694,11 +687,8 @@ export function DatabendJpg() {
         <div className="absolute bottom-4 right-4 z-40 flex gap-2">
           <button 
             onClick={() => setIsLiveAnimating(!isLiveAnimating)}
-            className={`px-3 py-1.5 border font-mono text-[9px] uppercase font-black tracking-wider rounded-sm transition-all flex items-center gap-1.5 cursor-pointer shadow-md ${
-              isLiveAnimating 
-                ? 'border-violet-500/50 bg-violet-950/80 text-violet-300 animate-pulse' 
-                : 'border-zinc-900 bg-zinc-950/90 text-zinc-500 hover:text-white'
-            }`}
+            aria-pressed={isLiveAnimating}
+            className={optionClass(isLiveAnimating, 'px-3 py-1.5 bg-zinc-950/90')}
           >
             {isLiveAnimating ? (
               <>
@@ -707,7 +697,7 @@ export function DatabendJpg() {
               </>
             ) : (
               <>
-                <Play className="w-3 h-3 fill-current text-[#00ffbb]" />
+                <Play className="w-3 h-3 fill-current text-post-accent" />
                 LFO off
               </>
             )}
@@ -716,10 +706,10 @@ export function DatabendJpg() {
           <button 
             aria-label="Export PNG"
             onClick={triggerScreenshotDownload}
-            className="px-3 py-1.5 bg-zinc-950/90 hover:bg-zinc-900 border border-zinc-900 hover:border-cyan-500 text-zinc-300 hover:text-white font-mono text-[9px] uppercase font-bold tracking-wider rounded-sm transition-all flex items-center gap-1.5 cursor-pointer outline-none shadow-md"
+            className={optionClass(false, 'px-3 py-1.5 bg-zinc-950/90 border-zinc-800 text-zinc-300')}
             title="Download as PNG"
           >
-            <Download className="w-3.5 h-3.5 text-cyan-400" />
+            <Download className="w-3.5 h-3.5 text-post-accent" />
             <span className="hidden sm:inline">Export PNG</span>
           </button>
         </div>
@@ -727,101 +717,46 @@ export function DatabendJpg() {
 
       {/* Slide Controllers Tray */}
       {showFxControls && (
-        <div className="border-t border-zinc-900 p-4 sm:p-5 bg-[#09090c] grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-5">
-          {/* Slice displacement slider */}
-          <div className="space-y-1.5">
-            <div className="flex justify-between items-baseline font-mono text-[9px] text-zinc-500 uppercase tracking-wider font-bold">
-              <span>Slice Shift</span>
-              <span className="text-violet-400 font-bold">{sliceOffset}px</span>
-            </div>
-            <input 
-              aria-label="Slice Shift"
-              type="range"
-              min="0"
-              max="150"
-              value={sliceOffset}
-              onChange={(e) => handleParamChange(() => setSliceOffset(parseInt(e.target.value)))}
-              className="w-full h-1 bg-zinc-900 accent-violet-500 cursor-pointer rounded-sm"
-            />
-            <span className="block text-[8px] text-zinc-600 font-mono">Shifts some of the 14 horizontal bands sideways, by up to 2× this value in px.</span>
-          </div>
+        <div className="border-t border-zinc-900 p-4 sm:p-5 bg-zinc-950/60 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-5">
+          <Slider
+            label="Slice Shift"
+            display={`${sliceOffset}px`}
+            min={0} max={150} value={sliceOffset} onValue={v => handleParamChange(() => setSliceOffset(v))}
+            hint="Shifts some of the 14 horizontal bands sideways, by up to 2× this value in px."
+          />
 
-          {/* RGB color separation split */}
-          <div className="space-y-1.5">
-            <div className="flex justify-between items-baseline font-mono text-[9px] text-zinc-500 uppercase tracking-wider font-bold">
-              <span>Colour Separation</span>
-              <span className="text-cyan-400 font-bold">{rgbSeparation}px</span>
-            </div>
-            <input 
-              aria-label="Colour Separation"
-              type="range"
-              min="0"
-              max="60"
-              value={rgbSeparation}
-              onChange={(e) => handleParamChange(() => setRgbSeparation(parseInt(e.target.value)))}
-              className="w-full h-1 bg-zinc-900 accent-cyan-400 cursor-pointer rounded-sm"
-            />
-            <span className="block text-[8px] text-zinc-600 font-mono">Offsets the red and blue channels sideways in opposite directions, in px.</span>
-          </div>
+          <Slider
+            label="Colour Separation"
+            display={`${rgbSeparation}px`}
+            min={0} max={60} value={rgbSeparation} onValue={v => handleParamChange(() => setRgbSeparation(v))}
+            hint="Offsets the red and blue channels sideways in opposite directions, in px."
+          />
 
-          {/* Color melting / Row sorting */}
-          <div className="space-y-1.5">
-            <div className="flex justify-between items-baseline font-mono text-[9px] text-zinc-500 uppercase tracking-wider font-bold">
-              <span>Pixel Melt</span>
-              <span className="text-[#00ffbb] font-bold">{colorMelt}</span>
-            </div>
-            <input 
-              aria-label="Pixel Melt"
-              type="range"
-              min="0"
-              max="100"
-              value={colorMelt}
-              onChange={(e) => handleParamChange(() => setColorMelt(parseInt(e.target.value)))}
-              className="w-full h-1 bg-zinc-900 accent-[#00ffbb] cursor-pointer rounded-sm"
-            />
-            <span className="block text-[8px] text-zinc-600 font-mono">Smears pixels down some columns; smear length is 3.5× this value in px.</span>
-          </div>
+          <Slider
+            label="Pixel Melt"
+            display={colorMelt}
+            min={0} max={100} value={colorMelt} onValue={v => handleParamChange(() => setColorMelt(v))}
+            hint="Smears pixels down some columns; smear length is 3.5× this value in px."
+          />
 
-          {/* Sine wave row distortion */}
-          <div className="space-y-1.5">
-            <div className="flex justify-between items-baseline font-mono text-[9px] text-zinc-500 uppercase tracking-wider font-bold">
-              <span>Sine Wobble</span>
-              <span className="text-brand-orange font-bold">{waveDistortion}px</span>
-            </div>
-            <input 
-              aria-label="Sine Wobble"
-              type="range"
-              min="0"
-              max="50"
-              value={waveDistortion}
-              onChange={(e) => handleParamChange(() => setWaveDistortion(parseInt(e.target.value)))}
-              className="w-full h-1 bg-zinc-900 accent-brand-orange cursor-pointer rounded-sm"
-            />
-            <span className="block text-[8px] text-zinc-600 font-mono">Bends rows sideways along sine waves, by up to 1.5× this value in px.</span>
-          </div>
+          <Slider
+            label="Sine Wobble"
+            display={`${waveDistortion}px`}
+            min={0} max={50} value={waveDistortion} onValue={v => handleParamChange(() => setWaveDistortion(v))}
+            hint="Bends rows sideways along sine waves, by up to 1.5× this value in px."
+          />
 
-          {/* Byte Corruption random blocks */}
-          <div className="space-y-1.5">
-            <div className="flex justify-between items-baseline font-mono text-[9px] text-zinc-500 uppercase tracking-wider font-bold">
-              <span>Byte Scrambler</span>
-              <span className="text-red-400 font-bold">{byteCorruption}</span>
-            </div>
-            <input 
-              aria-label="Byte Scrambler"
-              type="range"
-              min="0"
-              max="35"
-              value={byteCorruption}
-              onChange={(e) => handleParamChange(() => setByteCorruption(parseInt(e.target.value)))}
-              className="w-full h-1 bg-zinc-900 accent-red-400 cursor-pointer rounded-sm"
-            />
-            <span className="block text-[8px] text-zinc-600 font-mono">Overwrites rectangular blocks with stripe and noise patterns; higher values add more blocks.</span>
-          </div>
+          <Slider
+            label="Byte Scrambler"
+            display={byteCorruption}
+            min={0} max={35} value={byteCorruption} onValue={v => handleParamChange(() => setByteCorruption(v))}
+            hint="Overwrites rectangular blocks with stripe and noise patterns; higher values add more blocks."
+          />
         </div>
       )}
 
       {/* Info panel footer */}
-      <div className="h-10 border-t border-zinc-900 shrink-0 bg-[#060608] flex items-center justify-between px-4 sm:px-6 font-mono text-[8.5px] text-zinc-600">
+      <div className="h-10 border-t border-zinc-900 shrink-0 bg-zinc-950 flex items-center justify-between px-4 sm:px-6 font-mono text-[10px] text-zinc-600">
         <span>Canvas: 760 × 450 px</span>
         <span className="hidden sm:inline">Effects work on decoded pixels, not JPEG bytes</span>
         <span>Export: PNG</span>
