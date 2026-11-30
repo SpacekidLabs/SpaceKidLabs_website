@@ -70,9 +70,12 @@ export default function Post() {
       </p>
 
       <p>
-        The animation below shows the pendulum's geometry. Hover over it to set it moving. It's a visual sketch rather than
-        the simulation itself: the angles are driven by sums of sine waves, not by the equations of motion, and it makes
-        no sound.
+        The lab below solves the equations of motion at audio rate, for two equal rods and two equal weights. Tap the
+        drawing or the Tap button to move the anchor out and back once, and listen to the sideways position of the lower
+        weight. You can set gravity, rod length, friction and how hard the tap is. A soft tap rings at the two regular
+        modes, about 0.77 and 1.85 times the frequency shown for one rod alone. Hard taps and short rods make it chaotic,
+        and when it moves too fast to solve, the lab puts it back at rest and counts a reset. It takes taps only, not live
+        audio.
       </p>
 
       <div className="mt-8 border-t border-zinc-900 pt-8">

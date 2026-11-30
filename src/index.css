@@ -44,6 +44,11 @@
   --color-zinc-850: #1f1f22;
 }
 
+/* The accent of the post something is in, for the labs: text-post-accent, bg-post-accent/10, … */
+@theme inline {
+  --color-post-accent: var(--post-accent, var(--color-brand-orange));
+}
+
 @layer base {
   html {
     scroll-behavior: smooth;
