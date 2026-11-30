@@ -19,7 +19,7 @@ export function useProjects(reload = 0) {
   useEffect(() => {
     if (reload || !cache) cache = api<ProjectsResult>('projects');
     let live = true;
-    cache.then(r => live && setData(r)).catch(e => { cache = null; if (live) setError(e instanceof Error ? e.message : String(e)); });
+    cache.then(r => { if (live) { setData(r); setError(''); } }).catch(e => { cache = null; if (live) setError(e instanceof Error ? e.message : String(e)); });
     return () => { live = false; };
   }, [reload]);
   return { data, error };

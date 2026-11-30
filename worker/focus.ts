@@ -6,7 +6,7 @@
  * GitHub would create them on its own when an issue gets them, but grey and without a description.
  */
 import type { Rest } from './issues';
-import { listAllIssues } from './issues';
+import { searchIssues, type listAllIssues } from './issues';
 import { dbReady, ideasDb, type IdeasEnv } from './ideas';
 
 export const SIZES = ['size:small', 'size:medium', 'size:big'] as const;
@@ -101,10 +101,9 @@ export function rankToday(issues: Open[], count = 3, exclude: string[] = []) {
 }
 
 export async function todayPick(rest: Rest, owner: string, count = 3, exclude: string[] = []) {
-  const q = encodeURIComponent(`user:${owner} is:issue is:open archived:false -label:later`);
-  const r = await rest<{ items: Parameters<typeof listAllIssuesShape>[0][]; total_count: number }>('GET', `/search/issues?q=${q}&sort=updated&order=asc&per_page=100`);
+  const r = await searchIssues<Parameters<typeof listAllIssuesShape>[0]>(rest, `user:${owner} is:issue is:open archived:false -label:later`, 'asc');
   const issues = r.items.map(listAllIssuesShape);
-  return { pick: rankToday(issues, Math.max(1, Math.min(3, count)), exclude), open: r.total_count };
+  return { pick: rankToday(issues, Math.max(1, Math.min(3, count)), exclude), open: r.total };
 }
 
 /** The same shape listAllIssues returns, from a search hit. */

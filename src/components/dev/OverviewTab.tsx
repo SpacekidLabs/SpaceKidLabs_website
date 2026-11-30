@@ -6,6 +6,7 @@ import { PACKS, SAMPLES } from '../../data/samples';
 import { POSTS } from '../../posts';
 import { DATABEND_RELEASE } from '../../data/databend';
 import type { Sketch } from '../../data/sketches';
+import { useOnReturn } from './useOnReturn';
 import { TrafficSection } from './TrafficSection';
 import { ago, card, ExtLink, heading, nf, Panel, Problem, ReleaseList, RepoPanels, Stat, type Stats } from './RepoPanels';
 
@@ -37,6 +38,7 @@ export function OverviewTab({ onIssues }: { onIssues?: () => void }) {
     }
   };
   useEffect(() => { load(); }, []);
+  useOnReturn(load);
 
   const demos = sketches?.filter(s => s.kind === 'demo').length ?? 0;
   const ideas = sketches?.filter(s => s.kind === 'idea').length ?? 0;

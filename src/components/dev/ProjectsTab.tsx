@@ -5,6 +5,7 @@ import { api } from '../../lib/devApi';
 import { input } from './ui';
 import { ago, card, errorOf, heading, Problem, RepoPanels, Stat, type Stats } from './RepoPanels';
 import { NextMilestone, RoadmapPanel, useMilestoneOverview, type Milestone } from './Milestones';
+import { useOnReturn } from './useOnReturn';
 import { KINDS, kindOf, LANGUAGE_COLORS, useProjects, type Project } from './useProjects';
 
 /**
@@ -47,13 +48,17 @@ function ProjectCard({ p, milestones, onOpen }: { p: Project; milestones?: Miles
   );
 }
 
-function ProjectDetail({ p, site, onBack, onIssues, onRoadmap }: { p: Project; site: string; onBack: () => void; onIssues: () => void; onRoadmap: () => void }) {
+function ProjectDetail({ p, site, reload, onBack, onIssues, onRoadmap }: { p: Project; site: string; reload: number; onBack: () => void; onIssues: () => void; onRoadmap: () => void }) {
   const [stats, setStats] = useState<Stats | null>(null);
   const [error, setError] = useState('');
+  useEffect(() => { setStats(null); setError(''); }, [p.name]);
   useEffect(() => {
-    setStats(null); setError('');
-    api<Stats>(`github?repo=${encodeURIComponent(p.name)}`).then(setStats).catch(e => setError(e instanceof Error ? e.message : String(e)));
-  }, [p.name]);
+    let live = true;
+    api<Stats>(`github?repo=${encodeURIComponent(p.name)}`)
+      .then(r => { if (live) { setStats(r); setError(''); } })
+      .catch(e => live && setError(e instanceof Error ? e.message : String(e)));
+    return () => { live = false; };
+  }, [p.name, reload]);
 
   return (
     <div className="space-y-6">
@@ -78,7 +83,7 @@ function ProjectDetail({ p, site, onBack, onIssues, onRoadmap }: { p: Project; s
         {p.name === site && <p className="text-xs text-zinc-500">This is the website. Its traffic and content are in Website → Overview.</p>}
       </header>
       <RoadmapPanel repo={p.name} repoUrl={p.url} onChanged={onRoadmap} />
-      {error ? <Problem text={error} /> : <RepoPanels stats={stats} repoUrl={p.url} onIssues={onIssues} />}
+      {error && !stats ? <Problem text={error} /> : <RepoPanels stats={stats} repoUrl={p.url} onIssues={onIssues} />}
     </div>
   );
 }
@@ -88,6 +93,7 @@ export function ProjectsTab({ open, onOpen, onIssues }: { open: string; onOpen: 
   const { data, error } = useProjects(reload);
   const [msReload, setMsReload] = useState(0);
   const milestones = useMilestoneOverview(reload + msReload);
+  useOnReturn(() => setReload(n => n + 1));
   const [query, setQuery] = useState('');
   const [visibility, setVisibility] = useState<'all' | 'public' | 'private'>('all');
   const [showArchived, setShowArchived] = useState(false);
@@ -101,12 +107,12 @@ export function ProjectsTab({ open, onOpen, onIssues }: { open: string; onOpen: 
       (!q || [p.name, p.description, p.language ?? '', ...p.topics].join(' ').toLowerCase().includes(q)));
   }, [items, query, visibility, showArchived]);
 
-  if (error) return <Problem text={error} />;
+  if (error && !data) return <Problem text={error} />;
   if (!data) return <p className="text-sm text-zinc-500">Loading…</p>;
   if (!data.ok) return <Problem text={errorOf(data)} />;
 
   const selected = open ? items.find(p => p.name === open) : undefined;
-  if (open && selected) return <ProjectDetail p={selected} site={data.site} onBack={() => onOpen('')} onIssues={() => onIssues(selected.name)} onRoadmap={() => setMsReload(n => n + 1)} />;
+  if (open && selected) return <ProjectDetail p={selected} site={data.site} reload={reload} onBack={() => onOpen('')} onIssues={() => onIssues(selected.name)} onRoadmap={() => setMsReload(n => n + 1)} />;
 
   const active = items.filter(p => !p.archived && Date.now() - new Date(p.pushedAt).getTime() < WEEK).length;
   const openCount = items.reduce((n, p) => n + p.openIssues, 0);

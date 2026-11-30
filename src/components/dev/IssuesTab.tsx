@@ -4,6 +4,7 @@ import { cn } from '../../lib/utils';
 import { api, postJson } from '../../lib/devApi';
 import { button, errorText, Field, ghostButton, input, label } from './ui';
 import { ago } from './RepoPanels';
+import { useOnReturn } from './useOnReturn';
 import { useProjects, type Project } from './useProjects';
 
 /**
@@ -273,14 +274,14 @@ function EditIssue({ repo, number, onChanged, idea }: { repo: string; number: nu
 // ---------- Tab ----------
 
 export function IssuesTab({ repo, onRepo }: { repo: string; onRepo: (repo: string) => void }) {
-  const { data: projectData } = useProjects();
+  const [reload, setReload] = useState(0);
+  const { data: projectData } = useProjects(reload);
   const projects = projectData?.ok ? projectData.items : [];
   const [state, setState] = useState<StateFilter>('open');
   const [issues, setIssues] = useState<Issue[] | null>(null);
   const [labels, setLabels] = useState<Label[]>([]);
   const [error, setError] = useState('');
   const [selected, setSelected] = useState<{ repo: string; number: number } | 'new' | null>(null);
-  const [reload, setReload] = useState(0);
   const [ideaLinks, setIdeaLinks] = useState<IdeaLinks>({});
   const all = repo === ALL;
 
@@ -288,12 +289,17 @@ export function IssuesTab({ repo, onRepo }: { repo: string; onRepo: (repo: strin
     api<{ links: IdeaLinks }>('idea-links').then(r => setIdeaLinks(r.links)).catch(() => {});
   }, [reload]);
 
+  // The old list stays while the same one reloads; another project or state starts empty.
+  useEffect(() => { setIssues(null); }, [repo, state]);
   useEffect(() => {
-    setIssues(null); setError('');
+    setError('');
+    let live = true;
     api<{ issues: Issue[]; labels: Label[] }>(`issues?repo=${encodeURIComponent(repo)}&state=${state}`)
-      .then(r => { setIssues(r.issues); setLabels(r.labels); })
-      .catch(e => setError(errorText(e)));
+      .then(r => { if (live) { setIssues(r.issues); setLabels(r.labels); } })
+      .catch(e => live && setError(errorText(e)));
+    return () => { live = false; };
   }, [repo, state, reload]);
+  useOnReturn(() => setReload(n => n + 1));
 
   useEffect(() => { setSelected(null); }, [repo]);
 
@@ -333,7 +339,8 @@ export function IssuesTab({ repo, onRepo }: { repo: string; onRepo: (repo: strin
 
       <div className="grid md:grid-cols-[2fr_3fr] gap-8 items-start">
         <div>
-          {error ? <p className="font-mono text-xs text-red-400 leading-relaxed">{error}</p>
+          {error && <p className="font-mono text-xs text-red-400 leading-relaxed">{error}</p>}
+          {error && !issues ? null
             : !issues ? <p className="text-sm text-zinc-500">Loading…</p>
             : !issues.length ? <p className="text-sm text-zinc-500">No {state === 'all' ? '' : `${state} `}issues{all ? ' in any project' : ''}.</p>
             : (

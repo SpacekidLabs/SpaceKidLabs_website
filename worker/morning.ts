@@ -9,7 +9,7 @@
  */
 import { dbReady, ideasDb, type IdeasEnv } from './ideas';
 import { FocusError } from './focus';
-import { ownRepo, type Rest } from './issues';
+import { ownRepo, searchIssues, type Rest } from './issues';
 import { byNext, milestoneOverview } from './milestones';
 
 type GraphQL = <T>(query: string, variables: object) => Promise<T>;
@@ -140,17 +140,9 @@ export async function decideToday(env: IdeasEnv, rest: Rest, owner: string, inpu
   return morning(env, rest, owner, day);
 }
 
-/** Every open issue (up to 300), for swapping a suggestion and for choosing one. "later" ones last. */
+/** Every open issue, for swapping a suggestion and for choosing one. "later" ones last. */
 export async function openIssues(rest: Rest, owner: string) {
-  const q = encodeURIComponent(`user:${owner} is:issue is:open archived:false`);
-  const all: GhIssue[] = [];
-  let total = 0;
-  for (let page = 1; page <= 3; page++) {
-    const r = await rest<{ items: GhIssue[]; total_count: number }>('GET', `/search/issues?q=${q}&sort=updated&order=asc&per_page=100&page=${page}`);
-    total = r.total_count;
-    all.push(...r.items);
-    if (r.items.length < 100 || all.length >= total) break;
-  }
+  const { items: all, total } = await searchIssues<GhIssue>(rest, `user:${owner} is:issue is:open archived:false`, 'asc');
   const rank = (p: string | null) => (p === 'now' ? 0 : p === null ? 1 : 2);
   const issues = all.map(i => shape(i, i.repository_url?.split('/').pop() ?? '')).sort((a, b) => rank(a.priority) - rank(b.priority));
   return { total, issues };

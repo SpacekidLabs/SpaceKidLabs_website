@@ -5,7 +5,7 @@
  * "Next" milestone of a repository: the open one with the earliest due date; without due dates, the oldest one
  * (lowest number). The Projects tab shows it on each card; the morning Today pick weighs it.
  */
-import type { Rest } from './issues';
+import { allPages, type Rest } from './issues';
 
 type GraphQL = <T>(query: string, variables: object) => Promise<T>;
 
@@ -75,7 +75,7 @@ const milestone = (m: GhMilestone): Milestone => ({
 export async function repoMilestones(rest: Rest, repo: string) {
   const [ms, issues] = await Promise.all([
     rest<GhMilestone[]>('GET', `/repos/${repo}/milestones?state=all&per_page=100`),
-    rest<GhIssue[]>('GET', `/repos/${repo}/issues?state=all&per_page=100&sort=updated&direction=desc`),
+    allPages<GhIssue>(rest, `/repos/${repo}/issues?state=all&sort=updated&direction=desc`),
   ]);
   const list = issues.filter(i => !i.pull_request).map(i => ({
     number: i.number, title: i.title, state: i.state, url: i.html_url, updated: i.updated_at,

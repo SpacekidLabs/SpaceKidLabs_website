@@ -26,7 +26,7 @@ export function useMilestoneOverview(reload = 0) {
   useEffect(() => {
     if (reload || !overview) overview = api('milestones');
     let live = true;
-    overview.then(r => live && setRepos(r.repos)).catch(e => { overview = null; if (live) setError(errorText(e)); });
+    overview.then(r => { if (live) { setRepos(r.repos); setError(''); } }).catch(e => { overview = null; if (live) setError(errorText(e)); });
     return () => { live = false; };
   }, [reload]);
   return { repos, error };

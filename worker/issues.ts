@@ -66,12 +66,36 @@ function labels(v: unknown): string[] {
   return [...new Set(v.map(l => String(l).trim()).filter(Boolean).map(l => l.slice(0, 50)))].slice(0, 20);
 }
 
+/** GitHub gives at most 100 per page. Reads pages until one isn't full; `path` already has a query string. */
+export async function allPages<T>(rest: Rest, path: string, maxPages = 5): Promise<T[]> {
+  const all: T[] = [];
+  for (let page = 1; page <= maxPages; page++) {
+    const items = await rest<T[]>('GET', `${path}&per_page=100&page=${page}`);
+    all.push(...items);
+    if (items.length < 100) break;
+  }
+  return all;
+}
+
+/** Every hit of an issue search. GitHub stops at 1000 (10 pages). Sorted by when they changed. */
+export async function searchIssues<T extends { number: number; repository_url?: string }>(rest: Rest, query: string, order: 'asc' | 'desc') {
+  const page = (n: number) =>
+    rest<{ items: T[]; total_count: number }>('GET', `/search/issues?q=${encodeURIComponent(query)}&sort=updated&order=${order}&per_page=100&page=${n}`);
+  const first = await page(1);
+  const pages = Math.min(10, Math.ceil(first.total_count / 100));
+  const others = await Promise.all(Array.from({ length: Math.max(0, pages - 1) }, (_, i) => page(i + 2)));
+  // An issue edited between two pages can come back on both.
+  const seen = new Map<string, T>();
+  for (const i of [first, ...others].flatMap(p => p.items)) seen.set(`${i.repository_url}#${i.number}`, i);
+  return { items: [...seen.values()], total: first.total_count };
+}
+
 const short = (fullName: string) => fullName.split('/')[1];
 
 export async function listIssues(rest: Rest, repo: string, state: unknown) {
   const s = state === 'closed' || state === 'all' ? state : 'open';
   const [items, repoLabels] = await Promise.all([
-    rest<GhIssue[]>('GET', `/repos/${repo}/issues?state=${s}&per_page=100&sort=updated&direction=desc`),
+    allPages<GhIssue>(rest, `/repos/${repo}/issues?state=${s}&sort=updated&direction=desc`),
     rest<GhLabel[]>('GET', `/repos/${repo}/labels?per_page=100`),
   ]);
   return {
@@ -84,9 +108,8 @@ export async function listIssues(rest: Rest, repo: string, state: unknown) {
 /** Issues across every repository of the owner the token can read (GitHub search, newest activity first). */
 export async function listAllIssues(rest: Rest, owner: string, state: unknown) {
   const filter = state === 'closed' ? ' state:closed' : state === 'all' ? '' : ' state:open';
-  const q = encodeURIComponent(`user:${owner} is:issue${filter}`);
-  const r = await rest<{ items: GhIssue[]; total_count: number }>('GET', `/search/issues?q=${q}&sort=updated&order=desc&per_page=100`);
-  return { issues: r.items.map(i => issue(i)), total: r.total_count, labels: [] };
+  const r = await searchIssues<GhIssue>(rest, `user:${owner} is:issue${filter}`, 'desc');
+  return { issues: r.items.map(i => issue(i)), total: r.total, labels: [] };
 }
 
 export async function readIssue(rest: Rest, repo: string, n: unknown) {

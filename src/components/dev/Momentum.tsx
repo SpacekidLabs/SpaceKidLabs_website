@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { AlertTriangle, ArrowUpRight, Flame, Volume2, VolumeX } from 'lucide-react';
+import { useOnReturn } from './useOnReturn';
 import { cn } from '../../lib/utils';
 import { api } from '../../lib/devApi';
 import { SAMPLES } from '../../data/samples';
@@ -114,6 +115,7 @@ export function useMomentum(onStreak: (streak: number) => void) {
   }).catch(e => setError(e instanceof Error ? e.message : String(e))), []);
 
   useEffect(() => { reload(); }, [reload]);
+  useOnReturn(reload);
   return { data, error, reload, stats: useMemo(() => (data ? stats(data.events) : null), [data]) };
 }
 

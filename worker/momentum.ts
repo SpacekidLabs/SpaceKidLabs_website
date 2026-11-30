@@ -22,12 +22,21 @@ const YEAR = 371 * 86_400_000; // 53 weeks, what the heatmap shows
 const STALE_DAYS = 21;
 
 interface Commit { committedDate: string; messageHeadline: string; url: string }
+interface Closed {
+  pageInfo: { hasNextPage: boolean; endCursor: string | null };
+  nodes: Array<{ title?: string; number?: number; url?: string; closedAt?: string; repository?: { name: string } }>;
+}
 interface Data {
   site: { object: { sketches: { nodes: Commit[] }; samples: { nodes: Commit[] }; posts: { nodes: Commit[] } } | null } | null;
   owner: { repositories: { nodes: Array<{ name: string; releases: { nodes: Array<{ name: string | null; tagName: string; publishedAt: string | null; url: string; isDraft: boolean }> } }> } } | null;
-  closed: { nodes: Array<{ title?: string; number?: number; url?: string; closedAt?: string; repository?: { name: string } }> };
+  closed: Closed;
   stale: { issueCount: number; nodes: Array<{ title?: string; number?: number; url?: string; updatedAt?: string; repository?: { name: string } }> };
 }
+
+const CLOSED_FIELDS = `pageInfo { hasNextPage endCursor }
+    nodes { ... on Issue { title number url closedAt repository { name } } }`;
+/** GitHub search gives 100 per page and 1000 in all. */
+const CLOSED_QUERY = `query ($closedQ: String!, $after: String) { closed: search(query: $closedQ, type: ISSUE, first: 100, after: $after) { ${CLOSED_FIELDS} } }`;
 
 const QUERY = `query ($owner: String!, $site: String!, $since: GitTimestamp!, $closedQ: String!, $staleQ: String!) {
   site: repository(owner: $owner, name: $site) {
@@ -45,7 +54,7 @@ const QUERY = `query ($owner: String!, $site: String!, $since: GitTimestamp!, $c
     }
   }
   closed: search(query: $closedQ, type: ISSUE, first: 100) {
-    nodes { ... on Issue { title number url closedAt repository { name } } }
+    ${CLOSED_FIELDS}
   }
   stale: search(query: $staleQ, type: ISSUE, first: 5) {
     issueCount
@@ -85,9 +94,9 @@ export async function momentum(env: IdeasEnv, graphql: GraphQL | null, owner: st
   if (graphql) {
     try {
       const day = (t: number) => new Date(t).toISOString().slice(0, 10);
+      const closedQ = `user:${owner} is:issue is:closed reason:completed closed:>=${day(since)} sort:updated-desc`;
       const d = await graphql<Data>(QUERY, {
-        owner, site, since: new Date(since).toISOString(),
-        closedQ: `user:${owner} is:issue is:closed reason:completed closed:>=${day(since)}`,
+        owner, site, since: new Date(since).toISOString(), closedQ,
         staleQ: `user:${owner} is:issue is:open archived:false updated:<${day(now - STALE_DAYS * 86_400_000)} sort:updated-asc`,
       });
       const c = d.site?.object;
@@ -103,7 +112,14 @@ export async function momentum(env: IdeasEnv, graphql: GraphQL | null, owner: st
           events.push({ t: Date.parse(r.publishedAt), kind: 'release', label: `${repo.name} ${r.name || r.tagName}`.slice(0, 80), url: r.url });
         }
       }
-      for (const i of d.closed.nodes) {
+      const closed = new Map(d.closed.nodes.map(i => [i.url, i]));
+      let page = d.closed.pageInfo;
+      for (let n = 2; n <= 10 && page.hasNextPage; n++) {
+        const more = (await graphql<{ closed: Closed }>(CLOSED_QUERY, { closedQ, after: page.endCursor })).closed;
+        for (const i of more.nodes) closed.set(i.url, i);
+        page = more.pageInfo;
+      }
+      for (const i of closed.values()) {
         if (!i.closedAt || !i.repository) continue;
         events.push({ t: Date.parse(i.closedAt), kind: 'issue', label: `${i.repository.name}#${i.number} ${i.title}`.slice(0, 80), url: i.url });
       }
