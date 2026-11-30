@@ -119,7 +119,8 @@ function Promo() {
         </div>
         {cheer && <p role="status" className="font-mono text-xs text-brand-orange">{cheer}</p>}
       </div>
-      {m.error ? <p className="font-mono text-xs text-red-400">{m.error}</p>
+      {m.error && <p role="status" className="mb-3 font-mono text-xs text-red-400">{m.data ? `Couldn't reload: ${m.error}` : m.error}</p>}
+      {!m.data && m.error ? null
         : !m.data ? <p className="text-sm text-zinc-500">Loading…</p>
         : !promo ? <p className="font-mono text-xs text-red-400">{m.data.errors.join(' · ')}</p>
         : (

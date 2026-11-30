@@ -107,7 +107,12 @@ export function useMomentum(onStreak: (streak: number) => void) {
   const cb = useRef(onStreak);
   cb.current = onStreak;
 
+  const complete = useRef(false);
+
   const reload = useCallback(() => api<MomentumData>('momentum').then(d => {
+    // Part of it failed (GitHub down, say): keep the complete numbers already on screen rather than show fewer.
+    if (d.errors.length && complete.current) { setError(d.errors.join(' · ')); return; }
+    complete.current = !d.errors.length;
     setData(d); setError('');
     const s = stats(d.events);
     if (todayBefore.current === 0 && s.today > 0) cb.current(s.streak);
@@ -240,6 +245,8 @@ export function Heatmap({ s, data, error }: { s: Stats | null; data: MomentumDat
           </dl>
         )}
       </div>
+      {error && <p role="status" className="mb-3 font-mono text-xs text-red-400">Couldn't reload: {error}. These are the last numbers that loaded.</p>}
+      {data && data.errors.length > 0 && <p role="status" className="mb-3 font-mono text-xs text-red-400">Incomplete: {data.errors.join(' · ')}</p>}
 
       <div className="relative overflow-x-auto pb-2">
         <svg viewBox={`0 0 ${53 * (CELL + GAP) + 28} ${7 * (CELL + GAP) + 18}`} width="100%" role="img" aria-label="Days with something shipped, last 53 weeks" className="block min-w-[640px] max-w-[1100px]">
@@ -294,7 +301,6 @@ export function Heatmap({ s, data, error }: { s: Stats | null; data: MomentumDat
           </ul>
         )}
       </div>
-      {data && data.errors.length > 0 && <p className="mt-3 font-mono text-[11px] text-zinc-600">{data.errors.join(' · ')}</p>}
     </section>
   );
 }

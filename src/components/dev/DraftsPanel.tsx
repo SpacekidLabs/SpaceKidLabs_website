@@ -52,6 +52,8 @@ export function DraftsPanel({ onPublished, onEditPost }: { onPublished: () => vo
   }
 
   if (error && !data) return <p className="font-mono text-xs text-red-400">Drafts: {error}</p>;
+  const failed = error && <p role="status" className="font-mono text-xs text-red-400">Drafts: couldn't reload: {error}</p>;
+  if (data && !data.posts.length && !data.sketches.length && failed) return failed;
   if (!data || (!data.posts.length && !data.sketches.length)) return note ? <p className="font-mono text-xs text-zinc-400">{note}</p> : null;
   const total = data.posts.length + data.sketches.length;
 
@@ -69,6 +71,7 @@ export function DraftsPanel({ onPublished, onEditPost }: { onPublished: () => vo
             onClick={() => publish(data.posts.map(p => p.slug), data.sketches.map(s => s.id))}>Publish all</button>
         )}
       </div>
+      {failed && <div className="mb-3">{failed}</div>}
       <ul className="divide-y divide-zinc-900 border-y border-zinc-900">
         {data.posts.map(p => (
           <DraftRow key={p.slug} k={`post:${p.slug}`} open={open} setOpen={setOpen} busy={busy}
