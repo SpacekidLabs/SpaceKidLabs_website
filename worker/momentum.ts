@@ -63,10 +63,12 @@ const QUERY = `query ($owner: String!, $site: String!, $since: GitTimestamp!, $c
 }`;
 
 /**
- * Commits that add things count; removals, edits and fixes don't. Drafts and hidden things aren't public yet:
+ * Only commits named "Sketches:", "Samples:" or "Archive:" followed by add or publish count, as /dev and the connector
+ * name them; code changes touch the same files without shipping anything. Drafts and hidden things aren't public yet:
  * they count when they're published ("Sketches: publish …", "Archive: publish …").
  */
-const isAdd = (message: string) =>
+export const isAdd = (message: string) =>
+  /^(sketches|samples|archive): (add|publish)\b/i.test(message) &&
   // Only the verb part: a title in quotes ("Hidden track", "Draft 2") says nothing about what the commit did.
   !/\b(remove|removed|delete|deleted|edit|edited|fix|fixes|rename|revert|draft|hidden|hide|unpublish)\b/i.test(message.replace(/".*"/, ''));
 

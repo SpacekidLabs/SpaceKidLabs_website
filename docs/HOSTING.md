@@ -171,8 +171,9 @@ Ideas are private, so they are **not** committed to this repo (everything in it 
 ### Momentum (Launchpad)
 
 `GET /api/dev/momentum` (`worker/momentum.ts`) lists everything shipped in the last 53 weeks as dated events. What
-counts: **promo ticked off** on the Ship tab, **anything public** (commits that add to `src/data/sketches.json`, `src/data/samples.ts` or `src/posts/`;
-removals and edits don't count) and **releases** in any of your repositories, **issues closed as done** in any
+counts: **promo ticked off** on the Ship tab, **anything public** (commits to `src/data/sketches.json`, `src/data/samples.ts` or `src/posts/` named
+`Sketches:`, `Samples:` or `Archive:` + `add` or `publish`, as /dev and the connector name them; code changes, removals
+and edits don't count, so name a commit made by hand the same way when it adds something) and **releases** in any of your repositories, **issues closed as done** in any
 repository, and **ideas captured**. It's one GitHub GraphQL query with the projects token (the first 100 of each kind
 a year) plus the D1 inbox; without a token only ideas count.
 
