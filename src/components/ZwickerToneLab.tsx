@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useRef, useMemo } from 'react';
-import { Volume2, VolumeX, Play, ZapOff } from 'lucide-react';
+import { Play, ZapOff } from 'lucide-react';
+import { ActionButton, Lab, LabHeader, LevelIcon, Panel, Slider } from './ui/Lab';
 
 export function ZwickerToneLab() {
   const [isPlaying, setIsPlaying] = useState<boolean>(false);
@@ -174,27 +175,14 @@ export function ZwickerToneLab() {
   }, [notchFreq, gapOctaves, isPlaying]);
 
   return (
-    <div className="border border-zinc-800 bg-black/60 p-6 rounded-sm space-y-6 relative" id="zwicker-tone-lab">
-      {/* Visual neon anchors */}
-      <div className="absolute -top-1 -right-1 w-2 h-2 bg-[#14b8a6]" />
-      <div className="absolute -bottom-1 -left-1 w-2 h-2 bg-[#14b8a6]" />
-
-      {/* Header section */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between border-b border-zinc-900 pb-4 gap-2">
-        <div>
-          <span className="font-mono text-[9px] text-[#14b8a6] font-bold tracking-widest uppercase">// AUDITORY AFTERIMAGE</span>
-          <h3 className="text-white font-display font-medium text-lg uppercase tracking-wider flex items-center gap-2">
-            Zwicker Tone
-          </h3>
-        </div>
-        <span className="font-mono text-[9px] px-2 py-0.5 rounded-sm bg-zinc-900 text-[#14b8a6]/80 border border-zinc-900 self-start">
-          ZWICKER 1964
-        </span>
-      </div>
+    <Lab id="zwicker-tone-lab">
+      <LabHeader eyebrow="Auditory afterimage" title="Zwicker Tone">
+        <span className="font-mono text-[10px] text-zinc-500 uppercase tracking-wider">Zwicker 1964</span>
+      </LabHeader>
 
       {/* Overview Instruction */}
       <p className="text-zinc-400 font-sans font-light text-sm leading-relaxed max-w-xl">
-        Plays white noise with a band removed (the <strong className="text-[#14b8a6] font-normal">gap</strong>), made with two low-pass and two high-pass filters, 24 dB per octave on each edge. Listen for 5–10 seconds, then press <strong className="text-red-400 font-normal">STOP NOISE</strong>. Some listeners hear a faint tone for a few seconds afterwards, pitched inside the gap near its lower edge.
+        Plays white noise with a band removed (the <strong className="text-post-accent font-normal">gap</strong>), made with two low-pass and two high-pass filters, 24 dB per octave on each edge. Listen for 5–10 seconds, then press <strong className="text-red-400 font-normal">Stop noise</strong>. Some listeners hear a faint tone for a few seconds afterwards, pitched inside the gap near its lower edge.
       </p>
 
       {/* Layout Grid */}
@@ -202,114 +190,55 @@ export function ZwickerToneLab() {
         
         {/* Parameters Column */}
         <div className="lg:col-span-5 space-y-5">
-          <div className="p-4 bg-zinc-950/60 border border-zinc-900 rounded-sm space-y-4">
-            <span className="text-zinc-500 font-mono text-[10px] tracking-wide block uppercase border-b border-zinc-900 pb-1.5">// Noise and gap</span>
+          <Panel title="Noise and gap">
             
             {/* Play Notched Noise */}
             <div className="grid grid-cols-1 gap-2">
-              <button
-                onClick={() => { isPlaying ? stopAudio() : startAudio(); }}
-                className={`w-full py-2.5 px-4 font-mono text-xs font-bold tracking-wider border transition-all duration-300 flex items-center justify-center gap-2 ${
-                  isPlaying 
-                    ? 'bg-[#14b8a6]/20 border-[#14b8a6] text-[#14b8a6] shadow-[0_0_15px_rgba(20,184,166,0.1)]' 
-                    : 'bg-[#14b8a6]/5 border-zinc-800 text-zinc-300 hover:border-zinc-600 hover:bg-zinc-900'
-                }`}
-              >
-                <Play className="w-3.5 h-3.5 fill-current" />
-                {isPlaying ? 'PLAYING (CLICK TO STOP)' : 'PLAY NOISE'}
-              </button>
+              <ActionButton aria-pressed={isPlaying} onClick={() => { isPlaying ? stopAudio() : startAudio(); }}>
+                <Play aria-hidden="true" className="w-3.5 h-3.5 fill-current" />
+                {isPlaying ? 'Playing (click to stop)' : 'Play noise'}
+              </ActionButton>
 
               {/* Stop immediately button (Abrupt trigger) */}
-              <button
+              <ActionButton
                 onClick={stopAudio}
                 disabled={!isPlaying}
-                className={`w-full py-2.5 px-4 font-mono text-xs font-bold tracking-wider border transition-all duration-300 flex items-center justify-center gap-2 ${
-                  isPlaying
-                    ? 'bg-red-500/10 border-red-500/60 text-red-400 hover:bg-red-500/25 cursor-pointer shadow-[0_0_15px_rgba(239,68,68,0.15)]'
-                    : 'bg-zinc-950 border-zinc-900 text-zinc-700 cursor-not-allowed'
-                }`}
+                className="bg-red-500/10 border-red-500/50 text-red-400 hover:bg-red-500/25 hover:border-red-500"
               >
-                <ZapOff className="w-3.5 h-3.5" />
-                STOP NOISE
-              </button>
+                <ZapOff aria-hidden="true" className="w-3.5 h-3.5" />
+                Stop noise
+              </ActionButton>
             </div>
 
             {/* Slider: Notch Frequency */}
-            <div className="space-y-1.5">
-              <div className="flex justify-between text-[11px] font-mono">
-                <span className="text-zinc-400">GAP CENTRE</span>
-                <span className="text-[#14b8a6] font-bold">{notchFreq} Hz</span>
-              </div>
-              <input
-                aria-label="Gap centre frequency in hertz"
-                type="range"
-                min="800"
-                max="2500"
-                step="50"
-                value={notchFreq}
-                onChange={(e) => setNotchFreq(Number(e.target.value))}
-                className="w-full accent-[#14b8a6] bg-zinc-900 h-1 rounded-sm cursor-pointer"
-              />
-              <span className="text-[9px] text-zinc-600 block leading-tight font-mono">
-                Centre of the gap, 800 to 2500 Hz in 50 Hz steps.
-              </span>
-            </div>
+            <Slider
+              label="Gap centre" aria-label="Gap centre frequency in hertz"
+              display={`${notchFreq} Hz`}
+              min={800} max={2500} step={50} value={notchFreq} onValue={setNotchFreq}
+              hint="Centre of the gap, 800 to 2500 Hz in 50 Hz steps."
+            />
 
             {/* Slider: Q-factor (Narrowness) */}
-            <div className="space-y-1.5">
-              <div className="flex justify-between text-[11px] font-mono">
-                <span className="text-zinc-400">GAP WIDTH</span>
-                <span className="text-zinc-350">{gapOctaves.toFixed(2)} oct</span>
-              </div>
-              <input
-                aria-label="Gap width in octaves"
-                type="range"
-                min="0.25"
-                max="1.5"
-                step="0.05"
-                value={gapOctaves}
-                onChange={(e) => setGapOctaves(Number(e.target.value))}
-                className="w-full accent-[#14b8a6]/80 bg-zinc-900 h-1 rounded-sm cursor-pointer"
-              />
-              <span className="text-[9px] text-zinc-600 block leading-tight font-mono">
-                Width of the gap, 0.25 to 1.5 octaves. Try 0.5 to 1 octave; a narrow gap usually produces no tone.
-              </span>
-            </div>
+            <Slider
+              label="Gap width" aria-label="Gap width in octaves"
+              display={`${gapOctaves.toFixed(2)} oct`}
+              min={0.25} max={1.5} step={0.05} value={gapOctaves} onValue={setGapOctaves}
+              hint="Width of the gap, 0.25 to 1.5 octaves. Try 0.5 to 1 octave; a narrow gap usually produces no tone."
+            />
 
             {/* Selector: Volume */}
-            <div className="space-y-1.5 pt-1">
-              <div className="flex justify-between text-[11px] font-mono">
-                <span className="text-zinc-400">NOISE LEVEL</span>
-                <span className="text-zinc-500">{Math.round(volume * 100)}%</span>
-              </div>
-              <div className="flex items-center gap-2">
-                {volume === 0 ? <VolumeX className="w-4 h-4 text-zinc-600" /> : <Volume2 className="w-4 h-4 text-zinc-400" />}
-                <input
-                  aria-label="Noise level"
-                  type="range"
-                  min="0"
-                  max="0.3"
-                  step="0.02"
-                  value={volume}
-                  onChange={(e) => setVolume(Number(e.target.value))}
-                  className="w-full accent-zinc-300 bg-zinc-900 h-1 rounded-sm cursor-pointer"
-                />
-              </div>
-            </div>
-          </div>
+            <Slider
+              label="Noise level"
+              display={`${Math.round(volume * 100)}%`}
+              min={0} max={0.3} step={0.02} value={volume} onValue={setVolume}
+              icon={<LevelIcon muted={volume === 0} />}
+            />
+          </Panel>
         </div>
 
         {/* Spectral visualizer preview */}
         <div className="lg:col-span-7 space-y-4">
-          <div className="p-4 bg-zinc-950/50 border border-zinc-900 rounded-sm space-y-3">
-            <div className="flex justify-between items-center pb-2 border-b border-zinc-900">
-              <span className="text-zinc-500 font-mono text-[10px] tracking-wide block uppercase">
-                // Gap position (drawn, not measured)
-              </span>
-              <span className="text-[9px] font-mono px-1.5 py-0.2 bg-zinc-900 text-zinc-500 border border-zinc-800 rounded-sm">
-                LOG FREQUENCY
-              </span>
-            </div>
+          <Panel title="Gap position (drawn, not measured)" right="Log frequency">
 
             {/* Canvas model representing the void */}
             <div className="relative bg-black border border-zinc-900 flex items-center justify-center rounded-sm h-[130px] overflow-hidden">
@@ -333,7 +262,7 @@ export function ZwickerToneLab() {
                 <path
                   d={spectralPath}
                   fill="none"
-                  stroke={isPlaying ? "#14b8a6" : "#2e2e2e"}
+                  className={isPlaying ? 'stroke-post-accent' : 'stroke-zinc-800'}
                   strokeWidth="2"
                   strokeLinecap="round"
                   strokeLinejoin="round"
@@ -347,7 +276,7 @@ export function ZwickerToneLab() {
                       y1="0" 
                       x2={Math.round(12 + ((Math.log(notchFreq) - Math.log(800)) / (Math.log(2500) - Math.log(800))) * 426)} 
                       y2="120" 
-                      stroke="#14b8a6" 
+                      className="stroke-post-accent"
                       strokeOpacity="0.25" 
                       strokeDasharray="2,2"
                     />
@@ -357,33 +286,33 @@ export function ZwickerToneLab() {
 
               {/* The void indicator highlight tag */}
               <div className="absolute bottom-2 left-1/2 transform -translate-x-1/2 flex items-center gap-1.5 bg-black/80 px-2 py-0.5 border border-zinc-900 rounded-sm pointer-events-none select-none">
-                <div className={`w-1.5 h-1.5 rounded-full ${isPlaying ? 'bg-[#14b8a6] animate-pulse' : 'bg-zinc-800'}`} />
-                <span className="font-mono text-[8px] text-zinc-500 uppercase tracking-widest">
+                <div className={`w-1.5 h-1.5 rounded-full ${isPlaying ? 'bg-post-accent animate-pulse' : 'bg-zinc-800'}`} />
+                <span className="font-mono text-[10px] text-zinc-500 uppercase tracking-widest">
                   {isPlaying ? `GAP CENTRE ${notchFreq} Hz` : 'NOISE OFF'}
                 </span>
               </div>
             </div>
 
-            <div className="flex justify-between text-[9px] font-mono text-zinc-650 px-1">
+            <div className="flex justify-between text-[10px] font-mono text-zinc-650 px-1">
               <span>800 Hz</span>
               <span>2.5 kHz</span>
             </div>
-          </div>
+          </Panel>
 
           {/* Quick instructions of use */}
           <div className="p-3 bg-zinc-950/40 border border-zinc-900 rounded-sm">
-            <span className="block font-mono text-[9px] text-zinc-500 uppercase tracking-widest mb-1.5">STEPS</span>
+            <span className="block font-mono text-[10px] text-zinc-500 uppercase tracking-widest mb-1.5">STEPS</span>
             <ol className="list-decimal list-inside text-[11px] font-sans text-zinc-400 space-y-1 font-light">
               <li>Use headphones at a moderate level.</li>
-              <li>Press <strong className="text-zinc-300">PLAY NOISE</strong>.</li>
+              <li>Press <strong className="text-zinc-300">Play noise</strong>.</li>
               <li>Listen to the noise for <strong className="text-zinc-300">5 to 10 seconds</strong>.</li>
-              <li>Press <strong className="text-red-400 font-normal">STOP NOISE</strong>. The sound cuts off with no fade.</li>
+              <li>Press <strong className="text-red-400 font-normal">Stop noise</strong>. The sound cuts off with no fade.</li>
               <li>Listen to the silence for a few seconds. If you hear a faint tone, it sits inside the gap near its lower edge. Not everyone hears it.</li>
             </ol>
           </div>
         </div>
 
       </div>
-    </div>
+    </Lab>
   );
 }

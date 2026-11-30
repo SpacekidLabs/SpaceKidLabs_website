@@ -1,7 +1,8 @@
 import React, { useState, useEffect, useRef, useMemo } from 'react';
-import { Volume2, VolumeX, Play, Square, RefreshCw, Sparkles } from 'lucide-react';
+import { RefreshCw, Sparkles } from 'lucide-react';
 import { motion } from 'motion/react';
 import { fadeOutAndClose } from '../lib/audio';
+import { Lab, LabHeader, LevelIcon, OptionButton, Panel, PlayButton, Slider } from './ui/Lab';
 
 export function MissingFundamental() {
   const [fundamentalFreq, setFundamentalFreq] = useState<number>(100);
@@ -192,27 +193,14 @@ export function MissingFundamental() {
   }, [activeHarmonics]);
 
   return (
-    <div className="border border-zinc-800 bg-black/60 p-6 rounded-sm space-y-6 relative" id="missing-fundamental-lab">
-      {/* Visual neon anchors */}
-      <div className="absolute -top-1 -left-1 w-2 h-2 bg-[#3b82f6]" />
-      <div className="absolute -bottom-1 -right-1 w-2 h-2 bg-[#3b82f6]" />
-
-      {/* Header section */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between border-b border-zinc-900 pb-4 gap-2">
-        <div>
-          <span className="font-mono text-[9px] text-[#3b82f6] font-bold tracking-widest uppercase">// RESIDUE PITCH</span>
-          <h3 className="text-white font-display font-medium text-lg uppercase tracking-wider flex items-center gap-2">
-            Missing Fundamental
-          </h3>
-        </div>
-        <span className="font-mono text-[9px] px-2 py-0.5 rounded-sm bg-zinc-900 text-[#3b82f6]/80 border border-zinc-900 self-start">
-          8 SINE HARMONICS, 1/n
-        </span>
-      </div>
+    <Lab id="missing-fundamental-lab">
+      <LabHeader eyebrow="Residue pitch" title="Missing Fundamental">
+        <span className="font-mono text-[10px] text-zinc-500 uppercase tracking-wider">8 sine harmonics, 1/n</span>
+      </LabHeader>
 
       {/* Overview Instruction */}
       <p className="text-zinc-400 font-sans font-light text-sm leading-relaxed max-w-xl">
-        Builds a sawtooth-like tone from eight sine harmonics with amplitudes of 1/n. When you mute the <strong className="text-[#3b82f6] font-normal">1st harmonic (the fundamental)</strong>, there is no energy left at f₀, but the note is still heard at the same pitch (residue pitch). What you lose is the physical low end at f₀, and the timbre gets thinner.
+        Builds a sawtooth-like tone from eight sine harmonics with amplitudes of 1/n. When you mute the <strong className="text-post-accent font-normal">1st harmonic (the fundamental)</strong>, there is no energy left at f₀, but the note is still heard at the same pitch (residue pitch). What you lose is the physical low end at f₀, and the timbre gets thinner.
       </p>
 
       {/* Two column control layout */}
@@ -220,113 +208,52 @@ export function MissingFundamental() {
         
         {/* Left column: Parameters & Master Controls */}
         <div className="lg:col-span-4 space-y-5">
-          <div className="p-4 bg-zinc-950/60 border border-zinc-900 rounded-sm space-y-4">
-            <span className="text-zinc-500 font-mono text-[10px] tracking-wide block uppercase border-b border-zinc-900 pb-1.5">// Controls</span>
+          <Panel title="Controls">
             
-            {/* Play Button */}
-            <button
-              onClick={togglePlayback}
-              className={`w-full py-2.5 px-4 font-mono text-xs font-bold tracking-wider border transition-all duration-300 flex items-center justify-center gap-2 ${
-                isPlaying 
-                  ? 'bg-red-500/10 border-red-500/50 text-red-400 hover:bg-red-500/20' 
-                  : 'bg-[#3b82f6]/10 border-[#3b82f6]/50 text-[#3b82f6] hover:bg-[#3b82f6]/20 shadow-[0_0_15px_rgba(59,130,246,0.1)]'
-              }`}
-            >
-              {isPlaying ? (
-                <>
-                  <Square className="w-3.5 h-3.5 fill-current" />
-                  STOP
-                </>
-              ) : (
-                <>
-                  <Play className="w-3.5 h-3.5 fill-current" />
-                  PLAY
-                </>
-              )}
-            </button>
+            <PlayButton playing={isPlaying} className="w-full" onClick={togglePlayback} />
 
             {/* Slider: Fundamental Frequency */}
-            <div className="space-y-1.5">
-              <div className="flex justify-between text-[11px] font-mono">
-                <span className="text-zinc-400">FUNDAMENTAL (f₀)</span>
-                <span className="text-[#3b82f6] font-bold">{fundamentalFreq} Hz</span>
-              </div>
-              <input
-                aria-label="Fundamental frequency in hertz"
-                type="range"
-                min="70"
-                max="220"
-                step="5"
-                value={fundamentalFreq}
-                onChange={(e) => setFundamentalFreq(Number(e.target.value))}
-                className="w-full accent-[#3b82f6] bg-zinc-900 h-1 rounded-sm cursor-pointer"
-              />
-              <span className="text-[9px] text-zinc-600 block leading-tight font-mono">
-                Sets f₀ from 70 to 220 Hz in 5 Hz steps; the harmonics are its multiples.
-              </span>
-            </div>
+            <Slider
+              label="FUNDAMENTAL (f₀)" aria-label="Fundamental frequency in hertz"
+              display={`${fundamentalFreq} Hz`}
+              min={70} max={220} step={5} value={fundamentalFreq} onValue={setFundamentalFreq}
+              hint="Sets f₀ from 70 to 220 Hz in 5 Hz steps; the harmonics are its multiples."
+            />
 
             {/* Slider: Volume */}
-            <div className="space-y-1.5">
-              <div className="flex justify-between text-[11px] font-mono">
-                <span className="text-zinc-400">VOLUME</span>
-                <span className="text-zinc-500">{Math.round(volume * 100)}%</span>
-              </div>
-              <div className="flex items-center gap-2">
-                {volume === 0 ? <VolumeX className="w-4 h-4 text-zinc-600" /> : <Volume2 className="w-4 h-4 text-zinc-400" />}
-                <input
-                  aria-label="Volume"
-                  type="range"
-                  min="0"
-                  max="0.4"
-                  step="0.02"
-                  value={volume}
-                  onChange={(e) => setVolume(Number(e.target.value))}
-                  className="w-full accent-zinc-300 bg-zinc-900 h-1 rounded-sm cursor-pointer"
-                />
-              </div>
-            </div>
-          </div>
+            <Slider
+              label="Volume"
+              display={`${Math.round(volume * 100)}%`}
+              min={0} max={0.4} step={0.02} value={volume} onValue={setVolume}
+              icon={<LevelIcon muted={volume === 0} />}
+            />
+          </Panel>
 
           {/* Quick preset triggers */}
-          <div className="p-4 bg-zinc-950/60 border border-zinc-900 rounded-sm space-y-3">
-            <span className="text-zinc-500 font-mono text-[10px] tracking-wide block uppercase border-b border-zinc-900 pb-1.5">// Presets</span>
+          <Panel title="Presets" className="space-y-3">
             <div className="grid grid-cols-2 gap-2">
-              <button
-                onClick={resetToFullSaw}
-                className="py-1.5 px-2 bg-zinc-900 hover:bg-zinc-850 text-zinc-300 font-mono text-[10px] uppercase border border-zinc-800 hover:border-zinc-600 transition-colors flex items-center justify-center gap-1.5"
-              >
+              <OptionButton onClick={resetToFullSaw}>
                 <RefreshCw className="w-2.5 h-2.5" />
                 All on
-              </button>
-              <button
-                onClick={muteFundamental}
-                className="py-1.5 px-2 bg-red-950/20 hover:bg-red-950/40 text-red-400 font-mono text-[10px] uppercase border border-red-900/40 hover:border-red-800 transition-colors flex items-center justify-center gap-1.5"
-                disabled={!activeHarmonics[1]}
-              >
+              </OptionButton>
+              <OptionButton onClick={muteFundamental} disabled={!activeHarmonics[1]}>
                 <Sparkles className="w-2.5 h-2.5" />
                 Mute f₀
-              </button>
+              </OptionButton>
             </div>
             <p className="text-[10px] font-sans text-zinc-500 leading-normal">
               Switch between <strong className="text-zinc-400 font-normal">All on</strong> and <strong className="text-red-400/80 font-normal">Mute f₀</strong> and listen for whether the pitch changes.
             </p>
-          </div>
+          </Panel>
         </div>
 
         {/* Right column: Spectrum Bars & Interactive Canvas preview */}
         <div className="lg:col-span-8 space-y-5">
           
           {/* Real-time Simulated Waveform Path Preview */}
-          <div className="p-4 bg-zinc-950/50 border border-zinc-900 rounded-sm space-y-2">
-            <div className="flex justify-between items-center pb-2 border-b border-zinc-900">
-              <span className="text-zinc-500 font-mono text-[10px] tracking-wide block uppercase">
-                // Waveform (calculated, not measured)
-              </span>
-              <span className={`text-[10px] font-mono px-1.5 py-0.2 rounded-sm ${!activeHarmonics[1] ? 'bg-red-900/20 text-red-400 border border-red-900/40' : 'bg-zinc-900 text-zinc-500 border border-zinc-800'}`}>
+          <Panel title="Waveform (calculated, not measured)" right={<span className={`text-[10px] font-mono px-1.5 py-0.5 rounded-sm ${!activeHarmonics[1] ? 'bg-red-900/20 text-red-400 border border-red-900/40' : 'bg-zinc-900 text-zinc-500 border border-zinc-800'}`}>
                 {!activeHarmonics[1] ? "f₀ MUTED" : "f₀ ON"}
-              </span>
-            </div>
+              </span>}>
 
             <div className="relative bg-black/80 border border-zinc-900 flex items-center justify-center rounded-sm h-[130px] overflow-hidden">
               {/* Subtle background graphing grids */}
@@ -347,7 +274,7 @@ export function MissingFundamental() {
                   id="waveform-preview-path"
                   d={waveformPath}
                   fill="none"
-                  stroke={!activeHarmonics[1] ? "#3b82f6" : "#22c55e"}
+                  className={activeHarmonics[1] ? 'stroke-zinc-300' : 'stroke-post-accent'}
                   strokeWidth="2.5"
                   strokeLinecap="round"
                   strokeLinejoin="round"
@@ -356,17 +283,14 @@ export function MissingFundamental() {
                 />
               </svg>
             </div>
-            <div className="flex justify-between text-[9px] font-mono text-zinc-600">
+            <div className="flex justify-between text-[10px] font-mono text-zinc-600">
               <span>SUM OF ACTIVE HARMONICS</span>
               <span>2 PERIODS OF f₀</span>
             </div>
-          </div>
+          </Panel>
 
           {/* Spectrum Bar Chart Controller */}
-          <div className="p-4 bg-zinc-950/50 border border-zinc-900 rounded-sm space-y-4">
-            <span className="text-zinc-500 font-mono text-[10px] tracking-wide block uppercase border-b border-zinc-900 pb-1.5">
-              // Harmonics (click a bar to mute or unmute it)
-            </span>
+          <Panel title="Harmonics (click a bar to mute or unmute it)">
 
             <div className="grid grid-cols-8 gap-2 items-end h-[140px] pt-4">
               {Array.from({ length: 8 }).map((_, i) => {
@@ -384,9 +308,9 @@ export function MissingFundamental() {
                       className={`w-full relative rounded-t-sm transition-all duration-300 border-x border-t ${
                         active
                           ? harmonicIndex === 1
-                            ? 'bg-[#3b82f6]/40 border-[#3b82f6] shadow-[0_0_15px_rgba(59,130,246,0.25)] hover:bg-[#3b82f6]/60'
-                            : 'bg-zinc-700/50 border-zinc-500 hover:bg-zinc-600/70'
-                          : 'bg-transparent border-red-950/40 text-zinc-750 border-dashed hover:bg-red-500/5'
+                            ? 'bg-post-accent/40 border-post-accent hover:bg-post-accent/60'
+                            : 'bg-zinc-700/50 border-zinc-600 hover:bg-zinc-600/70'
+                          : 'bg-transparent border-zinc-800 border-dashed hover:bg-red-500/5'
                       }`}
                       style={{ height: `${percentHeight}%` }}
                       title={`Harmonic ${harmonicIndex}: ${freq} Hz, amplitude 1/${harmonicIndex}. Click to mute or unmute.`}
@@ -395,22 +319,22 @@ export function MissingFundamental() {
                     >
                       {/* Active Indicator light dot inside */}
                       {active && (
-                        <div className={`absolute top-1 left-1 / 2 transform -translate-x-1 / 2 w-1.5 h-1.5 rounded-full ${
-                          harmonicIndex === 1 ? 'bg-blue-400' : 'bg-emerald-400'
+                        <div className={`absolute top-1 left-1/2 -translate-x-1/2 w-1.5 h-1.5 rounded-full ${
+                          harmonicIndex === 1 ? 'bg-post-accent' : 'bg-zinc-300'
                         }`} />
                       )}
                     </button>
 
                     {/* Meta tags */}
                     <div className="mt-2 text-center select-none">
-                      <span className={`block font-mono text-[9px] font-bold ${
+                      <span className={`block font-mono text-[10px] font-bold ${
                         active 
-                          ? harmonicIndex === 1 ? 'text-[#3b82f6]' : 'text-zinc-300'
-                          : 'text-zinc-600 line-through'
+                          ? harmonicIndex === 1 ? 'text-post-accent' : 'text-zinc-300'
+                          : 'text-zinc-500 line-through'
                       }`}>
                         f{harmonicIndex}
                       </span>
-                      <span className="block font-sans text-[8px] text-zinc-600">
+                      <span className="block font-sans text-[10px] text-zinc-600">
                         {freq} Hz
                       </span>
                     </div>
@@ -421,23 +345,23 @@ export function MissingFundamental() {
 
             <div className="flex flex-wrap gap-4 text-[10px] font-mono text-zinc-500 pt-1 border-t border-zinc-900 justify-between">
               <div className="flex items-center gap-2">
-                <span className="inline-block w-2.5 h-2.5 bg-[#3b82f6]/40 border border-[#3b82f6]" />
+                <span className="inline-block w-2.5 h-2.5 bg-post-accent/40 border border-post-accent" />
                 Fundamental (f₀, bar f1)
               </div>
               <div className="flex items-center gap-2">
-                <span className="inline-block w-2.5 h-2.5 bg-zinc-700/50 border border-zinc-500" />
+                <span className="inline-block w-2.5 h-2.5 bg-zinc-700/50 border border-zinc-600" />
                 Harmonics 2–8 (integer multiples)
               </div>
               <div className="flex items-center gap-2">
-                <span className="inline-block w-2.5 h-2.5 border border-dashed border-red-950/40" />
+                <span className="inline-block w-2.5 h-2.5 border border-dashed border-zinc-800" />
                 Muted
               </div>
             </div>
-          </div>
+          </Panel>
 
         </div>
 
       </div>
-    </div>
+    </Lab>
   );
 }

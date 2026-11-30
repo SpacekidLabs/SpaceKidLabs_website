@@ -1,6 +1,8 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { Volume2, VolumeX, Play, Square } from 'lucide-react';
+
 import { fadeOutAndClose } from '../lib/audio';
+import { Lab, LabHeader, LevelIcon, OptionButton, Panel, PlayButton, Slider } from './ui/Lab';
+import { fieldClass } from './ui/Field';
 
 export function BeatRateCalculator() {
   const [freq1, setFreq1] = useState<number>(440);
@@ -122,76 +124,26 @@ export function BeatRateCalculator() {
   };
 
   return (
-    <div className="border border-zinc-900 bg-black/55 p-6 rounded-sm space-y-8" id="beat-rate-calc">
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between border-b border-zinc-900 pb-4 gap-2">
-        <div>
-          <span className="font-mono text-[10px] text-[#00ffbb] font-bold tracking-widest uppercase">// CALCULATOR</span>
-          <h3 className="text-white font-display font-medium text-base uppercase tracking-wider">
-            Beat Rate and Cents Difference
-          </h3>
-        </div>
-      </div>
+    <Lab id="beat-rate-calc">
+      <LabHeader eyebrow="Calculator" title="Beat Rate and Cents Difference">
+        <PlayButton playing={isPlaying} label="Play both sines" onClick={handleToggleAudition} />
+      </LabHeader>
 
-      {/* AUDITION CONTROLS SECTION */}
-      <div className="flex flex-col sm:flex-row items-center gap-4 p-4 bg-zinc-950/45 border border-zinc-900 rounded-sm">
-        <button
-          onClick={handleToggleAudition}
-          className={`w-full sm:w-auto inline-flex items-center justify-center gap-3 px-6 py-3.5 font-mono text-xs font-bold uppercase tracking-wider transition-all duration-300 border rounded-sm ${
-            isPlaying
-              ? 'bg-red-500/10 border-red-500 text-red-500 hover:bg-red-500/20'
-              : 'bg-[#00ffbb]/10 border-[#00ffbb] text-[#00ffbb] hover:bg-[#00ffbb]/20 shadow-[0_0_15px_rgba(0,255,187,0.15)]'
-          }`}
-        >
-          {isPlaying ? (
-            <>
-              <Square className="w-4 h-4 fill-current" /> Stop
-            </>
-          ) : (
-            <>
-              <Play className="w-4 h-4 fill-current" /> Play Both Sines
-            </>
-          )}
-        </button>
-
-        <div className="flex-1 w-full flex items-center justify-between sm:justify-end gap-4">
-          <div className="flex items-center gap-2 text-zinc-400">
-            {volume === 0 ? <VolumeX className="w-4 h-4" /> : <Volume2 className="w-4 h-4" />}
-            <span className="font-mono text-[10px] uppercase tracking-wider">Volume:</span>
-          </div>
-          <div className="flex items-center gap-2 flex-1 sm:flex-none sm:w-48">
-            <input
-              aria-label="Volume"
-              type="range"
-              min="0"
-              max="0.4"
-              step="0.01"
-              value={volume}
-              onChange={(e) => setVolume(parseFloat(e.target.value))}
-              className="w-full h-1 bg-zinc-800 rounded-sm appearance-none cursor-pointer accent-[#00ffbb]"
-            />
-            <span className="font-mono text-[10px] text-zinc-400 w-8 text-right">
-              {Math.round(volume * 250)}%
-            </span>
-          </div>
-        </div>
-      </div>
+      <Slider
+        label="Volume"
+        display={`${Math.round(volume * 250)}%`}
+        icon={<LevelIcon muted={volume === 0} />}
+        min={0} max={0.4} step={0.01} value={volume} onValue={setVolume}
+        className="sm:max-w-xs"
+      />
 
       <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
         {/* Frequency 1 Input Control */}
         <div className="space-y-3">
-          <div className="flex justify-between items-center text-xs font-mono">
-            <span className="text-zinc-400 uppercase tracking-wider">Frequency 1 (f1)</span>
-            <span className="text-[#00ffbb] font-bold">{freq1.toFixed(2)} Hz</span>
-          </div>
-          <input
-            aria-label="Frequency 1 (f1)"
-            type="range"
-            min="20"
-            max="1000"
-            step="0.01"
-            value={freq1}
-            onChange={(e) => setFreq1(parseFloat(e.target.value))}
-            className="w-full h-1 bg-zinc-850 rounded-sm appearance-none cursor-pointer accent-[#00ffbb]"
+          <Slider
+            label="Frequency 1 (f1)"
+            display={`${freq1.toFixed(2)} Hz`}
+            min={20} max={1000} step={0.01} value={freq1} onValue={setFreq1}
           />
           <div className="flex gap-2">
             <input
@@ -205,32 +157,18 @@ export function BeatRateCalculator() {
                 const val = parseFloat(e.target.value);
                 if (!isNaN(val)) setFreq1(val);
               }}
-              className="w-full bg-black border border-zinc-900 px-3 py-1.5 text-sm font-mono text-white rounded-sm focus:border-[#00ffbb] focus:outline-none"
+              className={fieldClass('sm', 'font-mono')}
             />
-            <button
-              onClick={() => setFreq1(440)}
-              className="px-3 bg-zinc-900 border border-zinc-800 text-zinc-400 text-xs font-mono uppercase hover:text-white transition-colors"
-            >
-              A440
-            </button>
+            <OptionButton active={freq1 === 440} onClick={() => setFreq1(440)}>A440</OptionButton>
           </div>
         </div>
 
         {/* Frequency 2 Input Control */}
         <div className="space-y-3">
-          <div className="flex justify-between items-center text-xs font-mono">
-            <span className="text-zinc-400 uppercase tracking-wider">Frequency 2 (f2)</span>
-            <span className="text-[#00ffbb] font-bold">{freq2.toFixed(2)} Hz</span>
-          </div>
-          <input
-            aria-label="Frequency 2 (f2)"
-            type="range"
-            min="20"
-            max="1000"
-            step="0.01"
-            value={freq2}
-            onChange={(e) => setFreq2(parseFloat(e.target.value))}
-            className="w-full h-1 bg-zinc-850 rounded-sm appearance-none cursor-pointer accent-[#00ffbb]"
+          <Slider
+            label="Frequency 2 (f2)"
+            display={`${freq2.toFixed(2)} Hz`}
+            min={20} max={1000} step={0.01} value={freq2} onValue={setFreq2}
           />
           <div className="flex gap-2">
             <input
@@ -244,23 +182,17 @@ export function BeatRateCalculator() {
                 const val = parseFloat(e.target.value);
                 if (!isNaN(val)) setFreq2(val);
               }}
-              className="w-full bg-black border border-zinc-900 px-3 py-1.5 text-sm font-mono text-white rounded-sm focus:border-[#00ffbb] focus:outline-none"
+              className={fieldClass('sm', 'font-mono')}
             />
-            <button
-              onClick={() => setFreq2(442)}
-              className="px-3 bg-zinc-900 border border-zinc-800 text-zinc-400 text-xs font-mono uppercase hover:text-white transition-colors"
-            >
-              442
-            </button>
+            <OptionButton active={freq2 === 442} onClick={() => setFreq2(442)}>442</OptionButton>
           </div>
         </div>
       </div>
 
       {/* READOUT DASHBOARD */}
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-4 border-t border-zinc-900">
-        <div className="bg-black/40 border border-zinc-900 p-4 rounded-sm flex flex-col justify-between">
-          <span className="font-mono text-[10px] text-zinc-500 uppercase tracking-widest">// BEAT RATE</span>
-          <div className="my-3 flex items-baseline gap-2">
+        <Panel title="Beat rate">
+          <div className="flex items-baseline gap-2">
             <span className="text-3xl font-display font-medium text-white transition-all">
               {beatRate.toFixed(3)}
             </span>
@@ -269,12 +201,11 @@ export function BeatRateCalculator() {
           <p className="text-[10px] text-zinc-400 font-sans font-light leading-relaxed">
             |f1 − f2|: how many times per second the loudness of the two summed sines rises and falls.
           </p>
-        </div>
+        </Panel>
 
-        <div className="bg-black/40 border border-zinc-900 p-4 rounded-sm flex flex-col justify-between">
-          <span className="font-mono text-[10px] text-zinc-500 uppercase tracking-widest">// CENTS DIFFERENCE</span>
-          <div className="my-3 flex items-baseline gap-2">
-            <span className="text-3xl font-display font-medium text-[#00ffbb] transition-all">
+        <Panel title="Cents difference">
+          <div className="flex items-baseline gap-2">
+            <span className="text-3xl font-display font-medium text-post-accent transition-all">
               {centsDiff.toFixed(2)}
             </span>
             <span className="text-xs font-mono text-zinc-400">cents</span>
@@ -282,8 +213,8 @@ export function BeatRateCalculator() {
           <p className="text-[10px] text-zinc-400 font-sans font-light leading-relaxed">
             1200 × log2 of the higher frequency over the lower; a 12 EDO semitone is 100 cents.
           </p>
-        </div>
+        </Panel>
       </div>
-    </div>
+    </Lab>
   );
 }

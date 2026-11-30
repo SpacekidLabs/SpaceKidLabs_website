@@ -43,12 +43,15 @@ export function LabHeader({ eyebrow, title, children, className }: { eyebrow?: R
   );
 }
 
-export const panelTitle = 'block text-zinc-500 font-mono text-[11px] tracking-wide uppercase border-b border-zinc-900 pb-1.5';
-
-export function Panel({ title, className, children, ...rest }: { title?: ReactNode } & Omit<HTMLAttributes<HTMLDivElement>, 'title'>) {
+export function Panel({ title, right, className, children, ...rest }: { title?: ReactNode; right?: ReactNode } & Omit<HTMLAttributes<HTMLDivElement>, 'title'>) {
   return (
     <div className={cn('p-4 bg-zinc-950/60 border border-zinc-900 rounded-sm space-y-4', className)} {...rest}>
-      {title && <span className={panelTitle}>{title}</span>}
+      {title && (
+        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-zinc-900 pb-1.5 font-mono text-[11px] text-zinc-500">
+          <span className="uppercase tracking-wide">{title}</span>
+          {right}
+        </div>
+      )}
       {children}
     </div>
   );
@@ -128,8 +131,9 @@ export const optionClass = (active: boolean, className?: string) =>
     className,
   );
 
-export function OptionButton({ active, className, ...rest }: { active: boolean } & ButtonProps) {
-  return <button type="button" aria-pressed={active} className={optionClass(active, className)} {...rest} />;
+/** Leave `active` out for a one-off action. */
+export function OptionButton({ active, className, ...rest }: { active?: boolean } & ButtonProps) {
+  return <button type="button" aria-pressed={active} className={optionClass(!!active, className)} {...rest} />;
 }
 
 export type Option<T> = { value: T; label: ReactNode; icon?: ReactNode; title?: string };
