@@ -1,10 +1,10 @@
-import { lazyLab } from '../../lib/lazyNamed';
-import type { PostMeta } from '../types';
-import { TextLink } from '../../components/ui/Button';
-import predictionPlot from '../../assets/representation-fragility-lab/disagreement-prediction.webp';
-import patternsPlot from '../../assets/representation-fragility-lab/disagreement-patterns.webp';
+import { lazyLab } from '../lib/lazyNamed';
+import type { PostMeta } from './types';
+import { TextLink } from '../components/ui/Button';
+import predictionPlot from '../assets/representation-fragility-lab/disagreement-prediction.webp';
+import patternsPlot from '../assets/representation-fragility-lab/disagreement-patterns.webp';
 
-const LensDisagreementLab = lazyLab(() => import('../../components/LensDisagreementLab'), 'LensDisagreementLab');
+const LensDisagreementLab = lazyLab(() => import('../components/LensDisagreementLab'), 'LensDisagreementLab');
 
 export const meta: PostMeta = {
   title: "Lenses and Blind Spots",
