@@ -640,7 +640,7 @@ export function AcousticCompressionLab() {
                 className="w-full accent-[#6366f1] bg-zinc-900 h-1 rounded-sm cursor-pointer"
               />
               <span className="text-[9px] text-zinc-650 block leading-tight font-mono">
-                How many of the loudest bands are let through, 1–8; bands below 5% level are muted anyway. Takes effect the next time you press play.
+                How many of the loudest bands are let through, 1–8; bands below 5% level are muted anyway.
               </span>
             </div>
 
@@ -661,7 +661,7 @@ export function AcousticCompressionLab() {
                 className="w-full accent-indigo-500 bg-zinc-900 h-1 rounded-sm cursor-pointer"
               />
               <span className="text-[9px] text-zinc-650 block leading-tight font-mono">
-                Higher values round band levels to fewer steps (13 at 15%, 2 at 95%; no rounding at 10% or below). Takes effect the next time you press play.
+                Higher values round band levels to fewer steps (13 at 15%, 2 at 95%; no rounding at 10% or below).
               </span>
             </div>
 
@@ -682,7 +682,7 @@ export function AcousticCompressionLab() {
                 className="w-full accent-[#6366f1] bg-zinc-900 h-1 rounded-sm cursor-pointer"
               />
               <span className="text-[9px] text-zinc-650 block leading-tight font-mono">
-                How often band levels are recalculated, from every 1.5 s to every 100 ms; in between they are held. Takes effect the next time you press play.
+                How often band levels are recalculated, from every 1.5 s to every 100 ms; in between they are held.
               </span>
             </div>
 

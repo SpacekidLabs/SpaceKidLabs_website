@@ -680,7 +680,7 @@ export function GranularResonatorLab() {
                 className="w-full accent-fuchsia-600 bg-zinc-900 h-1 rounded-sm cursor-pointer"
               />
               <span className="text-[9px] text-zinc-650 block leading-tight font-mono">
-                Grains started per second, 8–45. Takes effect the next time you press play.
+                Grains started per second, 8–45.
               </span>
             </div>
 
