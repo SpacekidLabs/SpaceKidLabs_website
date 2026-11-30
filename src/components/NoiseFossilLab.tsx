@@ -1,7 +1,8 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { Upload, Play, Square, Volume2, VolumeX, Info, Sparkles, RefreshCw, Layers } from 'lucide-react';
+import { Upload, Sparkles, RefreshCw, Layers } from 'lucide-react';
 import { motion } from 'motion/react';
 import { bandBins, fadeOutAndClose } from '../lib/audio';
+import { Lab, LabHeader, LevelIcon, Note, OptionButton, Panel, PlayButton, Progress, Readout, Slider } from './ui/Lab';
 
 const FREQ_BANDS = [
   { label: 'Band 1', freq: 120, range: '120 Hz' },
@@ -408,35 +409,10 @@ export function NoiseFossilLab() {
   startRef.current = startAudio;
 
   return (
-    <div className="border border-zinc-900 bg-black/60 p-6 rounded-sm space-y-6 relative" id="noise-fossil-lab">
-      {/* Decorative corners */}
-      <div className="absolute -top-[1px] -left-[1px] w-4 h-[1px] bg-[#f97316]" />
-      <div className="absolute -top-[1px] -left-[1px] w-[1px] h-4 bg-[#f97316]" />
-      <div className="absolute -bottom-[1px] -right-[1px] w-4 h-[1px] bg-[#f97316]" />
-      <div className="absolute -bottom-[1px] -right-[1px] w-[1px] h-4 bg-[#f97316]" />
-
-      {/* Title block */}
-      <div className="flex flex-col md:flex-row md:items-center justify-between border-b border-zinc-900 pb-5 gap-3">
-        <div>
-          <span className="font-mono text-[9px] text-[#f97316] font-bold tracking-widest uppercase">// NOISE FOSSIL LAB</span>
-          <h3 className="text-white font-display font-medium text-lg uppercase tracking-wider flex items-center gap-2">
-            Carving White Noise with a Source
-          </h3>
-        </div>
-        
-        {/* Playback Button */}
-        <button
-          onClick={() => { isPlaying ? stopAudio() : startAudio(); }}
-          className={`px-5 py-2 font-mono text-xs font-bold tracking-wider border transition-all duration-300 flex items-center justify-center gap-2 rounded-sm ${
-            isPlaying
-              ? 'bg-red-500/15 border-red-500/50 text-red-400 hover:bg-red-500/25'
-              : 'bg-[#f97316]/10 border-[#f97316]/40 text-[#f97316] hover:bg-[#f97316]/25 shadow-[0_0_15px_rgba(249,115,22,0.06)]'
-          }`}
-        >
-          {isPlaying ? <Square className="w-3.5 h-3.5 fill-current" /> : <Play className="w-3.5 h-3.5 fill-current" />}
-          {isPlaying ? 'STOP' : 'START'}
-        </button>
-      </div>
+    <Lab id="noise-fossil-lab">
+      <LabHeader eyebrow="Noise fossil lab" title="Carving White Noise with a Source">
+        <PlayButton playing={isPlaying} label="Start" onClick={() => { isPlaying ? stopAudio() : startAudio(); }} />
+      </LabHeader>
 
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
         
@@ -444,57 +420,28 @@ export function NoiseFossilLab() {
         <div className="lg:col-span-5 space-y-6">
           
           {/* Signal Source Selector */}
-          <div className="p-4 bg-zinc-950/60 border border-zinc-900 rounded-sm space-y-4">
-            <span className="text-zinc-500 font-mono text-[10px] tracking-wide block uppercase border-b border-zinc-900 pb-1.5">// Source</span>
+          <Panel title="Source">
             
             <div className="grid grid-cols-2 gap-2">
-              <button
-                onClick={() => handleSourceChange('drums')}
-                className={`py-2 px-3 text-left font-mono text-[10px] uppercase border transition-all duration-200 flex items-center gap-2 rounded-sm ${
-                  selectedSource === 'drums' 
-                    ? 'bg-zinc-900 border-[#f97316] text-[#f97316]' 
-                    : 'bg-transparent border-zinc-900 text-zinc-400 hover:border-zinc-800'
-                }`}
-              >
-                <Sparkles className="w-3 h-3 text-[#f97316]" />
+              <OptionButton active={selectedSource === 'drums'} onClick={() => handleSourceChange('drums')}>
+                <Sparkles className="w-3 h-3" />
                 Drums
-              </button>
+              </OptionButton>
               
-              <button
-                onClick={() => handleSourceChange('arp')}
-                className={`py-2 px-3 text-left font-mono text-[10px] uppercase border transition-all duration-200 flex items-center gap-2 rounded-sm ${
-                  selectedSource === 'arp' 
-                    ? 'bg-zinc-900 border-[#f97316] text-[#f97316]' 
-                    : 'bg-transparent border-zinc-900 text-zinc-400 hover:border-zinc-800'
-                }`}
-              >
-                <Layers className="w-3 h-3 text-orange-400" />
+              <OptionButton active={selectedSource === 'arp'} onClick={() => handleSourceChange('arp')}>
+                <Layers className="w-3 h-3" />
                 Arpeggio
-              </button>
+              </OptionButton>
 
-              <button
-                onClick={() => handleSourceChange('vocal')}
-                className={`py-2 px-3 text-left font-mono text-[10px] uppercase border transition-all duration-200 flex items-center gap-2 rounded-sm ${
-                  selectedSource === 'vocal' 
-                    ? 'bg-zinc-900 border-[#f97316] text-[#f97316]' 
-                    : 'bg-transparent border-zinc-900 text-zinc-400 hover:border-zinc-800'
-                }`}
-              >
-                <RefreshCw className="w-3 h-3 text-orange-400" />
+              <OptionButton active={selectedSource === 'vocal'} onClick={() => handleSourceChange('vocal')}>
+                <RefreshCw className="w-3 h-3" />
                 Voice
-              </button>
+              </OptionButton>
 
-              <button
-                onClick={() => { fileInputRef.current?.click(); }}
-                className={`py-2 px-3 text-left font-mono text-[10px] uppercase border transition-all duration-200 flex items-center gap-2 rounded-sm ${
-                  selectedSource === 'upload' 
-                    ? 'bg-zinc-900 border-[#f97316] text-[#f97316]' 
-                    : 'bg-transparent border-zinc-900 text-zinc-400 hover:border-zinc-800'
-                }`}
-              >
+              <OptionButton active={selectedSource === 'upload'} onClick={() => { fileInputRef.current?.click(); }}>
                 <Upload className="w-3 h-3" />
                 {uploadedAudioBufferRef.current ? 'Load Another' : 'Load File'}
-              </button>
+              </OptionButton>
             </div>
 
             <input 
@@ -505,109 +452,50 @@ export function NoiseFossilLab() {
               className="hidden" 
             />
 
-            {uploadProgress !== null && (
-              <div className="space-y-1 pt-1">
-                <div className="flex justify-between text-[9px] font-mono text-zinc-400">
-                  <span>DECODING FILE...</span>
-                  <span>{uploadProgress}%</span>
-                </div>
-                <div className="w-full h-1 bg-zinc-900 rounded-full overflow-hidden">
-                  <div className="h-full bg-[#f97316] transition-all duration-300" style={{ width: `${uploadProgress}%` }} />
-                </div>
-              </div>
-            )}
+            {uploadProgress !== null && <Progress label="Decoding file" value={uploadProgress} />}
 
-            <div className="text-[10px] font-mono text-zinc-400 bg-zinc-950 px-3 py-2 rounded-sm border border-zinc-900 flex justify-between">
-              <span className="text-zinc-500">SELECTED:</span>
-              <span className="text-white truncate max-w-[200px]">{sourceName}</span>
-            </div>
-          </div>
+            <Readout label="Source">{sourceName}</Readout>
+          </Panel>
 
           {/* Carver settings parameters */}
-          <div className="p-4 bg-zinc-950/60 border border-zinc-900 rounded-sm space-y-4">
-            <span className="text-zinc-500 font-mono text-[10px] tracking-wide block uppercase border-b border-zinc-900 pb-1.5">// Carving</span>
+          <Panel title="Carving">
 
             {/* Carving Mode toggle (Negative vs Positive) */}
             <div className="space-y-1.5">
               <span className="text-zinc-400 font-mono text-[11px] block uppercase">Mode</span>
               <div className="grid grid-cols-2 gap-2">
-                <button
-                  onClick={() => setCarvingMode('negative')}
-                  className={`py-1.5 text-center font-mono text-[10px] border rounded-sm transition-colors ${
-                    carvingMode === 'negative'
-                      ? 'bg-zinc-900 border-[#f97316] text-[#f97316]'
-                      : 'bg-zinc-950 border-zinc-900 text-zinc-500 hover:border-zinc-800'
-                  }`}
-                  title="Each noise band is turned down when the source has energy there. Switching mode stops playback."
-                >
+                <OptionButton active={carvingMode === 'negative'} onClick={() => setCarvingMode('negative')} title="Each noise band is turned down when the source has energy there. Switching mode stops playback.">
                   Negative
-                </button>
-                <button
-                  onClick={() => setCarvingMode('positive')}
-                  className={`py-1.5 text-center font-mono text-[10px] border rounded-sm transition-colors ${
-                    carvingMode === 'positive'
-                      ? 'bg-zinc-900 border-orange-400 text-orange-400'
-                      : 'bg-zinc-950 border-zinc-900 text-zinc-500 hover:border-zinc-800'
-                  }`}
-                  title="Each noise band is turned up only when the source has energy there. Switching mode stops playback."
-                >
+                </OptionButton>
+                <OptionButton active={carvingMode === 'positive'} onClick={() => setCarvingMode('positive')} title="Each noise band is turned up only when the source has energy there. Switching mode stops playback.">
                   Positive
-                </button>
+                </OptionButton>
               </div>
             </div>
 
             {/* Carve Depth slider */}
-            <div className="space-y-1.5">
-              <div className="flex justify-between text-[11px] font-mono">
-                <span className="text-zinc-400">CARVING STRENGTH</span>
-                <span className="text-[#f97316] font-bold">{Math.round(carveDepth * 100)}%</span>
-              </div>
-              <input
-                aria-label="Carving Strength"
-                type="range"
-                min="0.2"
-                max="1.0"
-                step="0.05"
-                value={carveDepth}
-                onChange={(e) => setCarveDepth(Number(e.target.value))}
-                className="w-full accent-[#f97316] bg-zinc-900 h-1 rounded-sm cursor-pointer"
-              />
-              <span className="text-[9px] text-zinc-650 block leading-tight font-mono">
-                Scales how far the source level moves each noise band's gain, from 20% to 100%.
-              </span>
-            </div>
+            <Slider
+              label="Carving Strength"
+              display={`${Math.round(carveDepth * 100)}%`}
+              min={0.2} max={1} step={0.05} value={carveDepth} onValue={setCarveDepth}
+              hint="Scales how far the source level moves each noise band's gain, from 20% to 100%."
+            />
 
             {/* Master Volume */}
-            <div className="space-y-1.5">
-              <div className="flex justify-between text-[11px] font-mono">
-                <span className="text-zinc-400">OUTPUT GAIN</span>
-                <span className="text-zinc-500">{Math.round(volume * 100)}%</span>
-              </div>
-              <div className="flex items-center gap-2">
-                {volume === 0 ? <VolumeX className="w-4 h-4 text-zinc-650" /> : <Volume2 className="w-4 h-4 text-zinc-400" />}
-                <input
-                  aria-label="Output Gain"
-                  type="range"
-                  min="0"
-                  max="0.4"
-                  step="0.02"
-                  value={volume}
-                  onChange={(e) => setVolume(Number(e.target.value))}
-                  className="w-full accent-zinc-300 bg-zinc-900 h-1 rounded-sm cursor-pointer"
-                />
-              </div>
-            </div>
-          </div>
+            <Slider
+              label="Output Gain"
+              display={`${Math.round(volume * 100)}%`}
+              min={0} max={0.4} step={0.02} value={volume} onValue={setVolume}
+              icon={<LevelIcon muted={volume === 0} />}
+            />
+          </Panel>
         </div>
 
         {/* Visualizers: Right Panel */}
         <div className="lg:col-span-7 space-y-5">
           
           {/* Main Visual Wave Matrix */}
-          <div className="p-4 bg-zinc-950/50 border border-zinc-900 rounded-sm space-y-4">
-            <span className="text-zinc-500 font-mono text-[10px] tracking-wide block uppercase border-b border-zinc-900 pb-1.5">
-              // Band Levels
-            </span>
+          <Panel title="Band Levels">
 
             {/* Visual Bars for original signal vs noise fossiled output */}
             <div className="space-y-4">
@@ -623,10 +511,10 @@ export function NoiseFossilLab() {
                   <div key={band.label} className="space-y-1">
                     {/* Header line */}
                     <div className="flex justify-between items-center text-[10px] font-mono">
-                      <span className="text-zinc-300 font-medium">{band.label} <span className="text-zinc-600 font-light text-[9px]">{band.range}</span></span>
-                      <div className="flex gap-3 text-[9px]">
+                      <span className="text-zinc-300 font-medium">{band.label} <span className="text-zinc-600 font-light text-[10px]">{band.range}</span></span>
+                      <div className="flex gap-3 text-[10px]">
                         <span className="text-zinc-500 font-light">SOURCE: <span className="text-zinc-400">{srcPercent}%</span></span>
-                        <span className="text-zinc-500 font-light">NOISE GAIN: <span className="text-[#f97316]">{noisePercent}%</span></span>
+                        <span className="text-zinc-500 font-light">NOISE GAIN: <span className="text-post-accent">{noisePercent}%</span></span>
                       </div>
                     </div>
 
@@ -644,7 +532,7 @@ export function NoiseFossilLab() {
                       {/* Noise filter gain energy bar (FOSSIL NEGATIVE) */}
                       <div className="h-full bg-zinc-950 border border-zinc-900 rounded-sm relative overflow-hidden">
                         <motion.div
-                          className={`h-full rounded-r-sm ${carvingMode === 'negative' ? 'bg-[#f97316]/50' : 'bg-orange-500/50'}`}
+                          className={`h-full rounded-r-sm ${carvingMode === 'negative' ? 'bg-post-accent/50' : 'bg-post-accent/50'}`}
                           style={{ width: `${noisePercent}%` }}
                           transition={{ type: 'spring', stiffness: 200, damping: 20 }}
                         />
@@ -655,31 +543,24 @@ export function NoiseFossilLab() {
               })}
             </div>
 
-            <div className="flex justify-between items-center text-[9px] font-mono text-zinc-500 pt-2 border-t border-zinc-900">
+            <div className="flex justify-between items-center text-[10px] font-mono text-zinc-500 pt-2 border-t border-zinc-900">
               <span className="uppercase tracking-wider">Left: source level per band</span>
               <span className="uppercase tracking-wider">Right: noise band gain</span>
             </div>
-          </div>
+          </Panel>
 
           {/* Interactive Information Panel */}
-          <div className="p-4 bg-zinc-950/40 border border-zinc-900 rounded-sm text-xs font-sans font-light text-zinc-400 leading-relaxed">
-            <div className="flex items-start gap-2.5">
-              <Info className="w-4 h-4 text-[#f97316] shrink-0 mt-0.5" />
-              <div className="space-y-1">
-                <span className="font-mono text-[10px] font-bold text-zinc-300 uppercase tracking-widest block">What you hear</span>
+          <Note title="What you hear">
                 <p>
                   You only hear white noise; the source is analysed but muted. The noise is split by six bandpass filters (Q 2, centred at 120 to 9000 Hz), and the source's level in six analyser regions sets each band's gain, updated once per screen frame with a 20 ms smoothing time constant. The bands are broad and overlap, so carving makes dips in the noise, not silent gaps.
                 </p>
-                <p className="pt-1 select-none text-[10px] font-mono text-[#f97316]">
-                  // Negative turns noise down where the source is loud; positive lets noise through only there, like a simple noise-excited vocoder.
+                <p className="pt-1 select-none text-[10px] font-mono text-post-accent">Negative turns noise down where the source is loud; positive lets noise through only there, like a simple noise-excited vocoder.
                 </p>
-              </div>
-            </div>
-          </div>
+          </Note>
 
         </div>
 
       </div>
-    </div>
+    </Lab>
   );
 }

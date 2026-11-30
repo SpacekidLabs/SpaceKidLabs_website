@@ -1,7 +1,8 @@
 import React, { useState, useEffect, useRef, useMemo } from 'react';
-import { Upload, Play, Square, Volume2, VolumeX, Info, Sliders, Sparkles, Activity } from 'lucide-react';
+import { Upload, Sliders, Sparkles, Activity } from 'lucide-react';
 import { motion } from 'motion/react';
 import { fadeOutAndClose } from '../lib/audio';
+import { Lab, LabHeader, LevelIcon, Note, OptionButton, Panel, PlayButton, Progress, Readout, Slider } from './ui/Lab';
 
 interface ResonatorFreq {
   freq: number;
@@ -502,35 +503,10 @@ export function GranularResonatorLab() {
   startRef.current = startAudio;
 
   return (
-    <div className="border border-zinc-900 bg-black/60 p-6 rounded-sm space-y-6 relative" id="granular-resonator-lab">
-      {/* Visual glowing anchors */}
-      <div className="absolute -top-[1px] -left-[1px] w-4 h-[1px] bg-[#d946ef]" />
-      <div className="absolute -top-[1px] -left-[1px] w-[1px] h-4 bg-[#d946ef]" />
-      <div className="absolute -bottom-[1px] -right-[1px] w-4 h-[1px] bg-[#d946ef]" />
-      <div className="absolute -bottom-[1px] -right-[1px] w-[1px] h-4 bg-[#d946ef]" />
-
-      {/* Header element */}
-      <div className="flex flex-col md:flex-row md:items-center justify-between border-b border-zinc-900 pb-5 gap-3">
-        <div>
-          <span className="font-mono text-[9px] text-[#d946ef] font-bold tracking-widest uppercase">// GRANULAR RESONATOR LAB</span>
-          <h3 className="text-white font-display font-medium text-lg uppercase tracking-wider flex items-center gap-2">
-            Grains Into a Resonator Bank
-          </h3>
-        </div>
-
-        {/* Global Action Button */}
-        <button
-          onClick={() => { isPlaying ? stopAudio() : startAudio(); }}
-          className={`px-5 py-2 font-mono text-xs font-bold tracking-wider border transition-all duration-300 flex items-center justify-center gap-2 rounded-sm ${
-            isPlaying
-              ? 'bg-red-500/15 border-red-500/50 text-red-400 hover:bg-red-500/25 shadow-[0_0_15px_rgba(239,68,68,0.08)]'
-              : 'bg-[#d946ef]/10 border-[#d946ef]/40 text-[#d946ef] hover:bg-[#d946ef]/25 shadow-[0_0_15px_rgba(217,70,239,0.06)]'
-          }`}
-        >
-          {isPlaying ? <Square className="w-3.5 h-3.5 fill-current" /> : <Play className="w-3.5 h-3.5 fill-current" />}
-          {isPlaying ? 'STOP' : 'PLAY'}
-        </button>
-      </div>
+    <Lab id="granular-resonator-lab">
+      <LabHeader eyebrow="Granular resonator lab" title="Grains Into a Resonator Bank">
+        <PlayButton playing={isPlaying} label="Play" onClick={() => { isPlaying ? stopAudio() : startAudio(); }} />
+      </LabHeader>
 
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
         
@@ -538,57 +514,28 @@ export function GranularResonatorLab() {
         <div className="lg:col-span-5 space-y-6">
           
           {/* Signal Selection */}
-          <div className="p-4 bg-zinc-950/60 border border-zinc-900 rounded-sm space-y-4">
-            <span className="text-zinc-500 font-mono text-[10px] tracking-wide block uppercase border-b border-zinc-900 pb-1.5">// Source</span>
+          <Panel title="Source">
             
             <div className="grid grid-cols-2 gap-2">
-              <button
-                onClick={() => handleSourceToggle('vocal')}
-                className={`py-2 px-3 text-left font-mono text-[10px] uppercase border transition-all duration-200 flex items-center gap-2 rounded-sm ${
-                  exciterSource === 'vocal' 
-                    ? 'bg-zinc-900 border-[#d946ef] text-[#d946ef]' 
-                    : 'bg-transparent border-zinc-900 text-zinc-400 hover:border-zinc-800'
-                }`}
-              >
-                <Activity className="w-3 h-3 text-[#d946ef]" />
+              <OptionButton active={exciterSource === 'vocal'} onClick={() => handleSourceToggle('vocal')}>
+                <Activity className="w-3 h-3" />
                 Synth Vowel
-              </button>
+              </OptionButton>
               
-              <button
-                onClick={() => handleSourceToggle('guitar')}
-                className={`py-2 px-3 text-left font-mono text-[10px] uppercase border transition-all duration-200 flex items-center gap-2 rounded-sm ${
-                  exciterSource === 'guitar' 
-                    ? 'bg-zinc-900 border-[#d946ef] text-[#d946ef]' 
-                    : 'bg-transparent border-zinc-900 text-zinc-400 hover:border-zinc-800'
-                }`}
-              >
-                <Sliders className="w-3 h-3 text-[#d946ef]" />
+              <OptionButton active={exciterSource === 'guitar'} onClick={() => handleSourceToggle('guitar')}>
+                <Sliders className="w-3 h-3" />
                 Guitar-like Drone
-              </button>
+              </OptionButton>
 
-              <button
-                onClick={() => handleSourceToggle('field')}
-                className={`py-2 px-3 text-left font-mono text-[10px] uppercase border transition-all duration-200 flex items-center gap-2 rounded-sm ${
-                  exciterSource === 'field' 
-                    ? 'bg-zinc-900 border-[#d946ef] text-[#d946ef]' 
-                    : 'bg-transparent border-zinc-900 text-zinc-400 hover:border-zinc-800'
-                }`}
-              >
-                <Sparkles className="w-3 h-3 text-[#d946ef]" />
+              <OptionButton active={exciterSource === 'field'} onClick={() => handleSourceToggle('field')}>
+                <Sparkles className="w-3 h-3" />
                 Rain
-              </button>
+              </OptionButton>
 
-              <button
-                onClick={() => { fileInputRef.current?.click(); }}
-                className={`py-2 px-3 text-left font-mono text-[10px] uppercase border transition-all duration-200 flex items-center gap-2 rounded-sm ${
-                  exciterSource === 'upload' 
-                    ? 'bg-zinc-900 border-[#d946ef] text-[#d946ef]' 
-                    : 'bg-transparent border-zinc-900 text-zinc-400 hover:border-zinc-800'
-                }`}
-              >
+              <OptionButton active={exciterSource === 'upload'} onClick={() => { fileInputRef.current?.click(); }}>
                 <Upload className="w-3 h-3" />
                 {uploadedAudioBufferRef.current ? 'Upload Another' : 'Upload File'}
-              </button>
+              </OptionButton>
             </div>
 
             <input 
@@ -599,181 +546,75 @@ export function GranularResonatorLab() {
               className="hidden" 
             />
 
-            {uploadProgress !== null && (
-              <div className="space-y-1 pt-1">
-                <div className="flex justify-between text-[9px] font-mono text-zinc-400">
-                  <span>LOADING FILE...</span>
-                  <span>{uploadProgress}%</span>
-                </div>
-                <div className="w-full h-1 bg-zinc-900 rounded-full overflow-hidden">
-                  <div className="h-full bg-[#d946ef] transition-all duration-300" style={{ width: `${uploadProgress}%` }} />
-                </div>
-              </div>
-            )}
+            {uploadProgress !== null && <Progress label="Loading file" value={uploadProgress} />}
 
-            <div className="text-[10px] font-mono text-zinc-400 bg-zinc-950 px-3 py-2 rounded-sm border border-zinc-900 flex justify-between">
-              <span className="text-zinc-500">SOURCE:</span>
-              <span className="text-white truncate max-w-[200px]">{sourceName}</span>
-            </div>
-          </div>
+            <Readout label="Source">{sourceName}</Readout>
+          </Panel>
 
           {/* Granular Parameter Suite */}
-          <div className="p-4 bg-zinc-950/60 border border-zinc-900 rounded-sm space-y-4">
-            <span className="text-zinc-500 font-mono text-[10px] tracking-wide block uppercase border-b border-zinc-900 pb-1.5">// Granular Parameters</span>
+          <Panel title="Granular Parameters">
 
             {/* Slider 1: Position */}
-            <div className="space-y-1.5">
-              <div className="flex justify-between text-[11px] font-mono">
-                <span className="text-zinc-400">GRAIN POSITION</span>
-                <span className="text-[#d946ef] font-bold">{Math.round(grainPosition * 100)}%</span>
-              </div>
-              <input
-                aria-label="Grain position"
-                type="range"
-                min="0.0"
-                max="0.95"
-                step="0.02"
-                value={grainPosition}
-                onChange={(e) => setGrainPosition(Number(e.target.value))}
-                className="w-full accent-[#d946ef] bg-zinc-900 h-1 rounded-sm cursor-pointer"
-              />
-              <span className="text-[9px] text-zinc-650 block leading-tight font-mono">
-                Where in the source each grain starts, as a percentage of its length (0–95%).
-              </span>
-            </div>
+            <Slider
+              label="Grain position"
+              display={`${Math.round(grainPosition * 100)}%`}
+              min={0} max={0.95} step={0.02} value={grainPosition} onValue={setGrainPosition}
+              hint="Where in the source each grain starts, as a percentage of its length (0–95%)."
+            />
 
             {/* Slider 2: Size */}
-            <div className="space-y-1.5">
-              <div className="flex justify-between text-[11px] font-mono">
-                <span className="text-zinc-400">GRAIN SIZE</span>
-                <span className="text-zinc-350">{grainSize} ms</span>
-              </div>
-              <input
-                aria-label="Grain size"
-                type="range"
-                min="40"
-                max="350"
-                step="5"
-                value={grainSize}
-                onChange={(e) => setGrainSize(Number(e.target.value))}
-                className="w-full accent-purple-500 bg-zinc-900 h-1 rounded-sm cursor-pointer"
-              />
-              <span className="text-[9px] text-zinc-650 block leading-tight font-mono">
-                Length of each grain, 40–350 ms, with a short fade in and out.
-              </span>
-            </div>
+            <Slider
+              label="Grain size"
+              display={`${grainSize} ms`}
+              min={40} max={350} step={5} value={grainSize} onValue={setGrainSize}
+              hint="Length of each grain, 40–350 ms, with a short fade in and out."
+            />
 
             {/* Slider 3: Density */}
-            <div className="space-y-1.5">
-              <div className="flex justify-between text-[11px] font-mono">
-                <span className="text-zinc-400">GRAIN DENSITY</span>
-                <span className="text-zinc-350">{grainDensity} grains/s</span>
-              </div>
-              <input
-                aria-label="Grain density"
-                type="range"
-                min="8"
-                max="45"
-                step="1"
-                value={grainDensity}
-                onChange={(e) => setGrainDensity(Number(e.target.value))}
-                className="w-full accent-fuchsia-600 bg-zinc-900 h-1 rounded-sm cursor-pointer"
-              />
-              <span className="text-[9px] text-zinc-650 block leading-tight font-mono">
-                Grains started per second, 8–45.
-              </span>
-            </div>
+            <Slider
+              label="Grain density"
+              display={`${grainDensity} grains/s`}
+              min={8} max={45} step={1} value={grainDensity} onValue={setGrainDensity}
+              hint="Grains started per second, 8–45."
+            />
 
             {/* Slider 4: Pitch rate */}
-            <div className="space-y-1.5">
-              <div className="flex justify-between text-[11px] font-mono">
-                <span className="text-zinc-400">GRAIN PITCH (PLAYBACK RATE)</span>
-                <span className="text-[#d946ef] font-semibold">{grainPitch.toFixed(2)}x</span>
-              </div>
-              <input
-                aria-label="Grain pitch (playback rate)"
-                type="range"
-                min="0.5"
-                max="2.0"
-                step="0.05"
-                value={grainPitch}
-                onChange={(e) => setGrainPitch(Number(e.target.value))}
-                className="w-full accent-[#d946ef] bg-zinc-900 h-1 rounded-sm cursor-pointer"
-              />
-              <span className="text-[9px] text-zinc-650 block leading-tight font-mono">
-                Playback rate of each grain, 0.5–2× (an octave down to an octave up). For an uploaded file it also moves the resonator frequencies.
-              </span>
-            </div>
+            <Slider
+              label="Grain pitch (playback rate)"
+              display={`${grainPitch.toFixed(2)}x`}
+              min={0.5} max={2} step={0.05} value={grainPitch} onValue={setGrainPitch}
+              hint="Playback rate of each grain, 0.5–2× (an octave down to an octave up). For an uploaded file it also moves the resonator frequencies."
+            />
 
-          </div>
+          </Panel>
 
           {/* Resonator feedback parameters */}
-          <div className="p-4 bg-zinc-950/60 border border-zinc-900 rounded-sm space-y-4">
-            <span className="text-zinc-500 font-mono text-[10px] tracking-wide block uppercase border-b border-zinc-900 pb-1.5">// Resonators</span>
+          <Panel title="Resonators">
             
             {/* Resonance Q slider */}
-            <div className="space-y-1.5">
-              <div className="flex justify-between text-[11px] font-mono">
-                <span className="text-zinc-400">RESONATOR Q</span>
-                <span className="text-pink-500 font-bold">{resonanceQ}</span>
-              </div>
-              <input
-                aria-label="Resonator Q"
-                type="range"
-                min="10"
-                max="120"
-                step="2"
-                value={resonanceQ}
-                onChange={(e) => setResonanceQ(Number(e.target.value))}
-                className="w-full accent-[#d946ef] bg-zinc-900 h-1 rounded-sm cursor-pointer"
-              />
-              <span className="text-[9px] text-zinc-650 block leading-tight font-mono">
-                Q of the bandpass resonators, 10–120. Higher Q gives a narrower band and a longer ring.
-              </span>
-            </div>
+            <Slider
+              label="Resonator Q"
+              display={resonanceQ}
+              min={10} max={120} step={2} value={resonanceQ} onValue={setResonanceQ}
+              hint="Q of the bandpass resonators, 10–120. Higher Q gives a narrower band and a longer ring."
+            />
 
             {/* Feedback level slider */}
-            <div className="space-y-1.5">
-              <div className="flex justify-between text-[11px] font-mono">
-                <span className="text-zinc-400">FEEDBACK</span>
-                <span className="text-zinc-350">{Math.round(feedbackLevel * 100)}%</span>
-              </div>
-              <input
-                aria-label="Feedback"
-                type="range"
-                min="0.0"
-                max="0.95"
-                step="0.05"
-                value={feedbackLevel}
-                onChange={(e) => setFeedbackLevel(Number(e.target.value))}
-                className="w-full accent-[#d946ef] bg-zinc-900 h-1 rounded-sm cursor-pointer"
-              />
-              <span className="text-[9px] text-zinc-650 block leading-tight font-mono">
-                Share of each resonator's output fed back into it through a one-period delay, 0–95%; more feedback rings longer.
-              </span>
-            </div>
+            <Slider
+              label="Feedback"
+              display={`${Math.round(feedbackLevel * 100)}%`}
+              min={0} max={0.95} step={0.05} value={feedbackLevel} onValue={setFeedbackLevel}
+              hint="Share of each resonator's output fed back into it through a one-period delay, 0–95%; more feedback rings longer."
+            />
 
             {/* Volume controls */}
-            <div className="space-y-1.5 pt-1">
-              <div className="flex justify-between text-[11px] font-mono">
-                <span className="text-zinc-400">OUTPUT LEVEL</span>
-                <span className="text-zinc-500">{Math.round(volume * 100)}%</span>
-              </div>
-              <div className="flex items-center gap-2">
-                {volume === 0 ? <VolumeX className="w-4 h-4 text-zinc-650" /> : <Volume2 className="w-4 h-4 text-zinc-400" />}
-                <input
-                  aria-label="Output level"
-                  type="range"
-                  min="0"
-                  max="0.4"
-                  step="0.02"
-                  value={volume}
-                  onChange={(e) => setVolume(Number(e.target.value))}
-                  className="w-full accent-zinc-300 bg-zinc-900 h-1 rounded-sm cursor-pointer"
-                />
-              </div>
-            </div>
-          </div>
+            <Slider
+              label="Output level"
+              display={`${Math.round(volume * 100)}%`}
+              min={0} max={0.4} step={0.02} value={volume} onValue={setVolume}
+              icon={<LevelIcon muted={volume === 0} />}
+            />
+          </Panel>
 
         </div>
 
@@ -781,10 +622,7 @@ export function GranularResonatorLab() {
         <div className="lg:col-span-7 space-y-6">
           
           {/* Timeline and Bubbles cloud */}
-          <div className="p-4 bg-zinc-950/50 border border-zinc-900 rounded-sm space-y-3">
-            <span className="text-zinc-500 font-mono text-[10px] tracking-wide block uppercase border-b border-zinc-900 pb-1.5">
-              // Grains (by position in source)
-            </span>
+          <Panel title="Grains (by position in source)" className="space-y-3">
 
             {/* Interactive Timeline scanner display */}
             <div className="h-[120px] bg-black border border-zinc-900 relative overflow-hidden rounded-sm flex items-center justify-center">
@@ -816,31 +654,28 @@ export function GranularResonatorLab() {
 
               {/* Glowing positional scanner cursor */}
               <div 
-                className="absolute top-0 bottom-0 w-[2px] bg-[#d946ef] pointer-events-none" 
+                className="absolute top-0 bottom-0 w-[2px] bg-post-accent pointer-events-none" 
                 style={{ left: `${grainPosition * 100}%` }}
               >
-                <div className="absolute -top-1 -left-1 w-2 h-2 rounded-full bg-white shadow-[0_0_8px_#d946ef]" />
+                <div className="absolute -top-1 -left-1 w-2 h-2 rounded-full bg-white shadow-[0_0_8px] shadow-post-accent" />
               </div>
 
               {/* Guide prompt when empty list */}
               {!isPlaying && (
-                <div className="text-zinc-650 font-mono text-[9px] uppercase tracking-wider text-center pointer-events-none z-10 px-4">
+                <div className="text-zinc-650 font-mono text-[10px] uppercase tracking-wider text-center pointer-events-none z-10 px-4">
                   [ STOPPED // PRESS PLAY TO SEE GRAINS ]
                 </div>
               )}
             </div>
 
-            <div className="flex justify-between items-center text-[9px] font-mono text-zinc-650">
+            <div className="flex justify-between items-center text-[10px] font-mono text-zinc-650">
               <span>START OF SOURCE</span>
               <span>END OF SOURCE</span>
             </div>
-          </div>
+          </Panel>
 
           {/* Tuning Adapting Resonators list */}
-          <div className="p-4 bg-zinc-950/50 border border-zinc-900 rounded-sm space-y-4">
-            <span className="text-zinc-500 font-mono text-[10px] tracking-wide block uppercase border-b border-zinc-900 pb-1.5">
-              // Resonator Frequencies
-            </span>
+          <Panel title="Resonator Frequencies">
 
             {/* Active vibrating strings representation */}
             <div className="space-y-3 pt-1">
@@ -855,7 +690,7 @@ export function GranularResonatorLab() {
                   <div key={harmonic.label} className="space-y-1">
                     <div className="flex justify-between text-[10px] font-mono">
                       <span className="text-zinc-300 font-medium">{harmonic.label}</span>
-                      <span className="text-[#d946ef] font-bold">{harmonic.freq} Hz</span>
+                      <span className="text-post-accent font-bold">{harmonic.freq} Hz</span>
                     </div>
 
                     {/* Elastic wire layout representing resonance */}
@@ -866,7 +701,7 @@ export function GranularResonatorLab() {
                         <path
                           d="M0 5 Q225 5 450 5"
                           fill="none"
-                          stroke={isPulse ? '#d946ef' : '#2e2e2e'}
+                          className={isPulse ? 'stroke-post-accent' : 'stroke-zinc-800'}
                           strokeWidth="1.5"
                         />
                         {isPulse && (
@@ -874,7 +709,7 @@ export function GranularResonatorLab() {
                             key={`swing-${idx}`}
                             d="M0 5 Q225 2 450 5"
                             fill="none"
-                            stroke="#d946ef"
+                            className="stroke-post-accent"
                             strokeWidth="1.5"
                             animate={{
                               d: ["M0 5 Q225 1 450 5", "M0 5 Q225 9 450 5", "M0 5 Q225 5 450 5"]
@@ -893,31 +728,25 @@ export function GranularResonatorLab() {
               })}
             </div>
 
-            <div className="flex justify-between items-center text-[9px] font-mono text-zinc-500 pt-2 border-t border-zinc-900">
-              <span className="uppercase tracking-wider">// Built-in sources: fixed presets</span>
-              <span className="uppercase tracking-wider">Upload: follows grain pitch //</span>
+            <div className="flex justify-between items-center text-[10px] font-mono text-zinc-500 pt-2 border-t border-zinc-900">
+              <span className="uppercase tracking-wider">Built-in sources: fixed presets</span>
+              <span className="uppercase tracking-wider">Upload: follows grain pitch</span>
             </div>
-          </div>
+          </Panel>
 
           {/* Interactive Information Panel */}
-          <div className="p-4 bg-zinc-950/40 border border-zinc-900 rounded-sm text-xs font-sans font-light text-zinc-400 leading-relaxed">
-            <div className="flex items-start gap-2.5">
-              <Info className="w-4 h-4 text-[#d946ef] shrink-0 mt-0.5" />
-              <div className="space-y-1.5">
-                <span className="font-mono text-[10px] font-bold text-zinc-300 uppercase tracking-widest block">How it works</span>
+          <Note title="How it works">
                 <p>
                   The source isn't played directly. It is cut into grains, and each grain is sent in parallel into five or six bandpass resonators with feedback, so what you hear is the resonators ringing, not the grains themselves.
                 </p>
                 <p>
                   The resonator frequencies are presets for each built-in source. For an uploaded file they are 350 Hz times the grain pitch and 1.5, 2, 2.5 and 3 times that. They don't follow the spectrum of the audio.
                 </p>
-              </div>
-            </div>
-          </div>
+          </Note>
 
         </div>
 
       </div>
-    </div>
+    </Lab>
   );
 }

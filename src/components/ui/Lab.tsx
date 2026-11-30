@@ -1,5 +1,5 @@
 import type { ButtonHTMLAttributes, HTMLAttributes, InputHTMLAttributes, ReactNode } from 'react';
-import { Play, Square } from 'lucide-react';
+import { Info, Play, Square, Volume2, VolumeX } from 'lucide-react';
 import { cn } from '../../lib/utils';
 
 /**
@@ -15,6 +15,8 @@ import { cn } from '../../lib/utils';
  *   OptionButton  one on/off button, the same look as a Segmented option
  *   Readout       a "label: value" line
  *   Hint          small grey explanation
+ *   Note          a longer explanation, with a title
+ *   Progress      a labelled progress bar
  *
  * Everything follows the post's accent through the `post-accent` colour token (brand orange outside a post).
  */
@@ -83,7 +85,7 @@ export function Hint({ className, ...rest }: HTMLAttributes<HTMLParagraphElement
 }
 
 /** The track and thumb of a range input. */
-export const rangeClass = 'w-full h-1 rounded-sm bg-zinc-800 accent-post-accent cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed';
+export const rangeClass = 'w-full h-1 rounded-sm bg-zinc-800 scheme-dark accent-post-accent cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed';
 
 type SliderProps = {
   label: string;
@@ -164,4 +166,38 @@ export function Readout({ label, children, className }: { label: ReactNode; chil
       <span className="text-white truncate">{children}</span>
     </div>
   );
+}
+
+/** An explanation at the end of a lab. */
+export function Note({ title, children, className }: { title: ReactNode; children: ReactNode; className?: string }) {
+  return (
+    <div className={cn('flex items-start gap-2.5 p-4 bg-zinc-950/60 border border-zinc-900 rounded-sm', className)}>
+      <Info aria-hidden="true" className="w-4 h-4 text-post-accent shrink-0 mt-0.5" />
+      <div className="space-y-1.5 text-xs font-sans font-light text-zinc-400 leading-relaxed">
+        <span className="block font-mono text-[11px] font-bold text-zinc-300 uppercase tracking-widest">{title}</span>
+        {children}
+      </div>
+    </div>
+  );
+}
+
+/** A progress bar with a label, for loading and rendering. `value` is 0 to 100. */
+export function Progress({ label, value }: { label: ReactNode; value: number }) {
+  return (
+    <div className="space-y-1">
+      <div className="flex justify-between text-[11px] font-mono text-zinc-400">
+        <span>{label}</span>
+        <span>{Math.round(value)}%</span>
+      </div>
+      <div className="w-full h-1 bg-zinc-900 rounded-full overflow-hidden">
+        <div className="h-full bg-post-accent transition-all duration-300" style={{ width: `${value}%` }} />
+      </div>
+    </div>
+  );
+}
+
+/** The speaker icon in front of an output level slider. */
+export function LevelIcon({ muted }: { muted: boolean }) {
+  const Icon = muted ? VolumeX : Volume2;
+  return <Icon aria-hidden="true" className="w-4 h-4 text-zinc-400 shrink-0" />;
 }

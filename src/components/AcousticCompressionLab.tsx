@@ -1,7 +1,8 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { Upload, Play, Square, Volume2, VolumeX, Info, Activity, RefreshCw, Zap } from 'lucide-react';
+import { Upload, Activity, RefreshCw, Zap } from 'lucide-react';
 import { motion } from 'motion/react';
 import { bandBins, fadeOutAndClose, rampGain } from '../lib/audio';
+import { Lab, LabHeader, LevelIcon, Note, OptionButton, Panel, PlayButton, Progress, Readout, Slider } from './ui/Lab';
 
 interface BandConfig {
   freq: number;
@@ -475,35 +476,10 @@ export function AcousticCompressionLab() {
   startRef.current = startAudio;
 
   return (
-    <div className="border border-zinc-900 bg-black/60 p-6 rounded-sm space-y-6 relative" id="acoustic-compression-lab">
-      {/* Decorative corners indicating neon purple/indigo tech deck */}
-      <div className="absolute -top-[1px] -left-[1px] w-4 h-[1px] bg-[#6366f1]" />
-      <div className="absolute -top-[1px] -left-[1px] w-[1px] h-4 bg-[#6366f1]" />
-      <div className="absolute -bottom-[1px] -right-[1px] w-4 h-[1px] bg-[#6366f1]" />
-      <div className="absolute -bottom-[1px] -right-[1px] w-[1px] h-4 bg-[#6366f1]" />
-
-      {/* Header section */}
-      <div className="flex flex-col md:flex-row md:items-center justify-between border-b border-zinc-900 pb-5 gap-3">
-        <div>
-          <span className="font-mono text-[9px] text-[#6366f1] font-bold tracking-widest uppercase">// ACOUSTIC COMPRESSION LAB</span>
-          <h3 className="text-white font-display font-medium text-lg uppercase tracking-wider flex items-center gap-2">
-            Eight-Band Spectral Compressor
-          </h3>
-        </div>
-
-        {/* Global Action Button */}
-        <button
-          onClick={() => { isPlaying ? stopAudio() : startAudio(); }}
-          className={`px-5 py-2 font-mono text-xs font-bold tracking-wider border transition-all duration-300 flex items-center justify-center gap-2 rounded-sm ${
-            isPlaying
-              ? 'bg-red-500/15 border-red-500/50 text-red-400 hover:bg-red-500/25'
-              : 'bg-[#6366f1]/10 border-[#6366f1]/40 text-[#6366f1] hover:bg-[#6366f1]/25 shadow-[0_0_15px_rgba(99,102,241,0.06)]'
-          }`}
-        >
-          {isPlaying ? <Square className="w-3.5 h-3.5 fill-current" /> : <Play className="w-3.5 h-3.5 fill-current" />}
-          {isPlaying ? 'STOP' : 'PLAY'}
-        </button>
-      </div>
+    <Lab id="acoustic-compression-lab">
+      <LabHeader eyebrow="Acoustic compression lab" title="Eight-Band Spectral Compressor">
+        <PlayButton playing={isPlaying} label="Play" onClick={() => { isPlaying ? stopAudio() : startAudio(); }} />
+      </LabHeader>
 
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
         
@@ -511,57 +487,28 @@ export function AcousticCompressionLab() {
         <div className="lg:col-span-5 space-y-6">
           
           {/* Loop Source Selector */}
-          <div className="p-4 bg-zinc-950/60 border border-zinc-900 rounded-sm space-y-4">
-            <span className="text-zinc-500 font-mono text-[10px] tracking-wide block uppercase border-b border-zinc-900 pb-1.5">// Source</span>
+          <Panel title="Source">
             
             <div className="grid grid-cols-2 gap-2">
-              <button
-                onClick={() => handleSourceSelect('melody')}
-                className={`py-2 px-3 text-left font-mono text-[10px] uppercase border transition-all duration-200 flex items-center gap-2 rounded-sm ${
-                  selectedSource === 'melody' 
-                    ? 'bg-zinc-900 border-[#6366f1] text-[#6366f1]' 
-                    : 'bg-transparent border-zinc-900 text-zinc-400 hover:border-zinc-800'
-                }`}
-              >
-                <Activity className="w-3 h-3 text-[#6366f1]" />
+              <OptionButton active={selectedSource === 'melody'} onClick={() => handleSourceSelect('melody')}>
+                <Activity className="w-3 h-3" />
                 Chord Pad
-              </button>
+              </OptionButton>
               
-              <button
-                onClick={() => handleSourceSelect('drumbeat')}
-                className={`py-2 px-3 text-left font-mono text-[10px] uppercase border transition-all duration-200 flex items-center gap-2 rounded-sm ${
-                  selectedSource === 'drumbeat' 
-                    ? 'bg-zinc-900 border-[#6366f1] text-[#6366f1]' 
-                    : 'bg-transparent border-zinc-900 text-zinc-400 hover:border-zinc-800'
-                }`}
-              >
-                <Zap className="w-3 h-3 text-indigo-400" />
+              <OptionButton active={selectedSource === 'drumbeat'} onClick={() => handleSourceSelect('drumbeat')}>
+                <Zap className="w-3 h-3" />
                 Drum Loop
-              </button>
+              </OptionButton>
 
-              <button
-                onClick={() => handleSourceSelect('vocal')}
-                className={`py-2 px-3 text-left font-mono text-[10px] uppercase border transition-all duration-200 flex items-center gap-2 rounded-sm ${
-                  selectedSource === 'vocal' 
-                    ? 'bg-zinc-900 border-[#6366f1] text-[#6366f1]' 
-                    : 'bg-transparent border-zinc-900 text-zinc-400 hover:border-zinc-800'
-                }`}
-              >
-                <RefreshCw className="w-3 h-3 text-indigo-400" />
+              <OptionButton active={selectedSource === 'vocal'} onClick={() => handleSourceSelect('vocal')}>
+                <RefreshCw className="w-3 h-3" />
                 Synth Voice
-              </button>
+              </OptionButton>
 
-              <button
-                onClick={() => { fileInputRef.current?.click(); }}
-                className={`py-2 px-3 text-left font-mono text-[10px] uppercase border transition-all duration-200 flex items-center gap-2 rounded-sm ${
-                  selectedSource === 'upload' 
-                    ? 'bg-zinc-900 border-[#6366f1] text-[#6366f1]' 
-                    : 'bg-transparent border-zinc-900 text-zinc-400 hover:border-zinc-800'
-                }`}
-              >
+              <OptionButton active={selectedSource === 'upload'} onClick={() => { fileInputRef.current?.click(); }}>
                 <Upload className="w-3 h-3" />
                 {uploadedAudioBufferRef.current ? 'Upload Another' : 'Upload File'}
-              </button>
+              </OptionButton>
             </div>
 
             <input 
@@ -572,149 +519,64 @@ export function AcousticCompressionLab() {
               className="hidden" 
             />
 
-            {uploadProgress !== null && (
-              <div className="space-y-1 pt-1">
-                <div className="flex justify-between text-[9px] font-mono text-zinc-400">
-                  <span>DECODING FILE...</span>
-                  <span>{uploadProgress}%</span>
-                </div>
-                <div className="w-full h-1 bg-zinc-900 rounded-full overflow-hidden">
-                  <div className="h-full bg-[#6366f1] transition-all duration-300" style={{ width: `${uploadProgress}%` }} />
-                </div>
-              </div>
-            )}
+            {uploadProgress !== null && <Progress label="Decoding file" value={uploadProgress} />}
 
-            <div className="text-[10px] font-mono text-zinc-400 bg-zinc-950 px-3 py-2 rounded-sm border border-zinc-900 flex justify-between">
-              <span className="text-zinc-500">SOURCE:</span>
-              <span className="text-white truncate max-w-[200px]">{sourceName}</span>
-            </div>
-          </div>
+            <Readout label="Source">{sourceName}</Readout>
+          </Panel>
 
           {/* Decimator Parameters */}
-          <div className="p-4 bg-zinc-950/60 border border-zinc-900 rounded-sm space-y-4">
-            <span className="text-zinc-500 font-mono text-[10px] tracking-wide block uppercase border-b border-zinc-900 pb-1.5">// Parameters</span>
+          <Panel title="Parameters">
 
             {/* Selector: Resynthesis Method */}
             <div className="space-y-1.5">
               <span className="text-zinc-400 font-mono text-[11px] block uppercase">Output Mode</span>
               <div className="grid grid-cols-2 gap-2">
-                <button
-                  onClick={() => setResynthesisMode('filtered')}
-                  className={`py-1.5 text-center font-mono text-[10px] border rounded-sm transition-colors ${
-                    resynthesisMode === 'filtered'
-                      ? 'bg-zinc-900 border-[#6366f1] text-[#6366f1]'
-                      : 'bg-zinc-950 border-zinc-900 text-zinc-500 hover:border-zinc-800'
-                  }`}
-                  title="Plays the original audio through the open bands. Switching mode stops playback."
-                >
+                <OptionButton active={resynthesisMode === 'filtered'} onClick={() => setResynthesisMode('filtered')} title="Plays the original audio through the open bands. Switching mode stops playback.">
                   Filtered
-                </button>
-                <button
-                  onClick={() => setResynthesisMode('sinebank')}
-                  className={`py-1.5 text-center font-mono text-[10px] border rounded-sm transition-colors ${
-                    resynthesisMode === 'sinebank'
-                      ? 'bg-zinc-900 border-[#6366f1] text-[#6366f1]'
-                      : 'bg-zinc-950 border-zinc-900 text-zinc-500 hover:border-zinc-800'
-                  }`}
-                  title="Replaces each band with a sine wave at its centre frequency. Switching mode stops playback."
-                >
+                </OptionButton>
+                <OptionButton active={resynthesisMode === 'sinebank'} onClick={() => setResynthesisMode('sinebank')} title="Replaces each band with a sine wave at its centre frequency. Switching mode stops playback.">
                   Sine Bank
-                </button>
+                </OptionButton>
               </div>
             </div>
 
             {/* Slider 1: Allowed simultaneous bands */}
-            <div className="space-y-1.5">
-              <div className="flex justify-between text-[11px] font-mono">
-                <span className="text-zinc-400">BAND CAP</span>
-                <span className="text-[#6366f1] font-bold">{allowedBands} / 8 bands</span>
-              </div>
-              <input
-                aria-label="Band cap"
-                type="range"
-                min="1"
-                max="8"
-                step="1"
-                value={allowedBands}
-                onChange={(e) => setAllowedBands(Number(e.target.value))}
-                className="w-full accent-[#6366f1] bg-zinc-900 h-1 rounded-sm cursor-pointer"
-              />
-              <span className="text-[9px] text-zinc-650 block leading-tight font-mono">
-                How many of the loudest bands are let through, 1–8; bands below 5% level are muted anyway.
-              </span>
-            </div>
+            <Slider
+              label="Band cap"
+              display={`${allowedBands} / 8 bands`}
+              min={1} max={8} step={1} value={allowedBands} onValue={setAllowedBands}
+              hint="How many of the loudest bands are let through, 1–8; bands below 5% level are muted anyway."
+            />
 
             {/* Slider 2: Envelope Amplitude Quantization Ratio */}
-            <div className="space-y-1.5">
-              <div className="flex justify-between text-[11px] font-mono">
-                <span className="text-zinc-400">AMPLITUDE RESOLUTION</span>
-                <span className="text-indigo-400 font-semibold">{Math.round(compressionRatio * 100)}%</span>
-              </div>
-              <input
-                aria-label="Amplitude resolution"
-                type="range"
-                min="0.0"
-                max="0.95"
-                step="0.05"
-                value={compressionRatio}
-                onChange={(e) => setCompressionRatio(Number(e.target.value))}
-                className="w-full accent-indigo-500 bg-zinc-900 h-1 rounded-sm cursor-pointer"
-              />
-              <span className="text-[9px] text-zinc-650 block leading-tight font-mono">
-                Higher values round band levels to fewer steps (13 at 15%, 2 at 95%; no rounding at 10% or below).
-              </span>
-            </div>
+            <Slider
+              label="Amplitude resolution"
+              display={`${Math.round(compressionRatio * 100)}%`}
+              min={0} max={0.95} step={0.05} value={compressionRatio} onValue={setCompressionRatio}
+              hint="Higher values round band levels to fewer steps (13 at 15%, 2 at 95%; no rounding at 10% or below)."
+            />
 
             {/* Slider 3: Temporal Frame rate Resolution */}
-            <div className="space-y-1.5">
-              <div className="flex justify-between text-[11px] font-mono">
-                <span className="text-zinc-400">UPDATE RATE</span>
-                <span className="text-[#6366f1] font-bold">{(temporalResolution / 1.5).toFixed(1)} Hz</span>
-              </div>
-              <input
-                aria-label="Update rate"
-                type="range"
-                min="1"
-                max="15"
-                step="1"
-                value={temporalResolution}
-                onChange={(e) => setTemporalResolution(Number(e.target.value))}
-                className="w-full accent-[#6366f1] bg-zinc-900 h-1 rounded-sm cursor-pointer"
-              />
-              <span className="text-[9px] text-zinc-650 block leading-tight font-mono">
-                How often band levels are recalculated, from every 1.5 s to every 100 ms; in between they are held.
-              </span>
-            </div>
+            <Slider
+              label="Update rate"
+              display={`${(temporalResolution / 1.5).toFixed(1)} Hz`}
+              min={1} max={15} step={1} value={temporalResolution} onValue={setTemporalResolution}
+              hint="How often band levels are recalculated, from every 1.5 s to every 100 ms; in between they are held."
+            />
 
             {/* Master Gain Volume */}
-            <div className="space-y-1.5 pt-1">
-              <div className="flex justify-between text-[11px] font-mono">
-                <span className="text-zinc-400">OUTPUT LEVEL</span>
-                <span className="text-zinc-500">{Math.round(volume * 100)}%</span>
-              </div>
-              <div className="flex items-center gap-2">
-                {volume === 0 ? <VolumeX className="w-4 h-4 text-zinc-650" /> : <Volume2 className="w-4 h-4 text-zinc-400" />}
-                <input
-                  aria-label="Output level"
-                  type="range"
-                  min="0"
-                  max="0.4"
-                  step="0.02"
-                  value={volume}
-                  onChange={(e) => setVolume(Number(e.target.value))}
-                  className="w-full accent-zinc-300 bg-zinc-900 h-1 rounded-sm cursor-pointer"
-                />
-              </div>
-            </div>
-          </div>
+            <Slider
+              label="Output level"
+              display={`${Math.round(volume * 100)}%`}
+              min={0} max={0.4} step={0.02} value={volume} onValue={setVolume}
+              icon={<LevelIcon muted={volume === 0} />}
+            />
+          </Panel>
         </div>
 
         {/* Visualizer: Right Panel */}
         <div className="lg:col-span-7 space-y-5">
-          <div className="p-4 bg-zinc-950/50 border border-zinc-900 rounded-sm space-y-4">
-            <span className="text-zinc-500 font-mono text-[10px] tracking-wide block uppercase border-b border-zinc-900 pb-1.5">
-              // BAND LEVELS: INPUT AND OUTPUT
-            </span>
+          <Panel title="Band levels: input and output">
 
             {/* Matrix comparison blocks */}
             <div className="space-y-4">
@@ -727,17 +589,17 @@ export function AcousticCompressionLab() {
                 const compressedPercent = Math.round(compressedLvl * 100);
 
                 return (
-                  <div key={band.label} className={`space-y-1.5 transition-opacity duration-200 ${isApproved ? 'opacity-100' : 'opacity-35'}`}>
+                  <div key={band.label} className={`space-y-1.5 transition-opacity duration-200 ${isApproved ? 'opacity-100' : 'opacity-60'}`}>
                     {/* Channel tags */}
                     <div className="flex justify-between items-center text-[10px] font-mono">
                       <div className="flex items-center gap-1.5">
-                        <div className={`w-1.5 h-1.5 rounded-full ${isApproved ? 'bg-[#6366f1]' : 'bg-zinc-800'}`} />
+                        <div className={`w-1.5 h-1.5 rounded-full ${isApproved ? 'bg-post-accent' : 'bg-zinc-800'}`} />
                         <span className={`${isApproved ? 'text-zinc-200' : 'text-zinc-500'} font-medium`}>{band.label}</span>
                       </div>
                       
-                      <div className="flex gap-4 text-[9px] text-zinc-500">
+                      <div className="flex gap-4 text-[10px] text-zinc-500">
                         <span>IN: <strong className="font-normal text-zinc-400">{rawPercent}%</strong></span>
-                        <span>OUT: <strong className="font-normal text-indigo-400">{compressedPercent}%</strong></span>
+                        <span>OUT: <strong className="font-normal text-post-accent">{compressedPercent}%</strong></span>
                       </div>
                     </div>
 
@@ -745,19 +607,19 @@ export function AcousticCompressionLab() {
                     <div className="relative h-3.5 bg-zinc-950 border border-zinc-900 rounded-sm overflow-hidden flex items-center justify-between">
                       {/* Original spectral value tracking (Dashed thin backdrop) */}
                       <div 
-                        className="absolute left-0 top-0 bottom-0 bg-zinc-900/80 border-r border-[#6366f1]/20 transition-all duration-100" 
+                        className="absolute left-0 top-0 bottom-0 bg-zinc-900/80 border-r border-post-accent/20 transition-all duration-100" 
                         style={{ width: `${rawPercent}%` }} 
                       />
 
                       {/* Decimated Compressed output value (Colored block) */}
                       <motion.div 
-                        className={`h-full absolute left-0 top-0 bottom-0 ${resynthesisMode === 'sinebank' ? 'bg-gradient-to-r from-violet-600 to-indigo-500' : 'bg-gradient-to-r from-[#6366f1] to-blue-500'} opacity-75`}
+                        className="h-full absolute left-0 top-0 bottom-0 bg-gradient-to-r from-post-accent/60 to-post-accent opacity-75"
                         style={{ width: `${compressedPercent}%` }}
                         transition={{ type: 'spring', stiffness: 220, damping: 25 }}
                       />
 
                       {/* Indicator tag label layer */}
-                      <span className="absolute right-2 font-mono text-[8px] text-zinc-650 leading-none">
+                      <span className="absolute right-2 font-mono text-[10px] text-zinc-400 leading-none">
                         {isApproved ? 'OPEN' : 'MUTED'}
                       </span>
                     </div>
@@ -766,31 +628,25 @@ export function AcousticCompressionLab() {
               })}
             </div>
 
-            <div className="flex justify-between items-center text-[9px] font-mono text-zinc-500 pt-2 border-t border-zinc-900">
-              <span className="uppercase tracking-wider">// Grey bar: input level</span>
-              <span className="uppercase tracking-wider">Coloured bar: level let through //</span>
+            <div className="flex justify-between items-center text-[10px] font-mono text-zinc-500 pt-2 border-t border-zinc-900">
+              <span className="uppercase tracking-wider">Grey bar: input level</span>
+              <span className="uppercase tracking-wider">Coloured bar: level let through</span>
             </div>
-          </div>
+          </Panel>
 
           {/* Extra conceptual guide section */}
-          <div className="p-4 bg-zinc-950/40 border border-zinc-900 rounded-sm text-xs font-sans font-light text-zinc-400 leading-relaxed">
-            <div className="flex items-start gap-2.5">
-              <Info className="w-4 h-4 text-[#6366f1] shrink-0 mt-0.5" />
-              <div className="space-y-1.5">
-                <span className="font-mono text-[10px] font-bold text-zinc-300 uppercase tracking-widest block">How this differs from a normal compressor</span>
+          <Note title="How this differs from a normal compressor">
                 <p>
                   A normal compressor turns the signal down when it goes over a threshold, which reduces dynamic range. This one reduces spectral detail instead: it measures the level in eight bands, lets only the loudest few through, rounds their levels to a few steps and holds them between updates. Make-up gain rises as fewer bands are allowed, so the output stays at roughly the same loudness.
                 </p>
                 <p>
                   With tight settings the sound is reduced to a few fixed bands switching on and off, closer to a crude channel vocoder than to the original, though the rhythm of the input still comes through.
                 </p>
-              </div>
-            </div>
-          </div>
+          </Note>
 
         </div>
 
       </div>
-    </div>
+    </Lab>
   );
 }

@@ -1,8 +1,8 @@
 import { useEffect, useRef, useState } from 'react';
-import { Hand, Volume2, VolumeX } from 'lucide-react';
+import { Hand } from 'lucide-react';
 import { fadeOutAndClose } from '../lib/audio';
 import workletUrl from './doublePendulum.worklet.js?url&no-inline';
-import { ActionButton, Hint, Lab, LabHeader, Panel, Readout, Slider } from './ui/Lab';
+import { ActionButton, Hint, Lab, LabHeader, LevelIcon, Panel, Readout, Slider } from './ui/Lab';
 
 const EARTH = 9.81;
 /** Pixels per rod in the drawing. */
@@ -166,7 +166,7 @@ export function DoublePendulum() {
             <Slider
               label="Output level"
               display={`${Math.round(volume * 100)}%`}
-              icon={volume === 0 ? <VolumeX aria-hidden="true" className="w-4 h-4 text-zinc-500 shrink-0" /> : <Volume2 aria-hidden="true" className="w-4 h-4 text-zinc-400 shrink-0" />}
+              icon={<LevelIcon muted={volume === 0} />}
               min={0} max={1} step={0.02} value={volume} onValue={setVolume}
             />
           </Panel>
