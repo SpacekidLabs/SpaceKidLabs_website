@@ -1,5 +1,6 @@
 import { useState, useEffect, useRef } from 'react';
-import { Volume2, Sliders, Play, Waves, Zap, Cpu, Filter, Activity, Info, Sparkles } from 'lucide-react';
+import { Volume2, Sliders, Play, Waves, Zap, Cpu, Filter, Activity, Info } from 'lucide-react';
+import { ActionButton, Lab, LabHeader, optionClass, Panel, Slider, Segmented } from './ui/Lab';
 
 type ExcitationType = 'noise' | 'sine' | 'click' | 'saw';
 type NonlinearType = 'none' | 'tanh' | 'cubic' | 'diode';
@@ -299,97 +300,76 @@ export function WaveguidePlayground() {
   };
 
   return (
-    <div className="border border-zinc-800 bg-[#0c0c0e] p-5 md:p-8 rounded-sm relative overflow-hidden mt-8">
-      {/* Background ambient neon styling */}
-      <div className="absolute top-0 right-0 left-0 h-[2px] bg-gradient-to-r from-transparent via-brand-orange/30 to-transparent" />
+    <Lab id="waveguide-lab">
+      <LabHeader eyebrow="Karplus-Strong string" title="Pluck a Delay Line">
+        <span className="font-mono text-[10px] text-zinc-500 uppercase tracking-wider">Click a block for details</span>
+      </LabHeader>
 
-      {/* 1. INTERACTIVE DSP FLOWCHART / ARCHITECTURE SCHEMATIC */}
-      <div className="mb-8">
-        <div className="flex items-center justify-between mb-3 border-b border-zinc-900 pb-2">
-          <span className="font-mono text-[9px] uppercase tracking-widest text-brand-orange flex items-center gap-1.5">
-            <Sparkles className="w-3.5 h-3.5" /> Karplus-Strong block diagram
-          </span>
-          <span className="font-mono text-[8px] text-zinc-500 uppercase tracking-widest hidden sm:inline">
-            Click a block for details
-          </span>
-        </div>
-
+      <div>
         {/* Diagram Nodes container */}
-        <div className="relative bg-black/60 border border-zinc-900 rounded-sm p-5 flex flex-col md:flex-row items-center justify-between gap-6 overflow-hidden md:h-36">
+        <div className="relative bg-black/60 border border-zinc-900 rounded-sm p-5 flex flex-col md:flex-row md:items-stretch justify-between gap-4 overflow-hidden">
           
           {/* Node: Excitation */}
           <button 
             onClick={() => setActiveNode('excitation')}
-            className={`flex-1 w-full md:w-auto relative border p-3 rounded-sm transition-all text-left ${
-              activeNode === 'excitation' 
-                ? 'border-brand-orange/80 bg-brand-orange/10 shadow-[0_0_12px_rgba(255,170,0,0.15)]' 
-                : 'border-zinc-900 bg-zinc-950/40 hover:border-zinc-600'
-            }`}
+            aria-pressed={activeNode === 'excitation'}
+            className={optionClass(activeNode === 'excitation', 'flex-1 w-full md:w-auto relative block p-3 text-left')}
           >
-            <div className={`absolute top-0 right-0 h-1 w-8 rounded-r-sm ${isPlucking ? 'bg-amber-400 animate-ping' : ''}`} />
+            <div className={`absolute top-0 right-0 h-1 w-8 ${isPlucking ? 'bg-post-accent animate-ping' : ''}`} />
             <div className="flex items-center gap-2 mb-1">
-              <Zap className={`w-3.5 h-3.5 ${activeNode === 'excitation' ? 'text-brand-orange' : 'text-zinc-500'}`} />
-              <span className="font-mono text-[9.5px] uppercase tracking-wider text-white font-semibold">1. Excitation</span>
+              <Zap className={`w-3.5 h-3.5 ${activeNode === 'excitation' ? 'text-post-accent' : 'text-zinc-500'}`} />
+              <span className="font-mono text-[10px] uppercase tracking-wider text-white font-semibold">1. Excitation</span>
             </div>
-            <p className="font-mono text-[8px] text-zinc-500 capitalize">{excitationType} burst</p>
+            <p className="font-mono text-[10px] text-zinc-500 capitalize">{excitationType} burst</p>
           </button>
 
           {/* Connection Vector Arrow */}
-          <div className="hidden md:flex items-center text-zinc-700 select-none">→</div >
+          <div className="hidden md:flex items-center text-zinc-500 select-none">→</div >
 
           {/* Node: Delay Line */}
           <button 
             onClick={() => setActiveNode('delay')}
-            className={`flex-1 w-full md:w-auto relative border p-3 rounded-sm transition-all text-left ${
-              activeNode === 'delay' 
-                ? 'border-brand-orange/80 bg-brand-orange/10 shadow-[0_0_12px_rgba(255,170,0,0.15)]' 
-                : 'border-zinc-900 bg-zinc-950/40 hover:border-zinc-600'
-            }`}
+            aria-pressed={activeNode === 'delay'}
+            className={optionClass(activeNode === 'delay', 'flex-1 w-full md:w-auto relative block p-3 text-left')}
           >
             <div className="flex items-center gap-2 mb-1">
-              <Cpu className={`w-3.5 h-3.5 ${activeNode === 'delay' ? 'text-brand-orange' : 'text-zinc-500'}`} />
-              <span className="font-mono text-[9.5px] uppercase tracking-wider text-white font-semibold">2. Delay line</span>
+              <Cpu className={`w-3.5 h-3.5 ${activeNode === 'delay' ? 'text-post-accent' : 'text-zinc-500'}`} />
+              <span className="font-mono text-[10px] uppercase tracking-wider text-white font-semibold">2. Delay line</span>
             </div>
-            <p className="font-mono text-[8px] text-zinc-500">{Math.floor(44100 / pitch)} samples at 44.1 kHz</p>
+            <p className="font-mono text-[10px] text-zinc-500">{Math.floor(44100 / pitch)} samples at 44.1 kHz</p>
           </button>
 
           {/* Connection Vector Arrow */}
-          <div className="hidden md:flex items-center text-zinc-700 select-none">→</div >
+          <div className="hidden md:flex items-center text-zinc-500 select-none">→</div >
 
           {/* Node: Lowpass Filter */}
           <button 
             onClick={() => setActiveNode('filter')}
-            className={`flex-1 w-full md:w-auto relative border p-3 rounded-sm transition-all text-left ${
-              activeNode === 'filter' 
-                ? 'border-brand-orange/80 bg-brand-orange/10 shadow-[0_0_12px_rgba(255,170,0,0.15)]' 
-                : 'border-zinc-900 bg-zinc-950/40 hover:border-zinc-600'
-            }`}
+            aria-pressed={activeNode === 'filter'}
+            className={optionClass(activeNode === 'filter', 'flex-1 w-full md:w-auto relative block p-3 text-left')}
           >
             <div className="flex items-center gap-2 mb-1">
-              <Filter className={`w-3.5 h-3.5 ${activeNode === 'filter' ? 'text-brand-orange' : 'text-zinc-500'}`} />
-              <span className="font-mono text-[9.5px] uppercase tracking-wider text-white font-semibold">3. Low-pass + loss</span>
+              <Filter className={`w-3.5 h-3.5 ${activeNode === 'filter' ? 'text-post-accent' : 'text-zinc-500'}`} />
+              <span className="font-mono text-[10px] uppercase tracking-wider text-white font-semibold">3. Low-pass + loss</span>
             </div>
-            <p className="font-mono text-[8px] text-zinc-500">Feedback: {(damping * 100).toFixed(1)}% per pass</p>
+            <p className="font-mono text-[10px] text-zinc-500">Feedback: {(damping * 100).toFixed(1)}% per pass</p>
           </button>
 
           {/* Connection Vector Arrow */}
-          <div className="hidden md:flex items-center text-zinc-700 select-none">→</div >
+          <div className="hidden md:flex items-center text-zinc-500 select-none">→</div >
 
           {/* Node: Nonlinear saturator feedback loop */}
           <button 
             onClick={() => setActiveNode('shaper')}
-            className={`flex-1 w-full md:w-auto relative border p-3 rounded-sm transition-all text-left ${
-              activeNode === 'shaper' 
-                ? 'border-brand-orange/80 bg-brand-orange/10 shadow-[0_0_12px_rgba(255,170,0,0.15)]' 
-                : 'border-zinc-900 bg-zinc-950/40 hover:border-zinc-600'
-            }`}
+            aria-pressed={activeNode === 'shaper'}
+            className={optionClass(activeNode === 'shaper', 'flex-1 w-full md:w-auto relative block p-3 text-left')}
           >
-            <div className={`absolute left-0 bottom-0 top-0 w-0.5 rounded-l-sm bg-[#00ffcc]`} style={{ height: `${nonLinDrive * 100}%` }} />
+            <div className={`absolute left-0 bottom-0 top-0 w-0.5 bg-post-accent`} style={{ height: `${nonLinDrive * 100}%` }} />
             <div className="flex items-center gap-2 mb-1">
-              <Activity className={`w-3.5 h-3.5 ${activeNode === 'shaper' ? 'text-brand-orange' : 'text-zinc-400'}`} />
-              <span className="font-mono text-[9.5px] uppercase tracking-wider text-white font-semibold">4. Saturator</span>
+              <Activity className={`w-3.5 h-3.5 ${activeNode === 'shaper' ? 'text-post-accent' : 'text-zinc-400'}`} />
+              <span className="font-mono text-[10px] uppercase tracking-wider text-white font-semibold">4. Saturator</span>
             </div>
-            <p className="font-mono text-[8px] text-zinc-500 capitalize">Curve: {nonlinearType}</p>
+            <p className="font-mono text-[10px] text-zinc-500 capitalize">Curve: {nonlinearType}</p>
           </button>
 
         </div>
@@ -397,9 +377,9 @@ export function WaveguidePlayground() {
 
       {/* 2. LIVE SECTOR: MATH DETAILS FROM CLICKED NODE (DYNAMIC GLOSSARY) */}
       {activeNode && (
-        <div className="bg-[#111116] border border-zinc-900 p-4 rounded-sm mb-8 relative overflow-hidden transition-all duration-300">
+        <div className="bg-zinc-950/60 border border-zinc-900 p-4 rounded-sm relative overflow-hidden transition-all duration-300">
           <div className="flex items-start gap-3.5">
-            <div className="p-2 bg-brand-orange/10 border border-brand-orange/20 text-brand-orange rounded-sm mt-0.5">
+            <div className="p-2 bg-post-accent/10 border border-post-accent/20 text-post-accent rounded-sm mt-0.5">
               <Info className="w-4 h-4" />
             </div>
             <div className="flex-1 space-y-1">
@@ -407,7 +387,7 @@ export function WaveguidePlayground() {
                 <h3 className="text-white font-mono text-[11px] uppercase tracking-wider font-bold">
                   {nodeInfo[activeNode].title}
                 </h3>
-                <code className="text-[#00ffcc] font-mono text-[10px] bg-black/40 px-2 py-0.5 border border-zinc-900 leading-none">
+                <code className="text-post-accent font-mono text-[10px] bg-black/40 px-2 py-0.5 border border-zinc-900 leading-none">
                   {nodeInfo[activeNode].formula}
                 </code>
               </div>
@@ -423,14 +403,14 @@ export function WaveguidePlayground() {
       <div className="flex flex-col lg:flex-row gap-8 items-stretch">
         
         {/* Visualizer & Pluck Stage */}
-        <div className="flex-1 flex flex-col justify-between min-h-[225px]">
+        <div className="flex-1 flex flex-col">
           <div>
             <div className="flex items-center justify-between mb-4">
-              <span className="font-mono text-[9px] uppercase tracking-widest text-brand-orange flex items-center gap-1.5 bg-brand-orange/10 px-2.5 py-0.5 rounded-sm border border-brand-orange/20">
+              <span className="font-mono text-[10px] uppercase tracking-widest text-post-accent flex items-center gap-1.5 bg-post-accent/10 px-2.5 py-0.5 rounded-sm border border-post-accent/20">
                 <Waves className="w-3.5 h-3.5" /> String
               </span>
-              <span className="font-mono text-[9px] text-zinc-500 uppercase tracking-tight">
-                MONO · 2 S PER PLUCK
+              <span className="font-mono text-[10px] text-zinc-500 uppercase tracking-tight">
+                Mono, 2 s per pluck
               </span>
             </div>
 
@@ -450,139 +430,73 @@ export function WaveguidePlayground() {
           </div>
 
           <div className="flex items-center justify-between pt-4 border-t border-zinc-900 mt-4">
-            <button
-              onClick={handlePluck}
-              className={`px-6 py-2.5 bg-brand-orange/10 hover:bg-brand-orange text-brand-orange hover:text-black font-mono text-xs font-bold uppercase tracking-widest border border-brand-orange/30 hover:border-brand-orange transition-all flex items-center gap-2 rounded-sm ${
-                isPlucking ? 'scale-95 bg-brand-orange text-black' : ''
-              }`}
-            >
-              <Play className="w-4 h-4 fill-current" /> Pluck String
-            </button>
-            <div className="font-mono text-[9px] text-zinc-500 flex items-center gap-2 uppercase">
+            <ActionButton onClick={handlePluck} className={isPlucking ? 'bg-post-accent/30' : undefined}>
+              <Play aria-hidden="true" className="w-4 h-4 fill-current" /> Pluck string
+            </ActionButton>
+            <div className="font-mono text-[10px] text-zinc-500 flex items-center gap-2 uppercase">
               <Volume2 className="w-3.5 h-3.5 text-zinc-650" /> Animation is illustrative
             </div>
           </div>
         </div>
 
         {/* Physics Control Sliders */}
-        <div className="w-full lg:w-[320px] bg-black/40 border border-zinc-900 p-5 flex flex-col justify-between rounded-sm">
-          <div className="space-y-6">
-            <div className="flex items-center gap-2 border-b border-zinc-900 pb-2">
-              <Sliders className="w-3.5 h-3.5 text-brand-orange" />
-              <span className="font-mono text-[10px] text-white uppercase tracking-widest">String controls</span>
-            </div>
+        <Panel title="String controls" className="w-full lg:w-[320px] shrink-0">
+          <div className="space-y-5">
 
             {/* Parameter: Excitation profile selector */}
-            <div className="space-y-2">
-              <label className="font-mono text-xs text-zinc-400 block mb-1">1. Excitation</label>
-              <div className="grid grid-cols-4 gap-1.5">
-                {(['noise', 'sine', 'click', 'saw'] as ExcitationType[]).map((type) => (
-                  <button
-                    key={type}
-                    onClick={() => setExcitationType(type)}
-                    className={`font-mono text-[9px] uppercase py-1 border rounded-sm transition-all ${
-                      excitationType === type 
-                        ? 'border-brand-orange text-brand-orange bg-brand-orange/10' 
-                        : 'border-zinc-900 text-zinc-500 hover:text-white'
-                    }`}
-                  >
-                    {type}
-                  </button>
-                ))}
-              </div>
-            </div>
+            <Segmented
+              label="1. Excitation"
+              value={excitationType}
+              options={(['noise', 'sine', 'click', 'saw'] as ExcitationType[]).map(value => ({ value, label: value }))}
+              onChange={setExcitationType}
+              className="grid-cols-4 gap-1.5"
+              optionClassName="px-1 uppercase"
+            />
 
             {/* Slider 1: Pitch (String Length) */}
-            <div className="space-y-1.5">
-              <div className="flex justify-between font-mono text-xs text-zinc-400">
-                <span>2. Pitch (delay length)</span>
-                <span className="text-brand-orange font-semibold">{pitch} Hz</span>
-              </div>
-              <input
-                aria-label="Pitch (delay length)"
-                type="range"
-                min="110" // A2
-                max="660" // E5
-                step="5"
-                value={pitch}
-                onChange={(e) => setPitch(Number(e.target.value))}
-                className="w-full h-1 bg-zinc-850 rounded-sm appearance-none cursor-pointer accent-brand-orange"
-              />
-              <div className="flex justify-between font-mono text-[8px] text-zinc-600">
-                <span>110 Hz [LONGER DELAY]</span>
-                <span>660 Hz [SHORTER DELAY]</span>
-              </div>
-            </div>
+            <Slider
+              label="2. Pitch (delay length)"
+              display={`${pitch} Hz`}
+              min={110} max={660} step={5} value={pitch} onValue={setPitch}
+              hint="110 Hz (longer delay) to 660 Hz (shorter delay)"
+            />
 
             {/* Slider 2: Damping (Reflection loss / Materials) */}
-            <div className="space-y-1.5">
-              <div className="flex justify-between font-mono text-xs text-zinc-400">
-                <span>3. Feedback per pass</span>
-                <span className="text-[#00ffcc] font-semibold">{(damping * 100).toFixed(2)}%</span>
-              </div>
-              <input
-                aria-label="Feedback per pass"
-                type="range"
-                min="0.950"
-                max="0.999"
-                step="0.001"
-                value={damping}
-                onChange={(e) => setDamping(Number(e.target.value))}
-                className="w-full h-1 bg-zinc-850 rounded-sm appearance-none cursor-pointer accent-[#00ffcc]"
-              />
-              <div className="flex justify-between font-mono text-[8px] text-zinc-600">
-                <span>95% [SHORT DECAY]</span>
-                <span>99.9% [LONG DECAY]</span>
-              </div>
-            </div>
+            <Slider
+              label="3. Feedback per pass"
+              display={`${(damping * 100).toFixed(2)}%`}
+              min={0.95} max={0.999} step={0.001} value={damping} onValue={setDamping}
+              hint="95% (short decay) to 99.9% (long decay)"
+            />
 
             {/* Parameter: Nonlinear Saturation Model */}
             <div className="space-y-2 pt-2 border-t border-zinc-900">
-              <label className="font-mono text-xs text-zinc-400 block mb-1">4. Saturator in the loop</label>
-              <div className="grid grid-cols-4 gap-1.5 mb-2">
-                {(['none', 'tanh', 'cubic', 'diode'] as NonlinearType[]).map((type) => (
-                  <button
-                    key={type}
-                    onClick={() => setNonlinearType(type)}
-                    className={`font-mono text-[9px] uppercase py-1 border rounded-sm transition-all ${
-                      nonlinearType === type 
-                        ? 'border-[#00ffcc] text-[#00ffcc] bg-[#00ffcc]/10' 
-                        : 'border-zinc-900 text-zinc-500 hover:text-white'
-                    }`}
-                  >
-                    {type}
-                  </button>
-                ))}
-              </div>
+              <Segmented
+                label="4. Saturator in the loop"
+                value={nonlinearType}
+                options={(['none', 'tanh', 'cubic', 'diode'] as NonlinearType[]).map(value => ({ value, label: value }))}
+                onChange={setNonlinearType}
+                className="grid-cols-4 gap-1.5"
+                optionClassName="px-1 uppercase"
+              />
 
               {nonlinearType !== 'none' && (
-                <div className="space-y-1.5 pt-1">
-                  <div className="flex justify-between font-mono text-xs text-zinc-400">
-                    <span className="text-zinc-500">Drive</span>
-                    <span className="text-[#00ffcc]">{(nonLinDrive * 100).toFixed(0)}%</span>
-                  </div>
-                  <input
-                    aria-label="Saturator drive"
-                    type="range"
-                    min="0"
-                    max="1.0"
-                    step="0.02"
-                    value={nonLinDrive}
-                    onChange={(e) => setNonLinDrive(Number(e.target.value))}
-                    className="w-full h-1 bg-zinc-850 rounded-sm appearance-none cursor-pointer accent-[#00ffcc]"
-                  />
-                </div>
+                <Slider
+                  label="Drive" aria-label="Saturator drive"
+                  display={`${(nonLinDrive * 100).toFixed(0)}%`}
+                  min={0} max={1} step={0.02} value={nonLinDrive} onValue={setNonLinDrive}
+                />
               )}
             </div>
           </div>
 
           <div className="pt-4 border-t border-zinc-900 mt-6 text-[10px] font-mono text-zinc-500 leading-normal">
-            <span className="text-brand-orange font-bold block mb-0.5">[TRY]</span>
+            <span className="text-post-accent font-bold block mb-0.5">Try</span>
             <span className="text-zinc-350">Noise</span> with the <span className="text-zinc-350">diode</span> saturator at about 90% drive gives a grittier pluck with added even harmonics.
           </div>
-        </div>
+        </Panel>
         
       </div>
-    </div>
+    </Lab>
   );
 }

@@ -1,6 +1,6 @@
 import { useState, useRef, useEffect } from 'react';
-
-import { Volume2, Square, Clock, Music, RotateCw, Database, Sparkles } from 'lucide-react';
+import { Lab, LabHeader, Panel, PlayButton, Slider } from './ui/Lab';
+import { fieldClass, labelClass } from './ui/Field';
 
 export function MusicalCalculators() {
   const [bpm, setBpm] = useState<number>(120);
@@ -187,55 +187,26 @@ export function MusicalCalculators() {
   };
 
   return (
-    <div className="border border-zinc-900 bg-[#070708] p-5 rounded-sm relative overflow-hidden space-y-8" id="musical-calculators">
-      {/* Glow band top */}
-      <div className="absolute top-0 left-0 right-0 h-[2px] bg-gradient-to-r from-[#00ffbb] via-[#00aaff] to-[#0055ff]" />
-
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-zinc-900 pb-5">
-        <div>
-          <span className="font-mono text-[9px] text-[#00ffbb] uppercase tracking-wider font-semibold flex items-center gap-1.5 mb-1">
-            <Sparkles className="w-3 h-3 text-[#00ffbb]" /> STUDIO CALCULATORS
-          </span>
-          <h3 className="text-xl font-display font-medium text-white tracking-tight">
-            Utility Rack
-          </h3>
-          <p className="text-xs text-zinc-500 font-sans font-light mt-0.5">
-            Delay times from a tempo, notes to frequencies, the pitch change from resampling to a new tempo, and uncompressed file sizes.
-          </p>
-        </div>
-      </div>
+    <Lab id="musical-calculators">
+      <LabHeader eyebrow="Studio calculators" title="Utility Rack" />
+      <p className="text-sm text-zinc-400 font-sans font-light">
+        Delay times from a tempo, notes to frequencies, the pitch change from resampling to a new tempo, and uncompressed file sizes.
+      </p>
 
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
         
         {/* LEFT COLUMN: delay and reverb calculator */}
         <div className="lg:col-span-6 space-y-6">
-          <div className="p-4 bg-black/40 border border-zinc-900 rounded-sm relative">
-            <div className="absolute top-2 right-3 font-mono text-[8px] text-zinc-650 flex items-center gap-1.5">
-              <Clock className="w-3 h-3 text-cyan-400" /> 60000 / BPM
-            </div>
+          <Panel title="Delay Times from Tempo" right="60000 / BPM">
 
-            <h4 className="font-mono text-xs font-bold text-white uppercase tracking-wider mb-4 flex items-center gap-2">
-              <span className="w-1.5 h-1.5 bg-cyan-400 rounded-full" />
-              Delay Times from Tempo
-            </h4>
-
-            <div className="space-y-4 mb-5">
+            <div className="space-y-4">
               <div className="flex items-center gap-4">
-                <div className="flex-1">
-                  <div className="flex justify-between text-[10px] text-zinc-500 font-mono uppercase mb-2">
-                    <span>Tempo (BPM)</span>
-                    <span className="text-white font-bold">{bpm} BPM</span>
-                  </div>
-                  <input
-                    aria-label="Project Tempo (BPM)"
-                    type="range"
-                    min="40"
-                    max="220"
-                    value={bpm}
-                    onChange={(e) => setBpm(parseInt(e.target.value))}
-                    className="w-full h-1 bg-zinc-900 accent-[#00aaff] cursor-pointer rounded-sm"
-                  />
-                </div>
+                <Slider
+                  label="Tempo (BPM)"
+                  display={`${bpm} BPM`}
+                  min={40} max={220} value={bpm} onValue={setBpm}
+                  className="flex-1"
+                />
                 <input
                   aria-label="Project Tempo (BPM)"
                   type="number"
@@ -243,14 +214,14 @@ export function MusicalCalculators() {
                   max="220"
                   value={bpm}
                   onChange={(e) => setBpm(Math.max(40, Math.min(250, parseInt(e.target.value) || 120)))}
-                  className="w-16 bg-black border border-zinc-900 p-2 font-mono text-xs text-center text-[#00aaff] focus:border-[#00aaff] focus:outline-none"
+                  className={fieldClass('sm', 'w-20 font-mono text-xs text-center')}
                 />
               </div>
             </div>
 
             {/* Delay subdiv grid */}
             <div className="space-y-1.5">
-              <div className="grid grid-cols-3 text-zinc-600 font-mono text-[9px] uppercase tracking-wider border-b border-zinc-900 pb-1 mb-1 px-1">
+              <div className="grid grid-cols-3 text-zinc-600 font-mono text-[10px] uppercase tracking-wider border-b border-zinc-900 pb-1 mb-1 px-1">
                 <span>Value</span>
                 <span className="text-right">Delay Time</span>
                 <span className="text-right">Rate (1 / time)</span>
@@ -264,10 +235,10 @@ export function MusicalCalculators() {
                   return (
                     <div 
                       key={idx} 
-                      className="grid grid-cols-3 text-zinc-350 font-mono text-[10px] p-1.5 bg-[#0a0a0c]/80 hover:bg-zinc-900 border border-zinc-900 hover:border-zinc-800 transition-all rounded-sm px-2"
+                      className="grid grid-cols-3 text-zinc-350 font-mono text-[10px] p-1.5 bg-black/60 hover:bg-zinc-900 border border-zinc-900 hover:border-zinc-800 transition-all rounded-sm px-2"
                     >
                       <span className="text-zinc-500 group-hover:text-zinc-300 font-sans">{tap.name}</span>
-                      <span className="text-right text-cyan-400 font-bold">{ms.toFixed(1)} ms</span>
+                      <span className="text-right text-post-accent font-bold">{ms.toFixed(1)} ms</span>
                       <span className="text-right text-zinc-500">{hz.toFixed(2)} Hz</span>
                     </div>
                   );
@@ -276,112 +247,65 @@ export function MusicalCalculators() {
             </div>
 
             {/* Pre-delay tips */}
-            <div className="mt-4 p-3 bg-cyan-950/5 border border-cyan-500/[0.08] rounded-sm">
-              <div className="text-[10px] text-cyan-300 font-mono font-bold uppercase mb-1">
+            <div className="p-3 bg-black/60 border border-zinc-900 rounded-sm">
+              <div className="text-[11px] text-zinc-300 font-mono font-bold uppercase mb-1">
                 Reverb pre-delay
               </div>
-              <p className="text-[10.5px] text-zinc-500 leading-normal font-sans font-light">
+              <p className="text-[11px] text-zinc-500 leading-normal font-sans font-light">
                 A tempo-synced pre-delay lets the start of a vocal sound before the reverb comes in. At {bpm} BPM, a 1/64 note is <strong className="text-white">{(calcDelayTime(1/16)).toFixed(1)} ms</strong> and a 1/256 note is <strong className="text-white">{(calcDelayTime(1/64)).toFixed(1)} ms</strong>.
               </p>
             </div>
-          </div>
+          </Panel>
         </div>
 
         {/* RIGHT COLUMN: pitch converting & stretch calculators */}
         <div className="lg:col-span-6 space-y-6">
           
           {/* Note Pitch to Freq mapping */}
-          <div className="p-4 bg-black/40 border border-zinc-900 rounded-sm relative">
-            <div className="absolute top-2 right-3 font-mono text-[8px] text-zinc-650 flex items-center gap-1.5">
-              <Music className="w-3 h-3 text-emerald-400" /> A4 = 440 HZ
-            </div>
+          <Panel title="Note and Frequency" right="A4 = 440 HZ">
 
-            <h4 className="font-mono text-xs font-bold text-white uppercase tracking-wider mb-4 flex items-center gap-2">
-              <span className="w-1.5 h-1.5 bg-emerald-400 rounded-full" />
-              Note and Frequency
-            </h4>
-
-            <div className="grid grid-cols-2 gap-4 mb-4">
+            <div className="grid grid-cols-2 gap-4">
               <div>
-                <label className="block text-[9px] text-zinc-500 font-mono uppercase mb-1">Frequency (Hz)</label>
+                <span className={labelClass("sm")}>Frequency (Hz)</span>
                 <input
                   aria-label="Frequency (Hz)"
                   type="text"
                   value={freqInput}
                   onChange={(e) => handleFreqChange(e.target.value)}
-                  className="w-full bg-black border border-zinc-900 p-2 font-mono text-xs text-center text-emerald-400 focus:border-emerald-400 focus:outline-none"
+                  className={fieldClass('sm', 'font-mono text-xs')}
                 />
               </div>
               <div>
-                <label className="block text-[9px] text-zinc-500 font-mono uppercase mb-1">Nearest Note</label>
-                <div className="w-full bg-[#0a0a0c] border border-zinc-900 p-2 font-mono text-xs text-center text-white font-bold select-none">
+                <span className={labelClass("sm")}>Nearest Note</span>
+                <div className={fieldClass('sm', 'font-mono text-xs font-bold')}>
                   {pitchName} {centsDeviation !== 0 ? `(${centsDeviation > 0 ? '+' : ''}${centsDeviation.toFixed(1)}¢)` : ''}
                 </div>
               </div>
             </div>
 
-            <div className="space-y-3 mb-4">
-              <div>
-                <div className="flex justify-between text-[10px] text-zinc-500 font-mono uppercase mb-1">
-                  <span>MIDI NOTE</span>
-                  <span className="text-[#00ffbb] font-bold">MIDI {midiNoteVal} ({NOTE_NAMES[midiNoteVal % 12]}{Math.floor(midiNoteVal/12) - 1})</span>
-                </div>
-                <input
-                  aria-label="MIDI note"
-                  type="range"
-                  min="21"
-                  max="108"
-                  value={midiNoteVal}
-                  onChange={(e) => handleMidiChange(parseInt(e.target.value))}
-                  className="w-full h-1 bg-zinc-900 accent-[#00ffbb] cursor-pointer rounded-sm"
-                />
-                <div className="flex justify-between font-mono text-[8px] text-zinc-600 px-1 mt-1">
-                  <span>A0 (lowest piano key)</span>
-                  <span>Middle C (C4)</span>
-                  <span>C8 (highest piano key)</span>
-                </div>
-              </div>
+            <div className="space-y-3">
+              <Slider
+                label="MIDI note"
+                display={`MIDI ${midiNoteVal} (${NOTE_NAMES[midiNoteVal % 12]}${Math.floor(midiNoteVal / 12) - 1})`}
+                min={21} max={108} value={midiNoteVal} onValue={handleMidiChange}
+                hint="A0 to C8, the range of a piano; 60 is middle C (C4)"
+              />
             </div>
 
             {/* Live synth preview button */}
-            <button
-              onClick={toggleSound}
-              className={`w-full py-2.5 font-mono text-[10px] uppercase font-bold tracking-wider rounded-sm transition-all flex items-center justify-center gap-1.5 select-none cursor-pointer border ${
-                isPlaying 
-                  ? 'border-red-500/30 bg-red-950/20 text-red-400 hover:bg-red-950/40' 
-                  : 'border-emerald-500/20 bg-emerald-950/10 text-emerald-400 hover:bg-emerald-950/20'
-              }`}
-            >
-              {isPlaying ? (
-                <>
-                  <Square className="w-3.5 h-3.5 fill-current" /> Stop Tone
-                </>
-              ) : (
-                <>
-                  <Volume2 className="w-3.5 h-3.5" /> Play Sine Tone
-                </>
-              )}
-            </button>
-          </div>
+            <PlayButton playing={isPlaying} label="Play sine tone" stopLabel="Stop tone" className="w-full" onClick={toggleSound} />
+          </Panel>
 
           {/* Time stretch / Sample rate resample pitch shift */}
-          <div className="p-4 bg-black/40 border border-zinc-900 rounded-sm relative">
-            <div className="absolute top-2 right-3 font-mono text-[8px] text-zinc-650 flex items-center gap-1.5">
-              <RotateCw className="w-3 h-3 text-brand-orange" /> 12 × LOG2(RATIO)
-            </div>
-
-            <h4 className="font-mono text-xs font-bold text-white uppercase tracking-wider mb-4 flex items-center gap-2">
-              <span className="w-1.5 h-1.5 bg-brand-orange rounded-full" />
-              Resample to a New Tempo
-            </h4>
+          <Panel title="Resample to a New Tempo" right="12 × LOG2(RATIO)">
 
             <p className="text-[10px] text-zinc-500 leading-normal mb-4 font-sans font-light">
               Changing a sample's tempo by changing its playback speed, as a tape machine or a sampler without time-stretch does, also changes its pitch. Enter the sample's tempo and the project tempo to get the playback speed and the resulting pitch shift.
             </p>
 
-            <div className="grid grid-cols-2 gap-4 mb-4">
+            <div className="grid grid-cols-2 gap-4">
               <div>
-                <label className="block text-[9px] text-zinc-500 font-mono uppercase mb-1">Sample BPM</label>
+                <span className={labelClass("sm")}>Sample BPM</span>
                 <input
                   aria-label="Sample BPM"
                   type="number"
@@ -389,11 +313,11 @@ export function MusicalCalculators() {
                   max="300"
                   value={origBpm}
                   onChange={(e) => setOrigBpm(Math.max(30, parseInt(e.target.value) || 120))}
-                  className="w-full bg-black border border-zinc-900 p-2 font-mono text-xs text-center text-brand-orange focus:border-brand-orange focus:outline-none"
+                  className={fieldClass('sm', 'font-mono text-xs')}
                 />
               </div>
               <div>
-                <label className="block text-[9px] text-zinc-500 font-mono uppercase mb-1">Project BPM</label>
+                <span className={labelClass("sm")}>Project BPM</span>
                 <input
                   aria-label="Project BPM"
                   type="number"
@@ -401,43 +325,35 @@ export function MusicalCalculators() {
                   max="300"
                   value={targetBpm}
                   onChange={(e) => setTargetBpm(Math.max(30, parseInt(e.target.value) || 140))}
-                  className="w-full bg-black border border-zinc-900 p-2 font-mono text-xs text-center text-brand-orange focus:border-brand-orange focus:outline-none"
+                  className={fieldClass('sm', 'font-mono text-xs')}
                 />
               </div>
             </div>
 
-            <div className="bg-[#0a0a0c] border border-zinc-900 p-3 rounded-sm font-mono text-[10.5px] space-y-2 text-zinc-400">
+            <div className="bg-black/60 border border-zinc-900 p-3 rounded-sm font-mono text-[11px] space-y-2 text-zinc-400">
               <div className="flex justify-between border-b border-zinc-900 pb-1.5">
                 <span>Playback speed:</span>
                 <span className="text-white font-bold">{percentRatio.toFixed(1)}%</span>
               </div>
               <div className="flex justify-between border-b border-zinc-900 pb-1.5">
                 <span>Pitch shift:</span>
-                <span className="text-brand-orange font-bold">
+                <span className="text-post-accent font-bold">
                   {semitoneShift >= 0 ? '+' : ''}{semitoneShift.toFixed(2)} semitones
                 </span>
               </div>
-              <div className="flex justify-between text-[9px] text-zinc-550 pt-0.5">
+              <div className="flex justify-between text-[10px] text-zinc-500 pt-0.5">
                 <span>In cents:</span>
                 <span>{centsShift >= 0 ? '+' : ''}{centsShift.toFixed(0)}¢</span>
               </div>
             </div>
-          </div>
+          </Panel>
 
           {/* Sample Sizing data calculator */}
-          <div className="p-4 bg-black/40 border border-zinc-900 rounded-sm relative">
-            <div className="absolute top-2 right-3 font-mono text-[8px] text-zinc-650 flex items-center gap-1.5">
-              <Database className="w-3 h-3 text-blue-400" /> PCM
-            </div>
+          <Panel title="Uncompressed File Size" right="PCM">
 
-            <h4 className="font-mono text-xs font-bold text-white uppercase tracking-wider mb-4 flex items-center gap-2">
-              <span className="w-1.5 h-1.5 bg-blue-400 rounded-full" />
-              Uncompressed File Size
-            </h4>
-
-            <div className="grid grid-cols-2 gap-4 mb-4">
+            <div className="grid grid-cols-2 gap-4">
               <div>
-                <label className="block text-[9px] text-zinc-500 font-mono uppercase mb-1">Duration (Min:Sec)</label>
+                <span className={labelClass("sm")}>Duration (Min:Sec)</span>
                 <div className="flex gap-1.5">
                   <input
                     aria-label="Duration minutes"
@@ -446,7 +362,7 @@ export function MusicalCalculators() {
                     placeholder="Min"
                     value={durationMin}
                     onChange={(e) => setDurationMin(Math.max(0, parseInt(e.target.value) || 0))}
-                    className="w-full bg-black border border-zinc-900 p-2 font-mono text-xs text-center text-blue-400 focus:border-blue-400 focus:outline-none"
+                    className={fieldClass('sm', 'font-mono text-xs')}
                   />
                   <input
                     aria-label="Duration seconds"
@@ -456,17 +372,17 @@ export function MusicalCalculators() {
                     placeholder="Sec"
                     value={durationSec}
                     onChange={(e) => setDurationSec(Math.max(0, Math.min(59, parseInt(e.target.value) || 0)))}
-                    className="w-full bg-black border border-zinc-900 p-2 font-mono text-xs text-center text-blue-400 focus:border-blue-400 focus:outline-none"
+                    className={fieldClass('sm', 'font-mono text-xs')}
                   />
                 </div>
               </div>
 
               <div>
-                <label className="block text-[9px] text-zinc-500 font-mono uppercase mb-1">Sample Rate</label>
+                <span className={labelClass("sm")}>Sample Rate</span>
                 <select aria-label="Sample rate"
                   value={sampleRate}
                   onChange={(e) => setSampleRate(parseInt(e.target.value))}
-                  className="w-full bg-black border border-zinc-900 text-white p-2 font-mono text-xs focus:ring-0 focus:outline-none cursor-pointer"
+                  className={fieldClass('sm', 'font-mono text-xs')}
                 >
                   <option value={44100}>44.1 kHz (CD)</option>
                   <option value={48000}>48 kHz (video)</option>
@@ -476,13 +392,13 @@ export function MusicalCalculators() {
               </div>
             </div>
 
-            <div className="grid grid-cols-2 gap-4 mb-4">
+            <div className="grid grid-cols-2 gap-4">
               <div>
-                <label className="block text-[9px] text-zinc-500 font-mono uppercase mb-1">Bit Depth</label>
+                <span className={labelClass("sm")}>Bit Depth</span>
                 <select aria-label="Bit depth"
                   value={bitDepth}
                   onChange={(e) => setBitDepth(parseInt(e.target.value))}
-                  className="w-full bg-black border border-zinc-900 text-white p-2 font-mono text-xs focus:ring-0 focus:outline-none cursor-pointer"
+                  className={fieldClass('sm', 'font-mono text-xs')}
                 >
                   <option value={16}>16-bit integer</option>
                   <option value={24}>24-bit integer</option>
@@ -491,11 +407,11 @@ export function MusicalCalculators() {
               </div>
 
               <div>
-                <label className="block text-[9px] text-zinc-500 font-mono uppercase mb-1">Channels</label>
+                <span className={labelClass("sm")}>Channels</span>
                 <select aria-label="Channels"
                   value={channels}
                   onChange={(e) => setChannels(parseInt(e.target.value))}
-                  className="w-full bg-black border border-zinc-900 text-white p-2 font-mono text-xs focus:ring-0 focus:outline-none cursor-pointer"
+                  className={fieldClass('sm', 'font-mono text-xs')}
                 >
                   <option value={1}>1 (mono)</option>
                   <option value={2}>2 (stereo)</option>
@@ -503,14 +419,14 @@ export function MusicalCalculators() {
               </div>
             </div>
 
-            <div className="p-3 bg-blue-950/10 border border-blue-500/20 text-center font-mono">
+            <div className="p-3 bg-black/60 border border-zinc-900 rounded-sm text-center font-mono">
               <span className="text-[10px] text-zinc-500 uppercase block">Audio data, without file header:</span>
               <span className="text-lg text-white font-bold tracking-tight">{getFileSizeMB()} MiB</span>
             </div>
-          </div>
+          </Panel>
 
         </div>
       </div>
-    </div>
+    </Lab>
   );
 }

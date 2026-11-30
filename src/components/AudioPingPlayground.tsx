@@ -1,5 +1,6 @@
 import React, { useRef, useEffect, useState } from 'react';
-import { Play, Volume2, Sparkles, Activity } from 'lucide-react';
+import { Play, Activity } from 'lucide-react';
+import { ActionButton, Lab, LabHeader, LevelIcon, optionClass, Slider } from './ui/Lab';
 
 export function AudioPingPlayground() {
   const [isPlaying, setIsPlaying] = useState<string | null>(null);
@@ -420,54 +421,34 @@ export function AudioPingPlayground() {
   };
 
   const modes = [
-    { name: 'Filter', desc: 'Band-pass at 330 Hz, Q 95', color: '#0ea5e9' },
-    { name: 'Delay', desc: '20 ms feedback delay (50 Hz)', color: '#10b981' },
-    { name: 'Reverb', desc: '4 feedback delays, 33–83 ms', color: '#8b5cf6' },
-    { name: 'Flanger', desc: 'Delay swept from 8 to 0.6 ms', color: '#f59e0b' },
-    { name: 'Phaser', desc: '4 all-pass, 2.5 kHz to 150 Hz', color: '#ec4899' },
-    { name: 'Ring Mod', desc: 'Click times a 390 Hz sine', color: '#ef4444' },
-    { name: 'Frequency Shifter', desc: 'Plays an FM tone, no shifter', color: '#06b6d4' },
-    { name: 'Resonator', desc: '4 band-pass, 196–608 Hz', color: '#eab308' },
+    { name: 'Filter', desc: 'Band-pass at 330 Hz, Q 95' },
+    { name: 'Delay', desc: '20 ms feedback delay (50 Hz)' },
+    { name: 'Reverb', desc: '4 feedback delays, 33–83 ms' },
+    { name: 'Flanger', desc: 'Delay swept from 8 to 0.6 ms' },
+    { name: 'Phaser', desc: '4 all-pass, 2.5 kHz to 150 Hz' },
+    { name: 'Ring Mod', desc: 'Click times a 390 Hz sine' },
+    { name: 'Frequency Shifter', desc: 'Plays an FM tone, no shifter' },
+    { name: 'Resonator', desc: '4 band-pass, 196–608 Hz' },
   ];
 
   return (
-    <div className="bg-zinc-950 border border-zinc-900 rounded-sm p-4 md:p-6 space-y-6">
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-zinc-900 pb-4">
-        <div>
-          <h3 className="font-display font-medium text-white text-sm uppercase tracking-wider flex items-center gap-2">
-            <Sparkles className="h-4 w-4 text-[#38bdf8]" />
-            Pinging Lab
-          </h3>
-          <p className="text-zinc-400 text-xs font-sans font-light mt-1">
-            Each button sends a 2 ms noise click into a small Web Audio version of that effect so you hear it ring. The Frequency Shifter button plays a short FM tone instead.
-          </p>
-        </div>
-
-        {/* Master Controls */}
-        <div className="flex items-center gap-3">
-          <button 
-            onClick={() => setIsMuted(prev => !prev)}
-            className="p-1.5 rounded-sm bg-zinc-900 border border-zinc-800 text-zinc-400 hover:text-white transition-colors"
-            title={isMuted ? 'Unmute' : 'Mute'}
-          >
-            <Volume2 className={`h-4 w-4 ${isMuted ? 'line-through text-red-400' : ''}`} />
-          </button>
-          
-          <div className="flex items-center gap-2">
-            <span className="font-mono text-[9px] text-zinc-500 uppercase">Gain</span>
-            <input 
-              aria-label="Gain"
-              type="range" 
-              min="0" 
-              max="1" 
-              step="0.05" 
-              value={volume}
-              onChange={(e) => setVolume(parseFloat(e.target.value))}
-              className="w-20 accent-[#38bdf8] bg-zinc-900 cursor-pointer h-1 rounded-sm"
-            />
-          </div>
-        </div>
-      </div>
+    <Lab id="pinging-lab">
+      <LabHeader eyebrow="Pinging lab" title="Click Into Effects">
+        <button
+          type="button"
+          onClick={() => setIsMuted(prev => !prev)}
+          aria-pressed={isMuted}
+          aria-label={isMuted ? 'Unmute' : 'Mute'}
+          title={isMuted ? 'Unmute' : 'Mute'}
+          className={optionClass(false, isMuted ? 'text-red-400' : undefined)}
+        >
+          <LevelIcon muted={isMuted} />
+        </button>
+        <Slider label="Gain" display={`${Math.round(volume * 100)}%`} min={0} max={1} step={0.05} value={volume} onValue={setVolume} className="w-32" />
+      </LabHeader>
+      <p className="text-zinc-400 text-sm font-sans font-light">
+        Each button sends a 2 ms noise click into a small Web Audio version of that effect so you hear it ring. The Frequency Shifter button plays a short FM tone instead.
+      </p>
 
       {/* Visualizer Canvas & Indicator */}
       <div className="relative border border-zinc-900 bg-black/50 rounded-sm overflow-hidden h-28 flex items-center justify-center">
@@ -484,17 +465,14 @@ export function AudioPingPlayground() {
             <p className="text-xs text-zinc-400 font-sans font-light leading-relaxed mb-2">
               The browser starts audio only after a click. This button starts it and pings the filter.
             </p>
-            <button 
-              onClick={() => { initAudio(); handlePing('Filter'); }}
-              className="inline-flex items-center gap-1.5 px-3 py-1 font-mono text-[10px] text-[#38bdf8] bg-[#38bdf8]/10 hover:bg-[#38bdf8]/20 border border-[#38bdf8]/35 rounded-sm transition-all uppercase"
-            >
-              <Play className="h-3 w-3 fill-current" /> Start Audio
-            </button>
+            <ActionButton className="px-3 py-1.5" onClick={() => { initAudio(); handlePing('Filter'); }}>
+              <Play aria-hidden="true" className="h-3 w-3 fill-current" /> Start audio
+            </ActionButton>
           </div>
         )}
 
         {audioEnabled && (
-          <div className="absolute top-2 right-2 flex items-center gap-1 px-1.5 py-0.5 bg-[#38bdf8]/10 border border-[#38bdf8]/20 rounded-sm font-mono text-[8px] text-[#38bdf8]">
+          <div className="absolute top-2 right-2 flex items-center gap-1 px-1.5 py-0.5 bg-post-accent/10 border border-post-accent/20 rounded-sm font-mono text-[10px] text-post-accent">
             <Activity className="h-2.5 w-2.5 animate-pulse" /> WAVEFORM
           </div>
         )}
@@ -508,23 +486,14 @@ export function AudioPingPlayground() {
             <button
               key={m.name}
               onClick={() => handlePing(m.name)}
-              className={`text-left p-3 rounded-sm border transition-all flex flex-col justify-between h-[82px] relative group overflow-hidden ${
-                isActive 
-                  ? 'bg-[#38bdf8]/10 border-[#38bdf8]' 
-                  : 'bg-zinc-950/40 border-zinc-900 hover:border-zinc-800'
-              }`}
+              className={optionClass(isActive, 'flex-col items-stretch justify-between p-3 h-[82px] text-left group')}
             >
-              {/* Corner indicator */}
-              <div 
-                className="absolute top-0 right-0 w-1.5 h-1.5 transition-all duration-300" 
-                style={{ backgroundColor: m.color }}
-              />
-
+              
               <div>
-                <span className="font-mono text-[9px] text-zinc-500 uppercase block tracking-wider group-hover:text-zinc-400 transition-colors">
-                  {m.name === 'Frequency Shifter' ? '// FM TONE' : '// PING'}
+                <span className="font-mono text-[10px] text-zinc-500 uppercase block tracking-wider group-hover:text-zinc-400 transition-colors">
+                  {m.name === 'Frequency Shifter' ? 'FM tone' : 'Ping'}
                 </span>
-                <span className="font-sans font-medium text-xs text-white block mt-0.5 group-hover:text-[#38bdf8] transition-colors">
+                <span className="font-sans font-medium text-xs text-white block mt-0.5 group-hover:text-post-accent transition-colors">
                   {m.name}
                 </span>
               </div>
@@ -537,6 +506,6 @@ export function AudioPingPlayground() {
         })}
       </div>
 
-    </div>
+    </Lab>
   );
 }
