@@ -10,12 +10,14 @@ It's a React + Vite single-page app served by a small Express server. Many pages
 
 | Route | What's there |
 | --- | --- |
-| `/` | Landing page with projects and releases |
+| `/` | One-line intro, a feed of the newest work, music and the contact form |
 | `/archive` | Research archive, filtered by type, topic and search (`?type=lab&tag=dsp-algorithms&q=resonator`); each post (`/archive/:slug`) has its own interactive lab |
-| `/waveset-quantizer` | Waveset Quantizer tool |
+| `/tools` | Every plugin and app; each released one has a page (`/tools/databend`, `/tools/waveset-quantizer`, …) |
+| `/sketches` | Unfinished demos and ideas |
 | `/samples` | Sample pack browser with audio previews |
-| `/download` | Downloads |
-| `/services` | Services |
+| `/services` | Services (linked from the footer) |
+
+What belongs in each section: [docs/SITE.md](docs/SITE.md).
 
 ## Getting started
 

@@ -1,6 +1,6 @@
 /**
  * Reads the latest DATABEND release from GitHub (SpacekidLabs/data-bend) and writes it to
- * src/data/databend-release.json, which the /download page reads at build time.
+ * src/data/databend-release.json, which /tools/databend reads at build time.
  *
  *   npx tsx scripts/fetch-databend-release.ts
  *

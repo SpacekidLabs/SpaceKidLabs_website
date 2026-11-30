@@ -1,5 +1,5 @@
 /**
- * DATABEND download info for /download.
+ * DATABEND download info for /tools/databend.
  *
  * databend-release.json is refreshed from the latest GitHub release of SpacekidLabs/data-bend at the start of
  * every build (scripts/fetch-databend-release.ts). Until that repo has a release, it holds the old Google

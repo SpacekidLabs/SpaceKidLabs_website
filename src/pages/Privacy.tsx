@@ -105,7 +105,7 @@ export function PrivacyPage() {
 
           <Section title="Questions">
             <p>
-              Ask anything through the <Link className={ext} to="/#contact">contact form</Link>.
+              Ask anything through the <a className={ext} href="/#contact">contact form</a>.
             </p>
           </Section>
         </div>

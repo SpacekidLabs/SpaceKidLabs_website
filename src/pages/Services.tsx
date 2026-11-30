@@ -252,9 +252,9 @@ export function ServicesPage() {
             </div>
             <div className="grid gap-4 md:grid-cols-3">
               {[
-                { to: '/download', title: 'DATABEND', text: 'An offline audio destroyer for glitch, noise and sound design.' },
-                { to: '/waveset-quantizer', title: 'Waveset Quantizer', text: 'Clusters the cycles of a sound and rebuilds it from the averages. Runs in the browser.' },
-                { to: '/archive', title: 'Archive labs', text: 'Interactive Web Audio experiments that go with the archive posts.' },
+                { to: '/tools/databend', title: 'DATABEND', text: 'An offline audio destroyer for glitch, noise and sound design.' },
+                { to: '/tools/waveset-quantizer', title: 'Waveset Quantizer', text: 'Clusters the cycles of a sound and rebuilds it from the averages. Runs in the browser.' },
+                { to: '/archive?type=lab', title: 'Archive labs', text: 'Interactive Web Audio experiments that go with the archive posts.' },
               ].map(t => (
                 <Link
                   key={t.to}

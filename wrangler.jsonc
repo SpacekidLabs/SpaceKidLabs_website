@@ -6,8 +6,8 @@
   "compatibility_date": "2026-11-01",
 
   // The pre-rendered site (npm run build:site). Cloudflare serves these files directly, free and without
-  // running the Worker: /download serves download.html, and unknown URLs get 404.html with a 404 status.
-  // Cache headers are in public/_headers.
+  // running the Worker: /samples serves samples.html, and unknown URLs get 404.html with a 404 status.
+  // Cache headers are in public/_headers, redirects in public/_redirects.
   "assets": {
     "directory": "./dist",
     "html_handling": "auto-trailing-slash",

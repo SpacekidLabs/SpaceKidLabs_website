@@ -70,7 +70,23 @@ function fillTemplate(template: string, page: PageInfo, appHtml: string): string
   html = setMeta(html, 'property', 'og:url', url);
   html = setMeta(html, 'name', 'twitter:title', page.title);
   html = setMeta(html, 'name', 'twitter:description', page.description);
-  return html;
+  return html.replace('</head>', () => `  ${structuredData(page)}\n  </head>`);
+}
+
+/** Structured data for search engines (schema.org): the site on the home page, where the page sits on the others. */
+function structuredData(page: PageInfo): string {
+  const data = page.path === '/'
+    ? { '@context': 'https://schema.org', '@type': 'WebSite', name: SITE_NAME, url: `${SITE_URL}/`, description: page.description }
+    : {
+        '@context': 'https://schema.org',
+        '@type': 'BreadcrumbList',
+        itemListElement: page.path.slice(1).split('/').map((_, i, parts) => {
+          const path = `/${parts.slice(0, i + 1).join('/')}`;
+          const title = i === parts.length - 1 ? page.title : STATIC_PAGES.find(p => p.path === path)?.title;
+          return { '@type': 'ListItem', position: i + 1, name: title?.replace(` — ${SITE_NAME}`, ''), item: SITE_URL + path };
+        }),
+      };
+  return `<script type="application/ld+json">${JSON.stringify(data).replace(/</g, '\\u003c')}</script>`;
 }
 
 /** RFC 822 date for RSS, at noon UTC so the day doesn't shift in any time zone. */

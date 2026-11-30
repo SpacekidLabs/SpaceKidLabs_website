@@ -31,11 +31,12 @@ To deploy by hand from your Mac instead: `npx wrangler login` once, then `npm ru
 | `wrangler.jsonc` | Worker name, static files, 404 handling, email binding, custom domain |
 | `worker/index.ts` | The Worker: `POST /api/contact` emails the message, `/api/dev/*` is the dev dashboard (`worker/dev.ts`). Every other URL is a static file and never runs the Worker |
 | `public/_headers` | Cache rules (copied into `dist/`): built JS/CSS for a year, audio and favicons for a week, RSS content type |
+| `public/_redirects` | Moved pages (`/download` → `/tools/databend`, `/waveset-quantizer` → `/tools/waveset-quantizer`), as 301s. Add a line when a page moves, and a `<Navigate>` route in `src/App.tsx` for links inside the app |
 | `scripts/prerender.ts` | Writes `dist/<page>.html` for each page, and `dist/404.html` (the empty app) for everything else |
 
 How URLs are served (`assets` in `wrangler.jsonc`):
 
-- `/download` serves `dist/download.html`, `/archive/wavesets` serves `dist/archive/wavesets.html`.
+- `/tools/databend` serves `dist/tools/databend.html`, `/archive/wavesets` serves `dist/archive/wavesets.html`.
 - Any other URL gets `dist/404.html` with a real **404** status. The React app then shows the 404 page.
 - `/api/*` goes to the Worker.
 

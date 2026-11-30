@@ -1,0 +1,61 @@
+import type { CSSProperties } from 'react';
+import { useParams } from 'react-router-dom';
+import { ExternalLink } from 'lucide-react';
+import { Layout } from '../components/Layout';
+import { BackToTools, ToolPosts } from '../components/ToolPosts';
+import { ToolPreview } from '../components/ToolPreview';
+import { accentVar, ButtonLink } from '../components/ui/Button';
+import { Eyebrow, PageTitle } from '../components/ui/Heading';
+import { Page } from '../components/ui/Page';
+import { TOOLS, type Tool } from '../data/tools';
+import { formatDay } from '../lib/formatDay';
+import { usePageTitle } from '../lib/usePageTitle';
+import { NotFoundPage } from './NotFound';
+
+/** /tools/<slug> for tools that run on their own site. DATABEND and the Waveset Quantizer have their own pages. */
+export function ToolPage() {
+  const { slug } = useParams<{ slug: string }>();
+  const tool = TOOLS.find(t => t.slug === slug);
+  return tool ? <ToolDetails key={tool.slug} tool={tool} /> : <NotFoundPage />;
+}
+
+function ToolDetails({ tool }: { key?: string; tool: Tool }) {
+  usePageTitle(tool.title);
+  const { release } = tool;
+  return (
+    <Layout>
+      <Page style={{ '--post-accent': accentVar(tool.accent) } as CSSProperties}>
+        <BackToTools />
+        <header className="mb-10">
+          <Eyebrow className="mb-4">// {tool.subtitle}</Eyebrow>
+          <PageTitle className="mb-4 text-post-accent">{tool.title}</PageTitle>
+          <p className="text-xl text-zinc-100 font-light">{tool.hook}</p>
+          {release && (
+            <p className="mt-4 font-mono text-xs text-zinc-500">
+              v{release.version}{release.date && ` · released ${formatDay(release.date)}`}
+            </p>
+          )}
+        </header>
+
+        <ToolPreview slug={tool.slug} />
+
+        <p className="mt-10 text-lg text-zinc-400 font-light leading-relaxed max-w-3xl">{tool.description}</p>
+        <ul className="mt-6 grid grid-cols-1 gap-3 sm:grid-cols-2">
+          {tool.features.map(f => (
+            <li key={f} className="flex items-start gap-2">
+              <span aria-hidden="true" className="font-mono text-sm leading-none mt-0.5 text-post-accent">+</span>
+              <span className="font-mono text-xs text-zinc-400 uppercase tracking-wide">{f}</span>
+            </li>
+          ))}
+        </ul>
+
+        <div className="mt-10 flex flex-wrap items-center gap-x-6 gap-y-4">
+          {tool.appUrl && <ButtonLink href={tool.appUrl}>Open {tool.title} <ExternalLink className="w-4 h-4" aria-hidden="true" /></ButtonLink>}
+          {release && <ButtonLink href={release.url} variant="quiet">Release notes on GitHub</ButtonLink>}
+        </div>
+
+        <ToolPosts slug={tool.slug} />
+      </Page>
+    </Layout>
+  );
+}

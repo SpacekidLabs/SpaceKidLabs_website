@@ -1,34 +1,48 @@
+import { useEffect } from 'react';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { ContactForm } from '../components/ContactForm';
 import { Layout } from '../components/Layout';
-import { usePageTitle } from '../lib/usePageTitle';
-import { ProjectList } from '../components/ProjectList';
-import { DatabendPreview } from '../components/DatabendPreview';
 import { YoutubeFacade } from '../components/YoutubeFacade';
-import { AudioComparison } from '../components/AudioComparison';
 import { HeroGraphic } from '../components/HeroGraphic';
 import { ScrollReveal } from '../components/ScrollReveal';
-import { SectionTitle } from '../components/ui/Heading';
+import { Eyebrow, SectionTitle } from '../components/ui/Heading';
 import { container } from '../components/ui/Page';
+import { ButtonLink, TextLink } from '../components/ui/Button';
+import { NEWEST, type Work } from '../data/newest';
+import { formatDay } from '../lib/formatDay';
+import { usePageTitle } from '../lib/usePageTitle';
 import { cn } from '../lib/utils';
-import { Link } from 'react-router-dom';
-import { ArrowRight, Code2, Mic, SlidersHorizontal, Terminal, Download } from 'lucide-react';
-import { ButtonLink } from '../components/ui/Button';
 
-const CornerAccents = () => (
-  <>
-    <div className="absolute top-0 left-0 w-2 h-2 border-t-2 border-l-2 border-brand-orange/40 transition-colors group-hover:border-brand-orange z-20" />
-    <div className="absolute top-0 right-0 w-2 h-2 border-t-2 border-r-2 border-brand-orange/40 transition-colors group-hover:border-brand-orange z-20" />
-    <div className="absolute bottom-0 left-0 w-2 h-2 border-b-2 border-l-2 border-brand-orange/40 transition-colors group-hover:border-brand-orange z-20" />
-    <div className="absolute bottom-0 right-0 w-2 h-2 border-b-2 border-r-2 border-brand-orange/40 transition-colors group-hover:border-brand-orange z-20" />
-  </>
-);
+const FEED_LENGTH = 12;
+
+/** Sections that used to be on this page. */
+const MOVED: Record<string, string> = { '#code': '/tools', '#samples': '/samples' };
+
+function FeedItem({ work }: { key?: string; work: Work }) {
+  return (
+    <li className="flex">
+      <Link to={work.to} className="group flex flex-col w-full min-w-0 border border-zinc-800 bg-zinc-950/60 p-5 rounded-sm hover:border-brand-orange/50 transition-colors">
+        <span className="flex items-center justify-between gap-3 font-mono text-[11px] uppercase tracking-widest mb-3">
+          <span className="text-brand-orange">{work.kind}</span>
+          <time dateTime={work.date} className="text-zinc-500">{formatDay(work.date)}</time>
+        </span>
+        <h3 className="font-display font-bold text-lg leading-snug text-zinc-100 group-hover:text-white break-words">{work.title}</h3>
+        {work.text && <span className="block mt-2 text-sm font-light leading-relaxed text-zinc-400 line-clamp-3">{work.text}</span>}
+        <span className="block mt-auto pt-4 font-mono text-[10px] uppercase tracking-wider text-zinc-500">{work.section}</span>
+      </Link>
+    </li>
+  );
+}
 
 export function Landing() {
   usePageTitle(undefined);
+  const { hash } = useLocation();
+  const navigate = useNavigate();
+  useEffect(() => { if (MOVED[hash]) navigate(MOVED[hash], { replace: true }); }, [hash]);
+
   return (
     <Layout>
-      {/* Hero Section */}
-      <section className="relative min-h-[90vh] flex items-center overflow-hidden">
+      <section className="relative overflow-hidden border-b border-zinc-900">
         {/* Background Grid */}
         <div className="absolute inset-0 z-0 opacity-10 pointer-events-none">
           <svg className="w-full h-full" xmlns="http://www.w3.org/2000/svg">
@@ -41,223 +55,59 @@ export function Landing() {
           </svg>
         </div>
 
-        <div className={cn(container('wide'), 'relative z-10 grid grid-cols-1 md:grid-cols-2 gap-12 items-center')}>
+        <div className={cn(container('wide'), 'relative z-10 grid grid-cols-1 md:grid-cols-[3fr_2fr] gap-8 items-center py-16 md:py-10')}>
           <div className="enter-left">
-            <div className="inline-block mb-4 px-3 py-1 border border-brand-orange/30 bg-brand-orange/10 font-mono text-xs text-brand-orange tracking-[0.2em] rounded-sm">
-              SYS.ID: SPACEKID_LABS // ONLINE
-            </div>
-            
-            <h1 className="text-6xl md:text-8xl font-display font-black tracking-tighter text-white mb-6 uppercase glitch-wrapper leading-none">
+            <h1 className="text-5xl sm:text-6xl lg:text-7xl font-display font-black tracking-tighter text-white mb-6 uppercase glitch-wrapper leading-none">
               <span className="glitch-text text-glow" data-text="SPACEKID LABS">
                 SPACEKID LABS
               </span>
             </h1>
-
-            <div className="flex flex-wrap items-center gap-3 mt-4 mb-8 font-mono text-sm uppercase tracking-widest text-zinc-400">
-              <span className="flex items-center gap-2"><Mic className="w-4 h-4 text-brand-orange"/> Experimental Audio Tools</span>
-              <span className="text-brand-orange/50">•</span>
-              <span className="flex items-center gap-2"><Code2 className="w-4 h-4 text-brand-orange"/> Digital Decay Systems</span>
-              <span className="text-brand-orange/50">•</span>
-              <span className="flex items-center gap-2"><SlidersHorizontal className="w-4 h-4 text-brand-orange"/> Creative Software</span>
-            </div>
-
-            <p className="text-lg text-zinc-400 max-w-xl mb-10 font-sans font-light leading-relaxed">
-              Building machines for corruption, reconstruction, and sonic exploration.
+            <p className="text-lg md:text-xl text-zinc-300 max-w-xl font-light leading-relaxed">
+              The home and archive of SPACEKID's work: audio tools, sample packs, sketches and notes on sound.
             </p>
-
-            <div className="flex flex-wrap gap-4">
-              <ButtonLink href="#featured" size="lg" className="group">
-                Listen: Trypophobia (EP) <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
-              </ButtonLink>
-              <ButtonLink to="/download" variant="secondary" size="lg">
-                Get DATABEND App <Download className="w-4 h-4" />
-              </ButtonLink>
-            </div>
           </div>
-
-          {/* Visual abstract graphic */}
-          <div className="enter-zoom relative hidden md:flex items-center justify-center p-12">
+          <div className="enter-zoom hidden md:block w-full max-w-72 justify-self-center">
             <HeroGraphic />
           </div>
         </div>
       </section>
 
-      
-      {/* FEATURED: ALBUM & DATABEND */}
-      <section id="featured" className="py-24 relative border-t border-zinc-900 bg-zinc-950 overflow-hidden">
-        <ScrollReveal className={cn(container('wide'), 'relative z-10 space-y-12')}>
-          <div className="flex items-center gap-4 mb-4">
-            <SectionTitle>Primary Focus</SectionTitle>
+      <section id="newest" className="py-16 relative bg-brand-dark">
+        <div className={container('wide')}>
+          <SectionTitle className="mb-8">Newest work</SectionTitle>
+          <ul className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            {NEWEST.slice(0, FEED_LENGTH).map(w => <FeedItem key={w.key} work={w} />)}
+          </ul>
+          <div className="mt-8 flex flex-wrap gap-x-8 gap-y-3">
+            <ButtonLink to="/archive" variant="quiet">All posts →</ButtonLink>
+            <ButtonLink to="/tools" variant="quiet">All tools →</ButtonLink>
+            <ButtonLink to="/sketches" variant="quiet">All sketches →</ButtonLink>
+            <ButtonLink to="/samples" variant="quiet">Sample packs →</ButtonLink>
           </div>
-          <div className="mt-0 border border-zinc-800 bg-zinc-900/40 backdrop-blur-sm p-6 md:p-12 relative overflow-hidden group hover:border-brand-orange/50 transition-colors shadow-2xl">
-            <CornerAccents />
-            <div className="absolute top-0 left-0 w-1 h-full bg-brand-orange" />
-            <div className="flex flex-col lg:flex-row gap-12 items-center relative z-10">
-              <div className="flex-1 space-y-6">
-                <div className="inline-block px-3 py-1 bg-brand-orange/10 border border-brand-orange/30 text-brand-orange font-mono text-xs uppercase tracking-widest mb-2">
-                  FIELD REPORT 001
-                </div>
-                <h3 className="text-3xl lg:text-4xl font-display font-black text-white uppercase tracking-wider leading-tight">
-                  TRYPOPHOBIA <span className="text-zinc-600 block text-2xl mt-1">Physical Modeling Synthesis Collection</span>
-                </h3>
-                <p className="text-zinc-400 font-sans leading-relaxed text-lg font-light">
-                  A collection of tracks crafted entirely using physical modeling synthesis. The goal was to achieve a pseudo-acoustic sound, designing out-of-this-world virtual instruments that feel tangible and organic yet entirely alien.
-                </p>
-                <div className="h-[1px] w-full bg-gradient-to-r from-brand-orange/30 to-transparent my-4" />
-                <ul className="text-xs md:text-sm font-mono text-zinc-500 space-y-3">
-                  <li className="border-b border-zinc-900 pb-2">
-                    <Link 
-                      to="/archive/impossible-instruments" 
-                      className="group/link flex items-center gap-2 text-zinc-400 hover:text-brand-orange transition-colors duration-300"
-                    >
-                      <span className="text-brand-orange group-hover/link:translate-x-1 transition-transform duration-300">→</span> 
-                      <span>Building Instruments That Don't Exist</span>
-                      <span className="text-[10px] text-zinc-600 ml-auto group-hover/link:text-brand-orange/80 transition-colors duration-300 hidden sm:inline-block">// ARCHIVE_LOG_12</span>
-                    </Link>
-                  </li>
-                  <li className="border-b border-zinc-900 pb-2">
-                    <Link 
-                      to="/archive/microtonal-software" 
-                      className="group/link flex items-center gap-2 text-zinc-400 hover:text-brand-orange transition-colors duration-300"
-                    >
-                      <span className="text-brand-orange group-hover/link:translate-x-1 transition-transform duration-300">→</span> 
-                      <span>Microtonal Software & Synths</span>
-                      <span className="text-[10px] text-zinc-600 ml-auto group-hover/link:text-brand-orange/80 transition-colors duration-300 hidden sm:inline-block">// ARCHIVE_LOG_13</span>
-                    </Link>
-                  </li>
-                  <li className="border-b border-zinc-900 pb-2">
-                    <Link 
-                      to="/archive/double-pendulum" 
-                      className="group/link flex items-center gap-2 text-zinc-400 hover:text-brand-orange transition-colors duration-300"
-                    >
-                      <span className="text-brand-orange group-hover/link:translate-x-1 transition-transform duration-300">→</span> 
-                      <span>The Double Pendulum Audio Effect</span>
-                      <span className="text-[10px] text-zinc-600 ml-auto group-hover/link:text-brand-orange/80 transition-colors duration-300 hidden sm:inline-block">// ARCHIVE_LOG_05</span>
-                    </Link>
-                  </li>
-                </ul>
-              </div>
-              <div className="w-full lg:w-[500px] shrink-0">
-                <div className="aspect-video w-full border border-zinc-800 bg-black relative shadow-2xl box-glow group-hover:box-glow-intense transition-shadow duration-500 rounded-sm overflow-hidden">
-                  <YoutubeFacade 
-                    videoId="Wydxtr1Upe4" 
-                    listId="PLj7GP8M-eMsJo44dYLLCB3_z6uIetDWQE" 
-                    title="Trypophobia EP" 
-                  />
-                </div>
-                <div className="mt-4 font-mono text-[10px] text-zinc-600 uppercase tracking-[0.2em] text-center flex items-center justify-center gap-2">
-                  <div className="w-2 h-2 rounded-full bg-red-500 animate-pulse" /> Live External Transmission
-                </div>
-              </div>
-            </div>
-          </div>
-
-          <div className="border border-zinc-800 bg-zinc-900/40 backdrop-blur-sm p-6 md:p-12 relative overflow-hidden group hover:border-brand-orange/50 transition-colors shadow-2xl">
-            <CornerAccents />
-            <div className="absolute top-0 right-0 w-1 h-full bg-brand-orange" />
-            <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 items-center">
-            <div className="space-y-6">
-              <h3 className="text-4xl font-display font-bold text-white glitch-wrapper">
-                <span className="glitch-text text-glow" data-text="DATABEND">DATABEND</span>
-              </h3>
-              <p className="font-mono text-brand-orange text-sm mb-4 tracking-widest uppercase">
-                Featured Project // Audio Mangler
-              </p>
-              <p className="text-lg text-zinc-400 font-sans font-light leading-relaxed">
-                When existing tools didn't break audio hard enough, I built my own. DATABEND is an experimental offline audio glitching and sound mangling app designed for sound designers and noise musicians.
-              </p>
-              <ul className="text-xs md:text-sm font-mono text-zinc-500 space-y-3 mb-8">
-                <li className="border-b border-zinc-900 pb-2">
-                  <Link 
-                    to="/archive/databend" 
-                    className="group/link flex items-center gap-2 text-zinc-400 hover:text-brand-orange transition-colors duration-300"
-                  >
-                    <span className="text-brand-orange group-hover/link:translate-x-1 transition-transform duration-300">→</span> 
-                    <span>databend.jpg — Digital Image Bending</span>
-                    <span className="text-[10px] text-zinc-600 ml-auto group-hover/link:text-brand-orange/80 transition-colors duration-300 hidden sm:inline-block">// ARCHIVE_LOG_11</span>
-                  </Link>
-                </li>
-                <li className="border-b border-zinc-900 pb-2">
-                  <Link 
-                    to="/archive/wavesets" 
-                    className="group/link flex items-center gap-2 text-zinc-400 hover:text-brand-orange transition-colors duration-300"
-                  >
-                    <span className="text-brand-orange group-hover/link:translate-x-1 transition-transform duration-300">→</span> 
-                    <span>Wavesets: Distortion Beyond Distortion</span>
-                    <span className="text-[10px] text-zinc-600 ml-auto group-hover/link:text-brand-orange/80 transition-colors duration-300 hidden sm:inline-block">// ARCHIVE_LOG_08</span>
-                  </Link>
-                </li>
-                <li className="border-b border-zinc-900 pb-2">
-                  <Link 
-                    to="/archive/systems-fail" 
-                    className="group/link flex items-center gap-2 text-zinc-400 hover:text-brand-orange transition-colors duration-300"
-                  >
-                    <span className="text-brand-orange group-hover/link:translate-x-1 transition-transform duration-300">→</span> 
-                    <span>Listening to Systems Fail</span>
-                    <span className="text-[10px] text-zinc-600 ml-auto group-hover/link:text-brand-orange/80 transition-colors duration-300 hidden sm:inline-block">// ARCHIVE_LOG_15</span>
-                  </Link>
-                </li>
-              </ul>
-              
-              <AudioComparison type="DATABEND" color="var(--color-brand-orange)" />
-
-              <div className="flex flex-wrap gap-4 mt-4">
-                <ButtonLink to="/download" size="lg">
-                  Download App <ArrowRight className="w-5 h-5" />
-                </ButtonLink>
-                <ButtonLink href="https://databend.spacekidlabs.com/" variant="secondary" size="lg">
-                  Try Web Version
-                </ButtonLink>
-              </div>
-            </div>
-
-            <div className="relative transform lg:-rotate-2 hover:rotate-0 transition-transform duration-500 cursor-pointer w-full shadow-2xl" onClick={() => window.location.href='/download'} aria-hidden="true">
-              <DatabendPreview />
-            </div>
-          </div>
-
-          </div>
-        </ScrollReveal>
+        </div>
       </section>
 
-      {/* Code / Software Section */}
-      <section id="code" className="py-24 relative border-t border-zinc-900 bg-brand-dark overflow-hidden">
-        <ScrollReveal className={cn(container('wide'), 'relative z-10')}>
-          <div className="flex flex-col md:flex-row md:items-center justify-between gap-6 mb-16">
-            <div className="flex items-center gap-4">
-              <Terminal className="w-8 h-8 text-brand-orange" />
-              <div>
-                <SectionTitle>Experimental Software</SectionTitle>
-                <div className="text-xs font-mono text-zinc-500 uppercase tracking-widest mt-1">
-                  [ SYSTEM NODES: 8 ACTIVE LOGS FOUND ]
-                </div>
-              </div>
-            </div>
-            
-            <div className="hidden lg:flex items-center gap-6 font-mono text-[9px] text-zinc-500 uppercase border border-zinc-900 bg-black/60 p-4">
-              <div>
-                <span className="text-zinc-600 block">HOST ENVIRONMENT</span>
-                <span className="text-zinc-400">WASM / RUST / WEBAPP</span>
-              </div>
-              <div className="w-[1px] h-8 bg-zinc-800" />
-              <div>
-                <span className="text-zinc-600 block">ALGORITHMIC FOCUS</span>
-                <span className="text-zinc-400">DSP / K-MEANS / AUTOMATA</span>
-              </div>
-              <div className="w-[1px] h-8 bg-zinc-800" />
-              <div>
-                <span className="text-zinc-600 block">SYSTEM AUTH</span>
-                <span className="text-brand-orange">SPACEKID SECURE v1</span>
-              </div>
-            </div>
+      {/* Until there's a /music section (#29). */}
+      <section id="featured" className="py-16 relative border-t border-zinc-900 bg-zinc-950 overflow-hidden scroll-mt-16">
+        <ScrollReveal className={cn(container('wide'), 'relative z-10 grid grid-cols-1 gap-8 lg:grid-cols-2 items-center')}>
+          <div className="space-y-4">
+            <Eyebrow>// Music</Eyebrow>
+            <SectionTitle>Trypophobia</SectionTitle>
+            <p className="text-zinc-400 leading-relaxed text-lg font-light">
+              A collection of tracks crafted entirely using physical modeling synthesis. The goal was to achieve a pseudo-acoustic sound, designing out-of-this-world virtual instruments that feel tangible and organic yet entirely alien.
+            </p>
+            <p className="text-sm text-zinc-500">
+              In the archive: <TextLink to="/archive/impossible-instruments">Physical Modeling With Ordinary Effects</TextLink>
+            </p>
           </div>
-
-          <ProjectList />
+          <div className="aspect-video w-full border border-zinc-800 bg-black relative rounded-sm overflow-hidden">
+            <YoutubeFacade videoId="Wydxtr1Upe4" listId="PLj7GP8M-eMsJo44dYLLCB3_z6uIetDWQE" title="Trypophobia EP" />
+          </div>
         </ScrollReveal>
       </section>
 
       {/* Contact Section */}
-      <section id="contact" className="py-24 relative border-t border-zinc-900 bg-black overflow-hidden">
+      <section id="contact" className="py-24 relative border-t border-zinc-900 bg-black overflow-hidden scroll-mt-16">
         <ScrollReveal className={cn(container('wide'), 'relative z-10 text-center')}>
           <div className="inline-block mb-4 px-3 py-1 border border-brand-orange/30 bg-brand-orange/10 font-mono text-xs text-brand-orange tracking-[0.2em] rounded-sm">
             TERMINAL // CONTACT

@@ -6,6 +6,8 @@ import { ScrollReveal } from '../components/ScrollReveal';
 import { track } from '../lib/track';
 import { CardTitle, Eyebrow, PageTitle, SectionTitle as SectionHeading } from '../components/ui/Heading';
 import { Page } from '../components/ui/Page';
+import { BackToTools, ToolPosts } from '../components/ToolPosts';
+import { ToolPreview } from '../components/ToolPreview';
 import { ButtonLink } from '../components/ui/Button';
 import {
   ARCH_LABEL,
@@ -79,19 +81,20 @@ const SectionTitle = ({ icon: Icon, children }: { icon: typeof Terminal; childre
   </div>
 );
 
-export function DownloadPage() {
-  usePageTitle('Download');
+export function DatabendPage() {
+  usePageTitle('DATABEND');
 
   return (
     <Layout>
       <Page>
 
+        <BackToTools />
         {/* Header */}
         <div className="mb-16 border-b border-zinc-800 pb-12 text-center md:text-left">
           <Eyebrow className="mb-4">// DATABEND for macOS and the web</Eyebrow>
           <PageTitle className="mb-4 glitch-wrapper">
-            <span className="glitch-text text-glow" data-text="ACQUIRE DATABEND">
-              ACQUIRE DATABEND
+            <span className="glitch-text text-glow" data-text="DATABEND">
+              DATABEND
             </span>
           </PageTitle>
           <p className="font-mono text-zinc-400">
@@ -99,6 +102,8 @@ export function DownloadPage() {
             {releaseDate && <span className="text-zinc-500"> · released {releaseDate}</span>}
           </p>
         </div>
+
+        <div className="mb-16"><ToolPreview slug="databend" /></div>
 
         {/* Description Section */}
         <div className="mb-16 border-l-2 border-brand-orange pl-6 py-2">
@@ -250,6 +255,8 @@ export function DownloadPage() {
             </a>
           </p>
         </ScrollReveal>
+
+        <ToolPosts slug="databend" />
 
       </Page>
     </Layout>

@@ -30,11 +30,22 @@ export const STATIC_PAGES: Array<{ path: string; title?: string; description: st
   },
   { path: '/services', title: 'Services', description:
       'Music production, mixing, mastering, sound design and audio software by SPACEKID: examples of the work, how a project runs, and how to get a quote.' },
+  { path: '/tools', title: 'Tools', description: 'Every audio plugin and app by SPACEKID: DATABEND, Spectral Rotator, Noise Forge, Waveset Quantizer and DataPaint.' },
   {
-    path: '/download',
-    title: 'Download',
+    path: '/tools/databend',
+    title: 'DATABEND',
     description:
       'Download DATABEND, an offline experimental audio destroyer for glitch, noise and sound design.',
+  },
+  {
+    path: '/tools/spectral-rotator',
+    title: 'Spectral Rotator',
+    description: 'A spectral processor that swaps time and frequency axes before reshaping the result. Runs in the browser.',
+  },
+  {
+    path: '/tools/noise-forge',
+    title: 'Noise Forge',
+    description: 'Crush any audio file with degradation state machines, buffer truncation and bit-leak algorithms. Runs in the browser.',
   },
   {
     path: '/privacy',
@@ -42,9 +53,14 @@ export const STATIC_PAGES: Array<{ path: string; title?: string; description: st
     description: 'What spacekidlabs.com collects and what it doesn\'t: no cookies, no ads, no trackers, nothing sold or shared.',
   },
   {
-    path: '/waveset-quantizer',
+    path: '/tools/waveset-quantizer',
     title: 'Waveset Quantizer',
     description:
       'Audio cycles are clustered using K-Means and rebuilt from their centroids, creating metallic hybrid timbres. Runs in the browser.',
+  },
+  {
+    path: '/tools/datapaint',
+    title: 'DataPaint',
+    description: 'Draw on a canvas and hear the strokes as FM synthesis. Runs in the browser.',
   },
 ];

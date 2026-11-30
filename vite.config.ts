@@ -2,7 +2,9 @@ import tailwindcss from '@tailwindcss/vite';
 import react from '@vitejs/plugin-react';
 import path from 'path';
 import {execSync} from 'node:child_process';
-import {defineConfig} from 'vite';
+import {readdirSync, readFileSync} from 'node:fs';
+import {defineConfig, type Plugin} from 'vite';
+import {readPost} from './worker/content';
 
 /** The commit this build is made from, shown on /dev to tell whether the live site is up to date. */
 function buildCommit(): string {
@@ -14,13 +16,36 @@ function buildCommit(): string {
   }
 }
 
+/**
+ * `virtual:archive-list`: every published post's details without its text, for pages that only link to posts
+ * (the home feed, tool pages). Importing src/posts there would download the whole archive.
+ */
+function archiveList(): Plugin {
+  const id = 'virtual:archive-list';
+  const dir = path.resolve(__dirname, 'src/posts');
+  return {
+    name: 'archive-list',
+    resolveId: source => (source === id ? `\0${id}` : undefined),
+    load(loaded) {
+      if (loaded !== `\0${id}`) return;
+      const posts = readdirSync(dir).filter(f => f.endsWith('.tsx')).map(f => {
+        this.addWatchFile(path.join(dir, f));
+        const {title, slug, date, type, index, description} = readPost(f, readFileSync(path.join(dir, f), 'utf8')).meta;
+        return {title, slug, date, type, index, description};
+      });
+      posts.sort((a, b) => String(b.date).localeCompare(String(a.date)) || Number(b.index) - Number(a.index));
+      return `export const ARCHIVE_LIST = ${JSON.stringify(posts)};`;
+    },
+  };
+}
+
 export default defineConfig(() => {
   return {
     define: {
       __BUILD_COMMIT__: JSON.stringify(buildCommit()),
       __BUILD_TIME__: JSON.stringify(new Date().toISOString()),
     },
-    plugins: [react(), tailwindcss()],
+    plugins: [react(), tailwindcss(), archiveList()],
     resolve: {
       alias: {
         '@': path.resolve(__dirname, '.'),

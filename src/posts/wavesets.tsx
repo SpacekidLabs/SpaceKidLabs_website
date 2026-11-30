@@ -75,7 +75,7 @@ export default function Post() {
           Audio Effects with Wavesets and K-Means Clustering
         </TextLink>{' '}
         groups wavesets by length and loudness and replaces each one with a representative from its group. The{' '}
-        <TextLink to="/waveset-quantizer">Waveset Quantizer</TextLink> on this site is built on the same idea.
+        <TextLink to="/tools/waveset-quantizer">Waveset Quantizer</TextLink> on this site is built on the same idea.
       </p>
 
       {/* Interactive Lab Segment */}

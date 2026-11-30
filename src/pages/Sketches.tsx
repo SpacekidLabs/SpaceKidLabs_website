@@ -6,6 +6,7 @@ import { CardTitle, Eyebrow, PageTitle } from '../components/ui/Heading';
 import { Page } from '../components/ui/Page';
 import { usePageTitle } from '../lib/usePageTitle';
 import { cn } from '../lib/utils';
+import { formatDay } from '../lib/formatDay';
 import { SKETCHES, type Sketch, type SketchKind } from '../data/sketches';
 
 type Filter = 'all' | SketchKind;
@@ -18,17 +19,6 @@ const FILTERS: Array<{ id: Filter; label: string }> = [
 ];
 
 const isDemo = (s: Sketch): s is Demo => s.kind === 'demo' && !!s.file;
-
-/** "2026-11-28" -> "28 Nov 2026" */
-function formatDate(iso: string): string {
-  const [y, m, d] = iso.split('-').map(Number);
-  return new Date(Date.UTC(y, m - 1, d)).toLocaleDateString('en-GB', {
-    day: 'numeric',
-    month: 'short',
-    year: 'numeric',
-    timeZone: 'UTC',
-  });
-}
 
 /** 75 -> "1:15", 3725 -> "1:02:05" */
 function formatTime(sec: number): string {
@@ -134,7 +124,7 @@ function DemoCard({ sketch, number, playing, onPlay, onStop, onEnded }: {
             <CardTitle className={cn('truncate', playing && 'text-brand-orange')}>{sketch.title}</CardTitle>
           </div>
           <div className="mt-1 ml-8 flex flex-wrap items-center gap-x-3 gap-y-1 font-mono text-[11px] uppercase tracking-widest text-zinc-500">
-            <time dateTime={sketch.date}>{formatDate(sketch.date)}</time>
+            <time dateTime={sketch.date}>{formatDay(sketch.date)}</time>
             {sketch.tags?.map(t => (
               <span key={t} className="px-1.5 py-px border border-zinc-800 text-zinc-400 text-[10px]">{t}</span>
             ))}
@@ -207,7 +197,7 @@ function NoteCard({ sketch }: { key?: string; sketch: Sketch }) {
         <Lightbulb className="w-3.5 h-3.5 text-brand-gold" aria-hidden />
         <span>{idea ? 'Idea' : 'Demo'}</span>
         <span aria-hidden>//</span>
-        <time dateTime={sketch.date}>{formatDate(sketch.date)}</time>
+        <time dateTime={sketch.date}>{formatDay(sketch.date)}</time>
       </div>
       <CardTitle>{sketch.title}</CardTitle>
       {paragraphs.map((p, i) => (

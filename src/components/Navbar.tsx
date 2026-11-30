@@ -1,5 +1,5 @@
 import { useState, useEffect, useRef } from 'react';
-import { Link, useLocation } from 'react-router-dom';
+import { Link, NavLink, useLocation } from 'react-router-dom';
 import { Headphones, Menu, X } from 'lucide-react';
 import { cn } from '../lib/utils';
 
@@ -48,15 +48,12 @@ export function Navbar() {
   }, [isOpen]);
 
   const navLinks = [
-    { label: 'MUSIC', path: '/#featured', isExternal: true },
-    { label: 'SERVICES', path: '/services', isExternal: false },
-    { label: 'SAMPLES', path: '/samples', isExternal: false },
-    { label: 'SKETCHES', path: '/sketches', isExternal: false },
-    { label: 'SOFTWARE', path: '/#code', isExternal: true },
-    { label: 'ARCHIVE', path: '/archive', isExternal: false },
-    { label: 'CONTACT', path: '/#contact', isExternal: true },
+    { label: 'ARCHIVE', path: '/archive' },
+    { label: 'TOOLS', path: '/tools' },
+    { label: 'SKETCHES', path: '/sketches' },
+    { label: 'SAMPLES', path: '/samples' },
     // Only on the local dev server (npm run dev); the live site links /dev from the footer only.
-    ...(import.meta.env.DEV ? [{ label: 'DEV', path: '/dev', isExternal: false }] : []),
+    ...(import.meta.env.DEV ? [{ label: 'DEV', path: '/dev' }] : []),
   ];
 
   return (
@@ -71,52 +68,16 @@ export function Navbar() {
         </Link>
         
         {/* Desktop Navigation */}
-        <div className="hidden md:flex items-center gap-6">
-          {navLinks.map((link) => (
-            link.isExternal ? (
-              <a
-                key={link.label}
-                href={link.path}
-                className="text-sm font-mono tracking-wide text-zinc-400 hover:text-brand-orange transition-colors"
-              >
-                {link.label}
-              </a>
-            ) : (
-              <Link
-                key={link.label}
-                to={link.path}
-                className="text-sm font-mono tracking-wide text-zinc-400 hover:text-brand-orange transition-colors"
-              >
-                {link.label}
-              </Link>
-            )
+        <div className="hidden md:flex items-center gap-8">
+          {navLinks.map(link => (
+            <NavLink key={link.label} to={link.path} className={({ isActive }) => cn('text-sm font-mono tracking-wide transition-colors hover:text-brand-orange', isActive ? 'text-brand-orange' : 'text-zinc-400')}>
+              {link.label}
+            </NavLink>
           ))}
-          <Link
-            to="/download"
-            className={cn(
-              "px-4 py-1.5 text-sm font-mono tracking-wide border transition-all duration-200 uppercase",
-              location.pathname === '/download' 
-                ? "border-brand-orange bg-brand-orange/10 text-brand-orange box-glow" 
-                : "border-brand-orange text-brand-orange hover:bg-brand-orange focus:bg-brand-orange focus:text-black hover:text-black"
-            )}
-          >
-            DATABEND
-          </Link>
         </div>
 
         {/* Mobile Navigation Toggle */}
         <div className="flex md:hidden items-center gap-4 z-50">
-          <Link
-            to="/download"
-            className={cn(
-              "px-3 py-1 text-xs font-mono tracking-wide border transition-all duration-200 uppercase",
-              location.pathname === '/download' 
-                ? "border-brand-orange bg-brand-orange/10 text-brand-orange box-glow" 
-                : "border-brand-orange border-opacity-70 text-brand-orange hover:bg-brand-orange hover:text-black"
-            )}
-          >
-            DATABEND
-          </Link>
           <button
             ref={toggleRef}
             onClick={() => setIsOpen(!isOpen)}
@@ -147,23 +108,13 @@ export function Navbar() {
               </div>
               {navLinks.map((link, idx) => (
                 <div className="menu-item" style={{ animationDelay: `${0.1 + idx * 0.05}s` }} key={link.label}>
-                  {link.isExternal ? (
-                    <a
-                      href={link.path}
-                      onClick={() => setIsOpen(false)}
-                      className="text-2xl font-display font-black tracking-widest text-zinc-300 hover:text-brand-orange uppercase transition-colors"
-                    >
-                      {link.label}
-                    </a>
-                  ) : (
-                    <Link
-                      to={link.path}
-                      onClick={() => setIsOpen(false)}
-                      className="text-2xl font-display font-black tracking-widest text-zinc-300 hover:text-brand-orange uppercase transition-colors"
-                    >
-                      {link.label}
-                    </Link>
-                  )}
+                  <NavLink
+                    to={link.path}
+                    onClick={() => setIsOpen(false)}
+                    className={({ isActive }) => cn('text-2xl font-display font-black tracking-widest hover:text-brand-orange uppercase transition-colors', isActive ? 'text-brand-orange' : 'text-zinc-300')}
+                  >
+                    {link.label}
+                  </NavLink>
                 </div>
               ))}
             </div>

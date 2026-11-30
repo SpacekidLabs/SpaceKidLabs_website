@@ -1,0 +1,137 @@
+import { DATABEND_RELEASE, DATABEND_RELEASES_URL, DATABEND_WEB_URL } from './databend';
+import type { Accent } from '../components/ui/Button';
+
+/**
+ * Everything on /tools. A tool gets a page (/tools/<slug>) once it's out; until then it's in IN_DEVELOPMENT, with no page.
+ * DATABEND's version comes from its latest GitHub release at build time; update the others' `release` by hand.
+ * To add a tool: an entry here, a preview in components/ToolPreview.tsx, and its page's description in scripts/site.ts.
+ */
+interface ToolBase {
+  slug: string;
+  title: string;
+  subtitle: string;
+  accent: Accent;
+  tags: string[];
+  description: string;
+  features: string[];
+}
+
+export interface Tool extends ToolBase {
+  /** One line, for the cards and the feed. */
+  hook: string;
+  /** `date`: YYYY-MM-DD, puts the release in the home page's feed. */
+  release?: { version: string; date: string | null; url: string };
+  /** Where it runs in the browser. */
+  appUrl?: string;
+  /** Archive posts about it (slugs). */
+  posts: string[];
+}
+
+export type UpcomingTool = ToolBase;
+
+export const TOOLS: Tool[] = [
+  {
+    slug: 'databend',
+    title: 'DATABEND',
+    subtitle: 'Offline audio mangler',
+    accent: 'brand-orange',
+    tags: ['macOS', 'Web app', 'Glitch'],
+    hook: 'An offline audio destroyer for glitch, noise and sound design.',
+    description: "When existing tools didn't break audio hard enough, I built my own. DATABEND is an experimental offline audio glitching and sound mangling app designed for sound designers and noise musicians.",
+    features: [],
+    release: { version: DATABEND_RELEASE.version, date: DATABEND_RELEASE.date, url: DATABEND_RELEASE.pageUrl ?? DATABEND_RELEASES_URL },
+    appUrl: DATABEND_WEB_URL,
+    posts: ['systems-fail', 'wavesets', 'databend'],
+  },
+  {
+    slug: 'spectral-rotator',
+    title: 'Spectral Rotator',
+    subtitle: 'Time-frequency coordinate swap',
+    accent: 'teal',
+    tags: ['Web app', 'DSP', 'Math'],
+    hook: 'Turn sound sideways.',
+    description: 'A spectral processor that swaps time and frequency axes before reshaping the result, producing impossible timbres conventional DSP chains can\'t reach.',
+    features: ['Lossless coordinate-axis rotation', 'Rotated state DSP wave-shaping', 'Bypasses standard phase limitations'],
+    release: { version: '1.2.0', date: '2026-11-28', url: 'https://github.com/SpacekidLabs/spectral-rotator/releases/tag/v1.2.0' },
+    appUrl: 'https://spectralrotator.spacekidlabs.com',
+    posts: ['spectral-rotator'],
+  },
+  {
+    slug: 'noise-forge',
+    title: 'Noise Forge',
+    subtitle: 'Digital degradation laboratory',
+    accent: 'rose',
+    tags: ['Web app', 'Bitcrush', 'Lo-fi'],
+    hook: 'Fracture the digital stream.',
+    description: 'An extreme browser-based sandbox dedicated entirely to digital signal disintegration. Crush any audio file through unconventional degradation state machines, custom buffer truncation, and bit-leak algorithms.',
+    features: ['Real-time buffer decimation', 'Multi-stage digital signal clipping', 'Organic lo-fi texture forging'],
+    release: { version: '1.0.0', date: '2026-11-28', url: 'https://github.com/SpacekidLabs/noise-forge/releases/tag/v1.0.0' },
+    appUrl: 'https://noiseforge.spacekidlabs.com',
+    posts: ['systems-fail'],
+  },
+  {
+    slug: 'waveset-quantizer',
+    title: 'Waveset Quantizer',
+    subtitle: 'Zero-crossing clustering synth',
+    accent: 'mint',
+    tags: ['Web app', 'K-means', 'Wavesets'],
+    hook: 'Teach waveforms new categories.',
+    description: 'Audio cycles are clustered using K-Means and rebuilt from their centroids, creating metallic hybrid timbres that blur synthesis and machine learning.',
+    features: ['Adaptive K-Means clustering algorithm', 'Complex, metallic resynthesis timbres'],
+    posts: ['wavesets', 'oscillator-remembers'],
+  },
+  {
+    slug: 'datapaint',
+    title: 'DataPaint',
+    subtitle: 'Canvas frequency reconstructor',
+    accent: 'pink',
+    tags: ['Web app', 'Interactive', 'FM synth'],
+    hook: 'Draw sounds into existence.',
+    description: 'Vector strokes become FM synthesis structures, transforming sketches into unstable instruments.',
+    features: ['Dynamic canvas-to-audio engine', 'Visual trace path parameters', 'FM synthesis collision grids'],
+    release: { version: '1.1.0', date: '2026-11-28', url: 'https://github.com/SpacekidLabs/datapaint/releases/tag/v1.1.0' },
+    appUrl: 'https://datapaint.spacekidlabs.com',
+    posts: [],
+  },
+];
+
+export const IN_DEVELOPMENT: UpcomingTool[] = [
+  {
+    slug: 'gendy',
+    title: 'GENDY',
+    subtitle: 'Dynamic stochastic synthesis instrument',
+    accent: 'sky',
+    tags: ['VST3', 'CLAP', 'Stochastic'],
+    description: 'A VST3 / CLAP synthesizer after Iannis Xenakis\'s dynamic stochastic synthesis. The waveform is a chain of breakpoints on a random walk: drag the mutation field to let amplitude and time drift, freeze a shape you like, or couple two oscillators through FM, PM and phase distortion.',
+    features: ['Random-walk breakpoint oscillator', 'Dual oscillators with FM / PM / PD', 'MTS-ESP microtuning, mono & glide', 'Optional acoustic body layer'],
+  },
+  {
+    slug: 'lasy',
+    title: 'LASy-X',
+    subtitle: 'Cellular automata synthesis',
+    accent: 'orange',
+    tags: ['Web synth', 'Cellular automata'],
+    description: 'Linear Automata Synthesizer using discrete rule grids (Conway/Wolfram variants) to generate evolving wavetable vectors. Watch waveforms mutate on every generation tick, outputting hyper-structured complex micro-rhythms.',
+    features: ['1D Cellular Automata waveform core', 'Interactive mutation rule-sets', 'Hardware-style sequencer matrix'],
+  },
+  {
+    slug: 'people',
+    title: 'PEOPLE VST',
+    subtitle: 'Corruptive waveset distortion',
+    accent: 'brand-gold',
+    tags: ['VST3', 'AU', 'Distortion'],
+    description: 'A heavyweight digital/analog cabinet and waveset clamping custom plugin built for extreme transient compression and high-gain tube cabinet model saturation.',
+    features: ['Multi-algorithm waveset erosion', 'Analog hardware simulation filters', 'Dynamic wave-scope tracking'],
+  },
+  {
+    slug: 'datamos',
+    title: 'DATAMOS',
+    subtitle: 'Concatenative mosaic engine',
+    accent: 'cyan',
+    tags: ['VST3', 'Web app', 'Concatenative'],
+    description: 'An experimental concatenative engine that reconstructs acoustic signals solely through micro-segments of a loaded background target file.',
+    features: ['Surgical concatenative synthesis', 'Spectral matching distance algorithm', 'Unpredictable artifact layering'],
+  },
+];
+
+export const toolPath = (slug: string) => `/tools/${slug}`;

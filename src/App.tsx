@@ -1,12 +1,14 @@
 import { Suspense, useEffect } from 'react';
-import { BrowserRouter, Routes, Route, useLocation } from 'react-router-dom';
+import { BrowserRouter, Navigate, Routes, Route, useLocation } from 'react-router-dom';
 import { lazyNamed } from './lib/lazyNamed';
 
 // Each page is downloaded only when someone opens it.
 const Landing = lazyNamed(() => import('./pages/Landing'), 'Landing');
 const Archive = lazyNamed(() => import('./pages/Archive'), 'Archive');
 const WavesetQuantizer = lazyNamed(() => import('./pages/WavesetQuantizer'), 'WavesetQuantizer');
-const DownloadPage = lazyNamed(() => import('./pages/Download'), 'DownloadPage');
+const ToolsPage = lazyNamed(() => import('./pages/Tools'), 'ToolsPage');
+const ToolPage = lazyNamed(() => import('./pages/Tool'), 'ToolPage');
+const DatabendPage = lazyNamed(() => import('./pages/Databend'), 'DatabendPage');
 const ServicesPage = lazyNamed(() => import('./pages/Services'), 'ServicesPage');
 const SamplesPage = lazyNamed(() => import('./pages/Samples'), 'SamplesPage');
 const SketchesPage = lazyNamed(() => import('./pages/Sketches'), 'SketchesPage');
@@ -18,8 +20,10 @@ const NotFoundPage = lazyNamed(() => import('./pages/NotFound'), 'NotFoundPage')
 export const ROUTE_PRELOADERS: Array<[RegExp, () => Promise<unknown>]> = [
   [/^\/$/, () => import('./pages/Landing')],
   [/^\/archive(\/.*)?$/, () => import('./pages/Archive')],
-  [/^\/waveset-quantizer$/, () => import('./pages/WavesetQuantizer')],
-  [/^\/download$/, () => import('./pages/Download')],
+  [/^\/tools$/, () => import('./pages/Tools')],
+  [/^\/tools\/databend$/, () => import('./pages/Databend')],
+  [/^\/tools\/waveset-quantizer$/, () => import('./pages/WavesetQuantizer')],
+  [/^\/tools\/[^/]+$/, () => import('./pages/Tool')],
   [/^\/services$/, () => import('./pages/Services')],
   [/^\/samples$/, () => import('./pages/Samples')],
   [/^\/sketches$/, () => import('./pages/Sketches')],
@@ -28,10 +32,10 @@ export const ROUTE_PRELOADERS: Array<[RegExp, () => Promise<unknown>]> = [
 ];
 
 function ScrollToTop() {
-  const { pathname } = useLocation();
+  const { pathname, hash } = useLocation();
 
   useEffect(() => {
-    window.scrollTo(0, 0);
+    if (!hash) window.scrollTo(0, 0);
   }, [pathname]);
 
   return null;
@@ -50,8 +54,13 @@ export function AppRoutes() {
           <Route path="/" element={<Landing />} />
           <Route path="/archive" element={<Archive />} />
           <Route path="/archive/:slug" element={<Archive />} />
-          <Route path="/waveset-quantizer" element={<WavesetQuantizer />} />
-          <Route path="/download" element={<DownloadPage />} />
+          <Route path="/tools" element={<ToolsPage />} />
+          <Route path="/tools/databend" element={<DatabendPage />} />
+          <Route path="/tools/waveset-quantizer" element={<WavesetQuantizer />} />
+          <Route path="/tools/:slug" element={<ToolPage />} />
+          {/* Moved pages. Cloudflare redirects these too (public/_redirects); this is for links inside the app. */}
+          <Route path="/download" element={<Navigate to="/tools/databend" replace />} />
+          <Route path="/waveset-quantizer" element={<Navigate to="/tools/waveset-quantizer" replace />} />
           <Route path="/services" element={<ServicesPage />} />
           <Route path="/samples" element={<SamplesPage />} />
           <Route path="/sketches" element={<SketchesPage />} />

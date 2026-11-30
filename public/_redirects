@@ -1,0 +1,5 @@
+# Moved pages (Cloudflare static assets). https://developers.cloudflare.com/workers/static-assets/redirects/
+/download /tools/databend 301
+/download/ /tools/databend 301
+/waveset-quantizer /tools/waveset-quantizer 301
+/waveset-quantizer/ /tools/waveset-quantizer 301

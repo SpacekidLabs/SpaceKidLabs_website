@@ -3,6 +3,16 @@ import { Github, Youtube, Cloud, Headphones, Instagram } from 'lucide-react';
 import { Eyebrow } from './ui/Heading';
 import { TextLink } from './ui/Button';
 
+const link = 'text-zinc-300 hover:text-brand-orange transition-colors text-sm font-mono';
+const LINKS = [
+  { to: '/archive', label: 'Archive' },
+  { to: '/tools', label: 'Tools' },
+  { to: '/sketches', label: 'Sketches' },
+  { to: '/samples', label: 'Sample Packs' },
+  { to: '/services', label: 'Services (Prod & Mix)' },
+  { to: '/#contact', label: 'Contact' },
+];
+
 export function Footer() {
   return (
     <footer className="border-t border-zinc-800 bg-black pt-16 pb-8">
@@ -29,13 +39,12 @@ export function Footer() {
         <div>
           <Eyebrow as="h2" className="mb-4">Navigation</Eyebrow>
           <ul className="space-y-2">
-            <li><Link to="/services" className="text-zinc-300 hover:text-brand-orange transition-colors text-sm font-mono">Services (Prod & Mix)</Link></li>
-            <li><a href="/#samples" className="text-zinc-300 hover:text-brand-orange transition-colors text-sm font-mono">Sample Packs</a></li>
-            <li><Link to="/sketches" className="text-zinc-300 hover:text-brand-orange transition-colors text-sm font-mono">Sketches</Link></li>
-            <li><a href="/#code" className="text-zinc-300 hover:text-brand-orange transition-colors text-sm font-mono">Projects & Software</a></li>
-            <li><Link to="/archive" className="text-zinc-300 hover:text-brand-orange transition-colors text-sm font-mono">Archive</Link></li>
-            <li><a href="/#contact" className="text-zinc-300 hover:text-brand-orange transition-colors text-sm font-mono">Contact</a></li>
-            <li><Link to="/download" className="text-brand-orange hover:text-white transition-colors text-sm font-mono">DATABEND App</Link></li>
+            {LINKS.map(l => (
+              <li key={l.to}>
+                {/* A plain link for /#contact, so the browser jumps to the form. */}
+                {l.to.includes('#') ? <a href={l.to} className={link}>{l.label}</a> : <Link to={l.to} className={link}>{l.label}</Link>}
+              </li>
+            ))}
           </ul>
         </div>
 
@@ -63,8 +72,8 @@ export function Footer() {
           © {new Date().getFullYear()} SPACEKID. ALL FREQUENCIES RESERVED.
         </span>
         <div className="flex gap-4 font-mono text-xs text-zinc-600">
-          <a href="#" className="hover:text-zinc-300 transition-colors">TRANSMISSION_LOGS</a>
-          <a href="#" className="hover:text-zinc-300 transition-colors">SYSTEM_STATUS</a>
+          {/* Plain <a>: the feed is a file, not a page in the app */}
+          <a href="/rss.xml" className="hover:text-zinc-300 transition-colors">RSS</a>
           <Link to="/privacy" className="hover:text-zinc-300 transition-colors">PRIVACY</Link>
           <Link to="/dev" className="hover:text-zinc-300 transition-colors">DEV</Link>
         </div>

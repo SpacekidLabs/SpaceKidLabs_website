@@ -1,5 +1,6 @@
 import React, { useState, useRef, useEffect } from 'react';
 import { Layout } from '../components/Layout';
+import { BackToTools, ToolPosts } from '../components/ToolPosts';
 import { usePageTitle } from '../lib/usePageTitle';
 import { LabUse } from '../lib/lazyNamed';
 import { Eyebrow, PageTitle } from '../components/ui/Heading';
@@ -275,7 +276,7 @@ export function WavesetQuantizer() {
         <LabUse name="WavesetQuantizer">
         <div className={cn(container(), 'relative z-10')}>
           <div className="enter-up">
-            
+            <BackToTools />
             <Eyebrow className="mb-4">// Interactive lab</Eyebrow>
             <div className="flex items-center gap-4 mb-4">
                <Layers className="w-8 h-8 text-post-accent" />
@@ -355,6 +356,7 @@ export function WavesetQuantizer() {
                 </div>
             </Lab>
           </div>
+          <ToolPosts slug="waveset-quantizer" />
         </div>
         </LabUse>
       </section>
