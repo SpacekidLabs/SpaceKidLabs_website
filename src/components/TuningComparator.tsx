@@ -70,6 +70,9 @@ export function TuningComparator() {
   const audioCtxRef = useRef<AudioContext | null>(null);
   const oscillatorsRef = useRef<{ osc: OscillatorNode; gain: GainNode }[]>([]);
   const intervalRef = useRef<any>(null);
+  // What the chord timer reads, so it always sees the current selection.
+  const systemKeyRef = useRef(activeSystemKey);
+  const chordIdxRef = useRef(0);
 
   const activeSystem = SYSTEMS[activeSystemKey];
   const activeChord = CHORDS[currentChordIdx];
@@ -171,15 +174,13 @@ export function TuningComparator() {
   useEffect(() => {
     if (isPlaying) {
       // Play initial chord
-      playChord(currentChordIdx, activeSystemKey);
+      playChord(chordIdxRef.current, systemKeyRef.current);
 
       // Simple loop: advance chord every 3 seconds to hear the progression clearly
       intervalRef.current = setInterval(() => {
-        setCurrentChordIdx((prev) => {
-          const nextIdx = (prev + 1) % CHORDS.length;
-          playChord(nextIdx, activeSystemKey);
-          return nextIdx;
-        });
+        chordIdxRef.current = (chordIdxRef.current + 1) % CHORDS.length;
+        setCurrentChordIdx(chordIdxRef.current);
+        playChord(chordIdxRef.current, systemKeyRef.current);
       }, 3000);
     } else {
       stopSynth();
@@ -211,12 +212,14 @@ export function TuningComparator() {
       setIsPlaying(false);
     } else {
       // Reset to first chord when starting
+      chordIdxRef.current = 0;
       setCurrentChordIdx(0);
       setIsPlaying(true);
     }
   };
 
   const handleSelectSystem = (systemKey: string) => {
+    systemKeyRef.current = systemKey;
     setActiveSystemKey(systemKey);
   };
 
@@ -328,6 +331,7 @@ export function TuningComparator() {
                     aria-label={`Play chord ${idx + 1}: ${chord.name}`}
                     onClick={() => {
                       if (isPlaying) {
+                        chordIdxRef.current = idx;
                         setCurrentChordIdx(idx);
                         playChord(idx, activeSystemKey);
                       }
