@@ -50,7 +50,8 @@ export function stats(events: MomentumEvent[]): Stats {
   const byDay = new Map<string, MomentumEvent[]>();
   for (const e of events) {
     const k = dayKey(new Date(e.t));
-    byDay.set(k, [...(byDay.get(k) ?? []), e]);
+    // Events arrive oldest first; a day lists its newest on top.
+    byDay.set(k, [e, ...(byDay.get(k) ?? [])]);
   }
   const now = new Date();
   const today = byDay.get(dayKey(now))?.length ?? 0;
