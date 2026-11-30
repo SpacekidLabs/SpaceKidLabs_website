@@ -15,6 +15,7 @@ export function AudioPingPlayground() {
   const masterVolumeNodeRef = useRef<GainNode | null>(null);
   const activeOscillatorsRef = useRef<any[]>([]);
   const ctxRef = useRef<AudioContext | null>(null);
+  const analyserRef = useRef<AnalyserNode | null>(null);
 
   // Close the audio context when the post closes or the page changes.
   useEffect(() => () => {
@@ -44,6 +45,7 @@ export function AudioPingPlayground() {
 
       masterVolumeNodeRef.current = masterGain;
       setAudioCtx(ctx);
+      analyserRef.current = analyserNode;
       setAnalyser(analyserNode);
       setAudioEnabled(true);
       return ctx;
@@ -169,7 +171,11 @@ export function AudioPingPlayground() {
     setTimeout(() => setIsPlaying(null), 800);
 
     const now = ctx.currentTime;
-    const dest = analyser || ctx.destination;
+    // The ref, not the state: on the first ping the state is only set in the next render.
+    // Each ping has its own output, unplugged once it has rung out so its feedback loop can't keep running.
+    const dest = ctx.createGain();
+    dest.connect(analyserRef.current ?? ctx.destination);
+    setTimeout(() => dest.disconnect(), 2000);
 
     // Clean up any stale sound trackers
     activeOscillatorsRef.current.forEach(osc => {
@@ -209,6 +215,8 @@ export function AudioPingPlayground() {
         const lpf = ctx.createBiquadFilter();
         lpf.type = 'lowpass';
         lpf.frequency.setValueAtTime(2800, now);
+        // Flat (no resonance): the default Q peaks at 1.25, which times the feedback is over 1 and runs away.
+        lpf.Q.setValueAtTime(-3, now);
 
         impulse.connect(delay);
         delay.connect(lpf);
