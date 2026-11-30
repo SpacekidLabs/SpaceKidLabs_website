@@ -15,3 +15,27 @@ export function fadeOutAndClose(ctx: AudioContext | null, master: GainNode | nul
     ctx.close().catch(() => {});
   }
 }
+
+/**
+ * Which FFT bins belong to which band: each band runs from halfway (in octaves) to the band below up to halfway
+ * to the band above, so a band with a filter at 600 Hz is measured around 600 Hz. Returns [first, end) per band.
+ */
+export function bandBins(freqs: number[], sampleRate: number, fftSize: number): [number, number][] {
+  const binHz = sampleRate / fftSize;
+  const edges = freqs.slice(1).map((f, i) => Math.sqrt(f * freqs[i]));
+  const bin = (hz: number) => Math.round(hz / binHz);
+  return freqs.map((f, i) => {
+    const low = i === 0 ? (f * f) / edges[0] : edges[i - 1];
+    const high = i === freqs.length - 1 ? (f * f) / edges[i - 1] : edges[i];
+    const first = Math.max(1, bin(low));
+    return [first, Math.min(fftSize / 2, Math.max(first + 1, bin(high)))];
+  });
+}
+
+/** Moves a gain to a new level over a few milliseconds instead of jumping, which would click. */
+export function rampGain(gain: AudioParam, value: number, ctx: BaseAudioContext, ms = 10) {
+  const now = ctx.currentTime;
+  gain.cancelScheduledValues(now);
+  gain.setValueAtTime(gain.value, now);
+  gain.linearRampToValueAtTime(value, now + ms / 1000);
+}

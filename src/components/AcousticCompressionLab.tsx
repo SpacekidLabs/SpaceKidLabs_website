@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { Upload, Play, Square, Volume2, VolumeX, Info, Activity, RefreshCw, Zap } from 'lucide-react';
 import { motion } from 'motion/react';
-import { fadeOutAndClose } from '../lib/audio';
+import { bandBins, fadeOutAndClose, rampGain } from '../lib/audio';
 
 interface BandConfig {
   freq: number;
@@ -31,6 +31,10 @@ export function AcousticCompressionLab() {
   const [temporalResolution, setTemporalResolution] = useState<number>(8); // Update speed: 1 (super slow, blocky) to 15 (fluid real-time)
   const [resynthesisMode, setResynthesisMode] = useState<'filtered' | 'sinebank'>('filtered');
 
+  // What the audio loop reads, so it always sees the current slider values.
+  const paramsRef = useRef({ compressionRatio, allowedBands, temporalResolution });
+  paramsRef.current = { compressionRatio, allowedBands, temporalResolution };
+
   // Real-time signals state for visual render
   const [inputBandLevels, setInputBandLevels] = useState<number[]>(new Array(8).fill(0));
   const [compressedBandLevels, setCompressedBandLevels] = useState<number[]>(new Array(8).fill(0));
@@ -45,6 +49,8 @@ export function AcousticCompressionLab() {
   // Signal Splitters: analyzer for source inputs
   const srcAnalyserRef = useRef<AnalyserNode | null>(null);
   const uploadedAudioBufferRef = useRef<AudioBuffer | null>(null);
+  // The latest startAudio, for restarts that happen after a state change (a new source).
+  const startRef = useRef<() => void>(() => {});
   const fileInputRef = useRef<HTMLInputElement>(null);
   const animationFrameRef = useRef<number | null>(null);
 
@@ -244,7 +250,7 @@ export function AcousticCompressionLab() {
           
           if (isPlaying) {
             stopAudio();
-            setTimeout(() => startAudio(), 150);
+            setTimeout(() => startRef.current(), 150);
           }
         } catch (err) {
           alert('Could not decode this audio file.');
@@ -303,7 +309,7 @@ export function AcousticCompressionLab() {
 
       // Setup Input Monitoring Analyser
       const rawAnalyser = ctx.createAnalyser();
-      rawAnalyser.fftSize = 512;
+      rawAnalyser.fftSize = 2048; // bins of about 23 Hz, enough to tell the 150 and 300 Hz bands apart
       playSourceNode.connect(rawAnalyser);
       srcAnalyserRef.current = rawAnalyser;
 
@@ -353,6 +359,8 @@ export function AcousticCompressionLab() {
       setIsPlaying(true);
 
       // Trigger compression DSP analysis frame loop
+      lastUpdateTimeRef.current = 0;
+      previousGainsRef.current = new Array(8).fill(0);
       runCompressionLoop(ctx, rawAnalyser, gainNodesRef.current);
 
     } catch (err) {
@@ -366,35 +374,22 @@ export function AcousticCompressionLab() {
     bandGains: GainNode[]
   ) => {
     const fData = new Uint8Array(analyser.frequencyBinCount);
-    
+    const bins = bandBins(BANDS.map(b => b.freq), ctx.sampleRate, analyser.fftSize);
+
     const update = (timestamp: number) => {
       if (!audioCtxRef.current || audioCtxRef.current.state === 'closed') return;
 
       analyser.getByteFrequencyData(fData);
+      const { compressionRatio, allowedBands, temporalResolution } = paramsRef.current;
 
       // Extract raw levels in our 8 bands
       const rawCurrentLevels = new Array(8).fill(0);
-      const binCount = fData.length;
 
-      // Classify FFT bins into 8 band bins
-      // logarithmic bounds
-      const boundaries = [6, 14, 26, 45, 75, 115, 175, 256];
-      let prevBound = 0;
-
-      for (let b = 0; b < 8; b++) {
+      bins.forEach(([first, end], b) => {
         let sum = 0;
-        const bound = Math.min(boundaries[b], binCount);
-        const count = bound - prevBound;
-        
-        for (let i = prevBound; i < bound; i++) {
-          sum += fData[i];
-        }
-
-        const avg = count > 0 ? sum / count : 0;
-        // Normalize
-        rawCurrentLevels[b] = Math.min(1.0, avg / 175);
-        prevBound = bound;
-      }
+        for (let i = first; i < end; i++) sum += fData[i];
+        rawCurrentLevels[b] = Math.min(1.0, sum / (end - first) / 175);
+      });
 
       setInputBandLevels(rawCurrentLevels);
 
@@ -443,21 +438,17 @@ export function AcousticCompressionLab() {
         finalBandGains = processedLevels;
         setActiveBandIndicators(activeIndicators);
         previousGainsRef.current = processedLevels;
+
+        // Boost factor to make low allowedBands counts louder, maintaining perception volume
+        const makeupGain = 1.0 + (8 - allowedBands) * 0.22;
+        bandGains.forEach((gainNode, idx) => {
+          const target = processedLevels[idx] * makeupGain * (resynthesisMode === 'sinebank' ? 0.35 : 1.35);
+          // Short enough to keep the steps of a slow update rate audible as steps.
+          rampGain(gainNode.gain, target, ctx);
+        });
       }
 
       setCompressedBandLevels(finalBandGains);
-
-      // Smoothly map current target amplitudes to Web Audio Node gains
-      bandGains.forEach((gainNode, idx) => {
-        const amplitude = finalBandGains[idx];
-        
-        // Boost factor to make low allowedBands counts louder, maintaining perception volume
-        const makeupGain = 1.0 + (8 - allowedBands) * 0.22;
-        const targetOutputGain = amplitude * makeupGain * (resynthesisMode === 'sinebank' ? 0.35 : 1.35);
-
-        // Ramp quickly
-        gainNode.gain.setValueAtTime(targetOutputGain, ctx.currentTime);
-      });
 
       animationFrameRef.current = requestAnimationFrame(update);
     };
@@ -477,9 +468,11 @@ export function AcousticCompressionLab() {
 
     if (isPlaying) {
       stopAudio();
-      setTimeout(() => startAudio(), 100);
+      setTimeout(() => startRef.current(), 100);
     }
   };
+
+  startRef.current = startAudio;
 
   return (
     <div className="border border-zinc-850 bg-black/60 p-6 rounded-sm space-y-6 relative" id="acoustic-compression-lab">
