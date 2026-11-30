@@ -1,23 +1,16 @@
 {
   "source": "github",
-  "version": "1.1.0",
-  "date": "2026-11-28",
-  "pageUrl": "https://github.com/SpacekidLabs/data-bend/releases/tag/v1.1.0",
-  "notes": "- First release on GitHub, with separate downloads for Apple Silicon and Intel Macs\n- Waveform zoom, panning and a minimap\n- New DSP benders\n- Apps are ad-hoc signed: on first launch, allow DATABEND in System Settings > Privacy & Security",
+  "version": "2.0.0",
+  "date": "2026-11-30",
+  "pageUrl": "https://github.com/SpacekidLabs/data-bend/releases/tag/v2.0.0",
+  "notes": "- Rewritten in Rust: no Electron, a much smaller download, and all 44 processors carried over\r\n- One universal download for Apple Silicon and Intel Macs, macOS 11 or later\r\n- Audition in every effect dialog: hear the result on a loop before you commit it\r\n- Crash recovery: your audio, track settings and selection come back on the next launch\r\n- Known difference from 1.1.0: MP3, AAC and other compressed files may decode or resample slightly differently\r\n- The app is unsigned: on first launch, allow it in System Settings > Privacy & Security > Open Anyway (macOS 14 or earlier: right-click the app and choose Open)\r\n- It replaces v1.x in Applications; v1.1.0 stays available on the GitHub releases page",
   "assets": [
     {
-      "name": "DATABEND-1.1.0-arm64.dmg",
-      "url": "https://github.com/SpacekidLabs/data-bend/releases/download/v1.1.0/DATABEND-1.1.0-arm64.dmg",
-      "size": 89249033,
-      "arch": "arm64",
-      "sha256": "8acfd5b6b8f168b0dffb2b08946c2d7af1ef3a1ad8fe3c4b98d06b1fc1ef6b57"
-    },
-    {
-      "name": "DATABEND-1.1.0-x64.dmg",
-      "url": "https://github.com/SpacekidLabs/data-bend/releases/download/v1.1.0/DATABEND-1.1.0-x64.dmg",
-      "size": 95394394,
-      "arch": "x64",
-      "sha256": "2849f96a23bd651b15a229bb002a6ed6b92bd04b53665a16bc9e9dd321071666"
+      "name": "DATABEND-2.0.0-universal.dmg",
+      "url": "https://github.com/SpacekidLabs/data-bend/releases/download/v2.0.0/DATABEND-2.0.0-universal.dmg",
+      "size": 14124333,
+      "arch": "universal",
+      "sha256": "3690809451d18f66fc9f4b3f3e968762b2f4d7739be6d161b64e2650ddc0b594"
     }
   ]
 }
