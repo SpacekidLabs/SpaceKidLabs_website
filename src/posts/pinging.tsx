@@ -8,6 +8,7 @@ export const meta: PostMeta = {
   title: "Pinging Delays, Flangers and Reverbs",
   slug: "pinging",
   date: "2026-06-12",
+  type: "lab",
   tags: ["PINGING", "RESONANCE", "EFFECTS", "SYNTHESIS", "SOUND DESIGN"],
   index: 14,
   accentColor: "#38bdf8",

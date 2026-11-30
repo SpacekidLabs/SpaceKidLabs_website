@@ -11,6 +11,7 @@ export const meta: PostMeta = {
   title: "Tuning Systems in Relation to Just Intervals",
   slug: "tuning-systems",
   date: "2026-06-10",
+  type: "lab",
   tags: ["XENHARMONIC", "TUNING", "DOWNLOADS"],
   index: 7,
   accentColor: "#aaff00",

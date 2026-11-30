@@ -30,5 +30,8 @@ person who makes sound. The model is the kind of DSP blog where every paragraph 
 ## Conventions
 
 - Titles in title case. Dates as YYYY-MM-DD in `meta`.
+- Give each post a `type`: lab (something to play with on the page), tool (a calculator or utility), writing (notes,
+  ideas, references), release (something came out) or project (a larger piece of work and what came of it). And a
+  one-line `description`: it's the post's text on its archive card.
 - Spelling: waveset, wavesets (one word); EDO in capitals (22 EDO, 31 EDO); Hz, kHz, ms, dB, cents.
 - Every post with a lab says in one sentence what the lab lets you do.

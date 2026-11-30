@@ -7,6 +7,7 @@ export const meta: PostMeta = {
   title: "Acoustic Compression",
   slug: "acoustic-compression",
   date: "2026-06-23",
+  type: "lab",
   tags: ["DSP", "PSYCHOACOUSTICS", "COMPRESSION", "INFORMATION THEORY", "REACTIVE SYNTHESIS"],
   index: 25,
   accentColor: "#7375f2",

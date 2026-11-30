@@ -7,6 +7,7 @@ export const meta: PostMeta = {
   title: "Beat Rate and Cents Difference Calculator",
   slug: "beat-rate",
   date: "2026-06-12",
+  type: "tool",
   tags: ["TOOLS", "CALCULATOR", "PRODUCTION", "THEORY"],
   index: 10,
   accentColor: "#00ffbb",

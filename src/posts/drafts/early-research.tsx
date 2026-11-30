@@ -4,6 +4,7 @@ export const meta: PostMeta = {
   title: "Early Research: Four Repos From June 2026",
   slug: "early-research",
   date: "2026-11-30",
+  type: "project",
   tags: ["DSP", "SPECTRAL", "RESONANCE", "ANALYSIS", "PITCH SHIFTING"],
   index: 29,
   accentColor: "#7375f2",

@@ -5,6 +5,7 @@ export const meta: PostMeta = {
   title: "A Waveset Oscillator With Memory",
   slug: "oscillator-remembers",
   date: "2026-06-16",
+  type: "writing",
   tags: ["SYNTHESIS", "CDP", "DSP", "WAVESETS", "SOUND DESIGN", "CREATIVE PROCESS"],
   index: 18,
   accentColor: "#00ffbb",

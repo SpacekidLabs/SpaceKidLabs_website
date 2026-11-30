@@ -20,6 +20,7 @@ import { listMessages, markMessage, MessageError } from './messages';
 import { momentum, type MomentumEvent } from './momentum';
 import { releaseNotes, releases, SKIP, ShipError, tickPromo } from './ship';
 import { closeIssues, ensureLabels, focusLabels, FocusError, latestReview, saveReview, setFocusLabels, staleIssues, todayPick } from './focus';
+import { POST_TYPES } from '../src/lib/postTypes';
 import { morningData, suggestToday } from './morning';
 import { DriveError, listReleases } from './drive';
 import { MilestoneError, milestoneOverview, repoMilestones, saveMilestone, setIssueMilestone } from './milestones';
@@ -411,9 +412,12 @@ export function buildServer(rawEnv: DevEnv): McpServer {
 
   // ---------- Archive ----------
 
+  const POST_TYPE = z.enum(POST_TYPES).describe(
+    'lab: something to play with on the page; tool: a calculator or utility; writing: notes, ideas, references; release: something came out; project: a larger piece of work');
+
   server.registerTool('list_posts', {
     title: 'List archive posts',
-    description: `Every post on ${SITE}/archive: slug, title, date, tags, order (index), colour, summary; whether its text is editable (posts written in /dev or with publish_archive_post) or hand-written code; and which posts link to it.`,
+    description: `Every post on ${SITE}/archive: slug, title, date, type, tags, order (index), colour, summary; whether its text is editable (posts written in /dev or with publish_archive_post) or hand-written code; and which posts link to it.`,
     inputSchema: {},
     annotations: READ,
   }, () => run(() => listPosts(gh)));
@@ -428,14 +432,15 @@ export function buildServer(rawEnv: DevEnv): McpServer {
   server.registerTool('update_post', {
     title: 'Edit an archive post',
     description:
-      'Changes a post\'s title, date, tags, order, colour, summary or highlighted state (fields left out stay). The text (body) can only be ' +
+      'Changes a post\'s title, date, type, tags, order, colour, summary or highlighted state (fields left out stay). The text (body) can only be ' +
       'replaced for posts written in the dashboard; hand-written posts refuse it. The slug (URL) never changes. Commits to the website.',
     inputSchema: {
       slug: z.string().min(1),
       title: z.string().min(1).max(200).optional(),
       date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).optional(),
+      type: POST_TYPE.optional(),
       tags: z.array(z.string()).max(8).optional().describe('The full new set of tags'),
-      index: z.number().int().min(0).optional().describe('Order in the archive; higher shows first'),
+      index: z.number().int().min(0).optional().describe('Order among posts of the same date; higher shows first'),
       accent_color: z.string().regex(/^#[0-9a-fA-F]{6}$/).nullable().optional().describe('null removes it'),
       description: z.string().max(300).nullable().optional().describe('null removes it'),
       highlighted: z.boolean().optional(),
@@ -522,14 +527,15 @@ export function buildServer(rawEnv: DevEnv): McpServer {
       body: z.string().min(1).max(100_000),
       slug: z.string().optional().describe('URL name; default: from the title'),
       date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).optional().describe('YYYY-MM-DD. Default: today'),
+      type: POST_TYPE.optional().describe('Default: writing'),
       tags: z.array(z.string()).max(12).optional(),
-      description: z.string().max(300).optional().describe('One line for link previews; default: the first paragraph'),
+      description: z.string().max(300).optional().describe('One line for the archive card and link previews; default: the first paragraph'),
       accent_color: z.string().regex(/^#[0-9a-fA-F]{6}$/).optional().describe('Default: #ffaa00'),
     },
     annotations: WRITE,
-  }, ({ title, body, slug, date, tags, description, accent_color }) => run(async () => {
+  }, ({ title, body, slug, date, type, tags, description, accent_color }) => run(async () => {
     const r = await publishPost(gh, {
-      title, body, slug: slug ? slugify(slug) : slugify(title), date: date ?? today(), tags: tags ?? [],
+      title, body, slug: slug ? slugify(slug) : slugify(title), date: date ?? today(), type, tags: tags ?? [],
       description, accentColor: accent_color ?? '#ffaa00', index: await nextPostIndex(gh), draft: true,
     });
     return { ...r, note: 'Saved as a draft: not on the site. Ask the user, then publish_drafts with this slug.', review: `${SITE}/dev#launchpad` };
@@ -539,13 +545,13 @@ export function buildServer(rawEnv: DevEnv): McpServer {
 
   server.registerTool('list_drafts', {
     title: 'List drafts',
-    description: 'Everything saved but not on the site yet: draft archive posts (slug, title, date, tags, summary) and hidden sketches. Use get_post to read a draft post\'s text.',
+    description: 'Everything saved but not on the site yet: draft archive posts (slug, title, date, type, tags, summary) and hidden sketches. Use get_post to read a draft post\'s text.',
     inputSchema: {},
     annotations: READ,
   }, () => run(async () => {
     const d = await listDrafts(gh);
     return {
-      posts: d.posts.map(p => ({ slug: p.slug, title: p.meta.title, date: p.meta.date, tags: p.meta.tags, summary: p.meta.description })),
+      posts: d.posts.map(p => ({ slug: p.slug, title: p.meta.title, date: p.meta.date, type: p.meta.type, tags: p.meta.tags, summary: p.meta.description })),
       sketches: d.sketches.map(({ hidden: _h, ...s }) => s),
       review: `${SITE}/dev#launchpad`,
     };

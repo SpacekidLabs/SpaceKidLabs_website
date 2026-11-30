@@ -5,6 +5,7 @@ export const meta: PostMeta = {
   title: "Writing Feeds Back Into the Tools",
   slug: "archive-eats-tail",
   date: "2026-06-15",
+  type: "writing",
   tags: ["META", "SYSTEM LOG", "REFLECTIONS", "OBSESSION", "CREATIVE PROCESS"],
   index: 17,
   accentColor: "#f43f5e",

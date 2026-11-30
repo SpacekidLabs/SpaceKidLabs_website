@@ -10,6 +10,7 @@ export const meta: PostMeta = {
   title: "Lenses and Blind Spots",
   slug: "representation-fragility-lab",
   date: "2026-11-30",
+  type: "lab",
   tags: ["DSP", "SPECTRAL", "ANALYSIS", "PITCH", "MACHINE LEARNING"],
   index: 30,
   accentColor: "#ab5cf7",

@@ -7,6 +7,7 @@ export const meta: PostMeta = {
   title: "The Utility Rack",
   slug: "utility-rack",
   date: "2026-11-26",
+  type: "tool",
   tags: ["TOOLS", "CALCULATOR", "PRODUCTION"],
   index: 27,
   accentColor: "#00ffbb",

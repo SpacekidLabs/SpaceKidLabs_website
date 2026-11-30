@@ -7,6 +7,7 @@ export const meta: PostMeta = {
   title: "Granular Resonator",
   slug: "granular-resonator",
   date: "2026-06-24",
+  type: "lab",
   tags: ["PHYSICAL MODELING", "GRANULAR SYNTHESIS", "RESONATORS", "COUPLED SYSTEMS", "DSP"],
   index: 26,
   accentColor: "#d946ef",

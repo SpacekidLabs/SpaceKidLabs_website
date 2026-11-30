@@ -1,60 +1,26 @@
-import React, { useState } from 'react';
-import { motion, AnimatePresence } from 'motion/react';
+import React from 'react';
 import { ReducedMotion } from './ReducedMotion';
-import { Calendar, Tag, ChevronDown, ChevronUp } from 'lucide-react';
+import { Calendar, Shapes, Tag } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { ScrollReveal } from './ScrollReveal';
 import { PostTitle } from './ui/Heading';
+import { DEFAULT_POST_TYPE } from '../lib/postTypes';
+import { topicSlug } from '../lib/archiveTags';
 
 interface ArchivePostProps {
   key?: string;
   date: string;
+  type?: string;
   tags: string[];
   title: string;
   children: React.ReactNode;
   index: number;
   accentColor?: string;
   isSpecial?: boolean;
-  onOpenChange?: (isOpen: boolean) => void;
-  slug?: string;
-  isDetailed?: boolean;
 }
 
-export function ArchivePost({ 
-  date, 
-  tags, 
-  title, 
-  children, 
-  index, 
-  accentColor = '#ffaa00', 
-  isSpecial = false, 
-  onOpenChange,
-  slug,
-  isDetailed = false
-}: ArchivePostProps) {
-  const [isOpenLocal, setIsOpenLocal] = useState(false);
-  const isOpen = isDetailed || isOpenLocal;
-
-  const handleToggle = () => {
-    if (isDetailed) return;
-    const nextOpen = !isOpenLocal;
-    setIsOpenLocal(nextOpen);
-    if (onOpenChange) {
-      onOpenChange(nextOpen);
-    }
-  };
-
-  const handleCardClick = () => {
-    if (!isDetailed && !isOpenLocal) {
-      handleToggle();
-    }
-  };
-
-  const computedSlug = slug || title.toLowerCase()
-    .replace(/[^a-z0-9\s-]/g, '')
-    .trim()
-    .replace(/\s+/g, '-');
-
+/** One post in full, as on /archive/<slug>. The list on /archive uses PostCard (src/pages/Archive.tsx). */
+export function ArchivePost({ date, type = DEFAULT_POST_TYPE, tags, title, children, index, accentColor = '#ffaa00', isSpecial = false }: ArchivePostProps) {
   const renderVisual = () => {
     switch (index % 4) {
       case 0:
@@ -94,17 +60,11 @@ export function ArchivePost({
     <ScrollReveal>
       <article 
         id={`post-${index}`}
-        onClick={handleCardClick}
-        className={`border p-8 md:p-12 relative overflow-hidden group transition-all duration-700 ${
-          isDetailed ? 'border-zinc-900 bg-black/60 shadow-2xl' :
-          isSpecial 
-            ? 'bg-brand-orange/5 hover:bg-brand-orange/10' 
-            : 'border-zinc-800 bg-brand-dark hover:bg-zinc-900/60'
-        } ${!isDetailed && !isOpenLocal ? 'cursor-pointer' : ''}`}
-        style={{ 
+        className="border border-zinc-900 bg-black/60 shadow-2xl p-5 sm:p-8 md:p-12 relative overflow-hidden group transition-all duration-700"
+        style={{
           '--post-accent': accentColor,
-           borderColor: isDetailed ? `${accentColor}25` : isSpecial ? `${accentColor}40` : undefined,
-           boxShadow: isDetailed ? `0 0 60px ${accentColor}08` : isSpecial ? `0 0 40px ${accentColor}10` : undefined
+          borderColor: `${accentColor}25`,
+          boxShadow: `0 0 60px ${accentColor}08`,
         } as React.CSSProperties}
       >
         {isSpecial ? (
@@ -148,90 +108,26 @@ export function ArchivePost({
         <div className="absolute bottom-0 left-0 w-3 h-3 border-b-2 border-l-2 border-zinc-800 transition-colors group-hover:border-[var(--post-accent)] z-20" />
         <div className="absolute bottom-0 right-0 w-3 h-3 border-b-2 border-r-2 border-zinc-800 transition-colors group-hover:border-[var(--post-accent)] z-20" />
         
-        <header 
-          className={`select-none relative z-10 ${isDetailed ? '' : 'cursor-pointer'}`}
-          onClick={(e) => {
-            if (!isDetailed) {
-              e.stopPropagation();
-              handleToggle();
-            }
-          }}
-        >
-          <div className="flex flex-wrap items-center gap-4 text-[10px] md:text-xs font-mono text-zinc-500 mb-6 uppercase tracking-widest">
-              <span className="flex items-center gap-2"><Calendar className="w-3 h-3" /> {date}</span>
-              <span className="text-zinc-800" aria-hidden="true">|</span>
-              {tags.map((tag, idx) => (
-                <span 
-                  key={idx} 
-                  className="flex items-center gap-1 transition-colors duration-500 group-hover:text-zinc-300"
-                  style={{ color: isOpen ? accentColor : undefined }}
-                >
-                  <Tag className="w-3 h-3" style={{ color: accentColor }} /> {tag}
-                </span>
-              ))}
+        <header className="relative z-10">
+          <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-[10px] md:text-xs font-mono text-zinc-500 mb-6 uppercase tracking-widest">
+            <span className="flex items-center gap-2"><Calendar className="w-3 h-3" aria-hidden="true" /> {date}</span>
+            <Link to={`/archive?type=${type}`} className="flex items-center gap-1 hover:text-white transition-colors" style={{ color: accentColor }}>
+              <Shapes className="w-3 h-3" aria-hidden="true" /> {type}
+            </Link>
+            {tags.map(tag => (
+              <Link key={tag} to={`/archive?tag=${topicSlug(tag)}`} className="flex items-center gap-1 hover:text-white transition-colors" style={{ color: accentColor }}>
+                <Tag className="w-3 h-3" aria-hidden="true" /> {tag}
+              </Link>
+            ))}
           </div>
-          <div className="flex flex-col md:flex-row md:items-center justify-between gap-6">
-            <div className="flex-1">
-              <PostTitle className="group-hover:text-white transition-colors">{title}</PostTitle>
-            </div>
-            
-            <div className="flex items-center gap-3 shrink-0">
-              {!isDetailed && isOpen && (
-                <Link
-                  to={`/archive/${computedSlug}`}
-                  className="px-3 py-1.5 rounded-full border border-zinc-800 text-[10px] font-mono text-zinc-400 hover:text-white hover:border-[var(--post-accent)] transition-all flex items-center gap-1 bg-zinc-950 hover:bg-zinc-900"
-                  style={{ '--post-accent': accentColor } as React.CSSProperties}
-                  onClick={(e) => e.stopPropagation()}
-                >
-                  STANDALONE VIEW ↗
-                </Link>
-              )}
-              {!isDetailed && (
-                <button
-                  type="button"
-                  onClick={(e) => {
-                    e.stopPropagation();
-                    handleToggle();
-                  }}
-                  aria-expanded={isOpen}
-                  aria-controls={`post-body-${index}`}
-                  aria-label={`${isOpen ? 'Collapse' : 'Expand'} ${title}`}
-                  className="w-10 h-10 rounded-full border border-zinc-800 flex items-center justify-center shrink-0 transition-colors duration-500 bg-zinc-950"
-                  style={{ 
-                    borderColor: isOpen ? accentColor : undefined,
-                    color: isOpen ? accentColor : '#8b8b94',
-                    boxShadow: isOpen ? `0 0 20px ${accentColor}20` : undefined
-                  }}
-                >
-                  {isOpen ? <ChevronUp className="w-5 h-5" aria-hidden="true" /> : <ChevronDown className="w-5 h-5" aria-hidden="true" />}
-                </button>
-              )}
-            </div>
-          </div>
+          <PostTitle className="group-hover:text-white transition-colors">{title}</PostTitle>
         </header>
 
-        <AnimatePresence initial={false}>
-          {isOpen && (
-            <motion.div
-              id={`post-body-${index}`}
-              initial={isDetailed ? undefined : { height: 0, opacity: 0 }}
-              animate={isDetailed ? undefined : { height: 'auto', opacity: 1 }}
-              exit={isDetailed ? undefined : { height: 0, opacity: 0 }}
-              transition={{ duration: 0.4, ease: [0.22, 1, 0.36, 1] }}
-              className="overflow-hidden relative z-10"
-              onClick={(e) => e.stopPropagation()} // Stop clicking inside post content from closing it
-            >
-              <div 
-                className="pt-10 mt-10"
-                style={{ borderTop: `1px solid ${accentColor}30` }}
-              >
-                <div className="prose prose-invert prose-zinc max-w-none font-sans font-light text-zinc-400">
-                  {children}
-                </div>
-              </div>
-            </motion.div>
-          )}
-        </AnimatePresence>
+        <div className="relative z-10 overflow-hidden pt-10 mt-10" style={{ borderTop: `1px solid ${accentColor}30` }}>
+          <div className="prose prose-invert prose-zinc max-w-none font-sans font-light text-zinc-400">
+            {children}
+          </div>
+        </div>
       </article>
     </ScrollReveal>
     </ReducedMotion>

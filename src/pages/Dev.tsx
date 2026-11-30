@@ -21,6 +21,7 @@ import { LaunchpadTab, POST_HANDOFF, type PostHandoff } from '../components/dev/
 import { PostPreview } from '../components/dev/PostPreview';
 import { button, errorText, Field, ghostButton, input, label } from '../components/dev/ui';
 import { ACCENTS } from '../lib/accents';
+import { DEFAULT_POST_TYPE, POST_TYPES } from '../lib/postTypes';
 import { CardTitle, Eyebrow, PageTitle } from '../components/ui/Heading';
 
 /**
@@ -539,7 +540,7 @@ const slugify = (s: string) => s.toLowerCase().normalize('NFKD').replace(/[\u030
 
 interface PostSummary {
   slug: string;
-  meta: { title?: string; date?: string; tags?: string[]; index?: number; accentColor?: string; description?: string; isSpecial?: boolean };
+  meta: { title?: string; date?: string; type?: string; tags?: string[]; index?: number; accentColor?: string; description?: string; isSpecial?: boolean };
   fixed: Record<string, string>;
   /** Saved in src/posts/drafts: not on the site. */
   draft: boolean;
@@ -560,6 +561,7 @@ function ArchiveTab() {
   const [slug, setSlug] = useState('');
   const [slugEdited, setSlugEdited] = useState(false);
   const [date, setDate] = useState(today);
+  const [type, setType] = useState<string>(DEFAULT_POST_TYPE);
   const [tags, setTags] = useState('');
   const [accent, setAccent] = useState('#ffaa00');
   const [description, setDescription] = useState('');
@@ -592,7 +594,7 @@ function ArchiveTab() {
   const busy = status.kind === 'busy';
 
   function startNew() {
-    setFromIdea(null); setEditing(null); setSource(null); setTitle(''); setSlug(''); setSlugEdited(false); setDate(today()); setTags('');
+    setFromIdea(null); setEditing(null); setSource(null); setTitle(''); setSlug(''); setSlugEdited(false); setDate(today()); setType(DEFAULT_POST_TYPE); setTags('');
     setAccent('#ffaa00'); setDescription(''); setBody(''); setSpecial(false); setDraft(false); setView('write'); setStatus({ kind: 'idle' });
     setFormOpen(true);
     window.scrollTo({ top: 0 });
@@ -604,7 +606,7 @@ function ArchiveTab() {
   async function startEdit(p: PostSummary) {
     setEditing(p); setStatus({ kind: 'idle' }); setLoadingPost(true);
     const m = p.meta;
-    setTitle(m.title ?? ''); setDate(m.date ?? today()); setTags((m.tags ?? []).join(', ')); setAccent(m.accentColor ?? '#ffaa00');
+    setTitle(m.title ?? ''); setDate(m.date ?? today()); setType(m.type ?? DEFAULT_POST_TYPE); setTags((m.tags ?? []).join(', ')); setAccent(m.accentColor ?? '#ffaa00');
     setDescription(m.description ?? ''); setOrder(Number(m.index ?? 0)); setSpecial(Boolean(m.isSpecial)); setDraft(p.draft); setView(p.draft ? 'preview' : 'write'); setBody(''); setSource(null);
     setFormOpen(true);
     window.scrollTo({ top: 0 });
@@ -623,7 +625,7 @@ function ArchiveTab() {
     try {
       setStatus({ kind: 'busy', text: 'Saving to GitHub…' });
       if (editing) {
-        const meta: Record<string, unknown> = { title, date, tags: tags.split(','), index: order, description: description || null, isSpecial: special };
+        const meta: Record<string, unknown> = { title, date, type, tags: tags.split(','), index: order, description: description || null, isSpecial: special };
         if (!('accentColor' in editing.fixed)) meta.accentColor = accent;
         const r = await postJson<{ sha: string; slug: string }>('post-update', { slug: editing.slug, meta, draft, ...(source !== null && { body }) });
         const what = draft === editing.draft ? (draft ? 'Saved draft' : 'Updated') : draft ? 'Unpublished (now a draft)' : 'Published';
@@ -631,7 +633,7 @@ function ArchiveTab() {
         setEditing({ ...editing, draft });
       } else {
         const r = await postJson<{ sha: string; slug: string }>('post', {
-          title, slug: finalSlug, date, tags: tags.split(','), index: nextIndex, accentColor: accent, description, body, draft,
+          title, slug: finalSlug, date, type, tags: tags.split(','), index: nextIndex, accentColor: accent, description, body, draft,
         });
         if (fromIdea && !draft) {
           await postJson('idea-update', { id: fromIdea.id, status: 'promoted', promotedTo: { kind: 'post', label: title, url: `/archive/${r.slug}` } }).catch(() => {});
@@ -736,6 +738,11 @@ function ArchiveTab() {
               onChange={e => { setSlug(slugify(e.target.value)); setSlugEdited(true); }} required />
           </Field>
           <Field name="Date"><input type="date" className={input} value={date} onChange={e => setDate(e.target.value)} required /></Field>
+          <Field name="Type" hint="For the archive's filter">
+            <select className={input} value={type} onChange={e => setType(e.target.value)}>
+              {POST_TYPES.map(t => <option key={t} value={t}>{t}</option>)}
+            </select>
+          </Field>
           <Field name="Tags" hint="Comma separated, e.g. DSP, Granular"><input className={input} value={tags} onChange={e => setTags(e.target.value)} /></Field>
         </div>
         <div className="flex flex-wrap items-end gap-6">
@@ -754,7 +761,7 @@ function ArchiveTab() {
           </Field>
           {editing && (
             <>
-              <Field name="Order" hint="Higher shows first">
+              <Field name="Order" hint="Within the same date, higher shows first">
                 <input type="number" min={0} className={cn(input, 'w-24')} value={order} onChange={e => setOrder(Number(e.target.value) || 0)} />
               </Field>
               <label className="flex items-center gap-2 text-sm text-zinc-400 cursor-pointer pb-2">
@@ -763,7 +770,7 @@ function ArchiveTab() {
             </>
           )}
         </div>
-        <Field name="Summary" hint="One line for link previews and search results. Optional: the first paragraph is used otherwise.">
+        <Field name="Summary" hint="One line for the archive card, link previews and search results. Optional: previews use the first paragraph otherwise.">
           <input className={input} value={description} onChange={e => setDescription(e.target.value)} maxLength={300} />
         </Field>
         {editing && loadingPost ? <p className="text-sm text-zinc-500">Loading the text…</p>
@@ -793,7 +800,7 @@ function ArchiveTab() {
               ) : (
                 <div className="space-y-2">
                   <p className="font-mono text-[11px] text-zinc-500">As it will look at /archive/{finalSlug || '…'}{draft ? ' once published' : ''}. Nothing is saved until you press the button below.</p>
-                  <PostPreview title={title} date={date} tags={tags.split(',').map(t => t.trim().toUpperCase()).filter(Boolean)}
+                  <PostPreview title={title} date={date} type={type} tags={tags.split(',').map(t => t.trim().toUpperCase()).filter(Boolean)}
                     index={editing ? order : nextIndex} accentColor={accent} isSpecial={special} body={body} />
                 </div>
               )}

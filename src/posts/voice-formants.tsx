@@ -6,6 +6,7 @@ export const meta: PostMeta = {
   title: "Human Voice Formant Frequencies",
   slug: "voice-formants",
   date: "2026-06-10",
+  type: "lab",
   tags: ["ACOUSTICS", "REFERENCE", "SYNTHESIS"],
   index: 6,
   accentColor: "#d71aff",

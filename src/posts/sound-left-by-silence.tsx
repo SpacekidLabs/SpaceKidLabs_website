@@ -8,6 +8,7 @@ export const meta: PostMeta = {
   title: "The Zwicker Tone",
   slug: "sound-left-by-silence",
   date: "2026-06-21",
+  type: "lab",
   tags: ["PSYCHOACOUSTICS", "NEUROSCIENCE", "SOUND DESIGN", "PREDICTION", "AUDITORY AFTERIMAGE"],
   index: 23,
   accentColor: "#14b8a6",

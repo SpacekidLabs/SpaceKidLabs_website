@@ -8,6 +8,7 @@ export const meta: PostMeta = {
   title: "Microtonal Software and Synths",
   slug: "microtonal-software",
   date: "2026-06-11",
+  type: "writing",
   tags: ["MICROTONAL", "XENHARMONIC", "SYNTHESIS", "TUNING", "CATALOG"],
   index: 13,
   accentColor: "#d71aff",

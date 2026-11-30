@@ -1,213 +1,193 @@
-import React, { useState, ReactElement, ReactNode } from 'react';
-import { Link, useParams } from 'react-router-dom';
+import { useEffect, useState, useSyncExternalStore, type CSSProperties } from 'react';
+import { Link, useLocation, useNavigationType, useParams, useSearchParams } from 'react-router-dom';
 import { Layout } from '../components/Layout';
 import { usePageTitle } from '../lib/usePageTitle';
-import { Rss } from 'lucide-react';
+import { Rss, Search, X } from 'lucide-react';
 import { ArchivePost } from '../components/ArchivePost';
-import { POSTS } from '../posts';
-import { getConsolidatedTags } from '../lib/archiveTags';
+import { POSTS, type Post } from '../posts';
+import { getConsolidatedTags, topicSlug } from '../lib/archiveTags';
+import { DEFAULT_POST_TYPE, POST_TYPES } from '../lib/postTypes';
 import { Eyebrow, PageTitle } from '../components/ui/Heading';
 import { container } from '../components/ui/Page';
 import { cn } from '../lib/utils';
-import { ButtonLink } from '../components/ui/Button';
+import { Button, ButtonLink } from '../components/ui/Button';
 
-function getSlug(title: string): string {
-  return title.toLowerCase()
-    .replace(/[^a-z0-9\s-]/g, '')
-    .trim()
-    .replace(/\s+/g, '-');
+const DEFAULT_ACCENT = '#ffaa00';
+const typeOf = (p: Post) => p.meta.type ?? DEFAULT_POST_TYPE;
+
+const ENTRIES = POSTS.map(post => {
+  const topics = getConsolidatedTags(post.meta.tags);
+  return {
+    post,
+    type: typeOf(post),
+    topics,
+    text: [post.meta.title, post.meta.description ?? '', typeOf(post), ...post.meta.tags, ...topics].join(' ').toLowerCase(),
+  };
+});
+type Entry = (typeof ENTRIES)[number];
+
+const TYPES = POST_TYPES.filter(t => ENTRIES.some(e => e.type === t));
+const TOPICS = [...new Set(ENTRIES.flatMap(e => e.topics))].sort((a, b) => a.localeCompare(b));
+const TYPE_PLURAL: Record<string, string> = { lab: 'Labs', tool: 'Tools', writing: 'Writing', release: 'Releases', project: 'Projects' };
+
+const noSubscribe = () => () => {};
+
+/** The URL's query, empty while hydrating: the pre-rendered page has no query. */
+function useFilters() {
+  const [params, setParams] = useSearchParams();
+  const hydrated = useSyncExternalStore(noSubscribe, () => true, () => false);
+  const get = (k: string) => (hydrated ? params.get(k) ?? '' : '');
+  const type = TYPES.find(t => t === get('type')) ?? '';
+  const topic = TOPICS.find(t => topicSlug(t) === get('tag')) ?? '';
+  // The search box keeps its own text: the router updates the URL in a transition, which drops fast keystrokes.
+  // It follows the URL only when you come here by a link or the back button.
+  const [query, setQuery] = useState(get('q'));
+  const { key } = useLocation();
+  const navigation = useNavigationType();
+  useEffect(() => { if (navigation !== 'REPLACE') setQuery(params.get('q') ?? ''); }, [key]);
+
+  const set = (key: 'type' | 'tag' | 'q', value: string) => setParams(prev => {
+    const next = new URLSearchParams(prev);
+    if (value) next.set(key, value); else next.delete(key);
+    return next;
+  }, { replace: true, preventScrollReset: true });
+  return {
+    type, topic, query, set,
+    search: (text: string) => { setQuery(text); set('q', text); },
+    clear: () => { setQuery(''); setParams({}, { replace: true, preventScrollReset: true }); },
+  };
 }
 
-
-interface SortedPostsProps {
-  children: ReactNode;
-  activeSlug?: string;
-  key?: React.Key;
+/** A filter button with how many posts it would leave. */
+function Chip({ label, count, on, onClick }: { key?: string; label: string; count: number; on: boolean; onClick: () => void }) {
+  return (
+    <button
+      type="button"
+      aria-pressed={on}
+      onClick={onClick}
+      disabled={!on && count === 0}
+      className={cn(
+        'px-3 py-2 font-mono text-[11px] uppercase tracking-wider rounded-sm border transition-colors disabled:opacity-40',
+        on ? 'bg-brand-orange/10 text-brand-orange border-brand-orange/40' : 'bg-zinc-950 border-zinc-800 text-zinc-400 hover:text-zinc-200 hover:border-zinc-600',
+      )}
+    >
+      {label} <span className={on ? undefined : 'text-zinc-500'}>{count}</span>
+    </button>
+  );
 }
 
-function SortedPosts({ children, activeSlug }: SortedPostsProps) {
-  const childrenArray = React.Children.toArray(children) as ReactElement[];
-  const [selectedTag, setSelectedTag] = useState<string | null>(null);
+function PostCard({ entry: { post: { meta }, type, topics } }: { key?: string; entry: Entry }) {
+  return (
+    <li className="flex">
+      <Link
+        to={`/archive/${meta.slug}`}
+        className={cn('group relative flex flex-col w-full min-w-0 border p-5 pl-6 rounded-sm transition-colors overflow-hidden',
+          meta.isSpecial ? 'border-brand-orange/30 bg-brand-orange/5 hover:bg-brand-orange/10' : 'border-zinc-800 bg-brand-dark hover:bg-zinc-900/60 hover:border-zinc-700')}
+        style={{ '--post-accent': meta.accentColor ?? DEFAULT_ACCENT } as CSSProperties}
+      >
+        <span className="absolute top-0 left-0 w-1 h-full bg-[var(--post-accent)] opacity-40 group-hover:opacity-100 transition-opacity" aria-hidden="true" />
+        <span className="flex items-center justify-between gap-3 font-mono text-[11px] uppercase tracking-widest mb-3">
+          <span style={{ color: 'var(--post-accent)' }}>{type}</span>
+          <time dateTime={meta.date} className="text-zinc-500">{meta.date}</time>
+        </span>
+        <h2 className="font-display font-bold text-lg leading-snug text-zinc-100 group-hover:text-white break-words">{meta.title}</h2>
+        {meta.description && <span className="block mt-2 text-sm font-light leading-relaxed text-zinc-400">{meta.description}</span>}
+        <span className="block mt-auto pt-4 font-mono text-[10px] uppercase tracking-wider text-zinc-500">{topics.join(' · ')}</span>
+      </Link>
+    </li>
+  );
+}
 
-  // Tab title for single-post view; the Archive page sets it for the index view.
-  const activePost = activeSlug
-    ? childrenArray.find(child => (child.props.slug || getSlug(child.props.title)) === activeSlug)
-    : undefined;
-  usePageTitle(activeSlug ? (activePost?.props.title ?? 'Post not found') : null);
-
-  // 1. Map each child to include dynamic consolidated tags
-  const processedPosts = childrenArray.map(child => {
-    if (child.props && Array.isArray(child.props.tags)) {
-      const consolidatedTags = getConsolidatedTags(child.props.tags);
-      return React.cloneElement(child, { tags: consolidatedTags });
-    }
-    return child;
-  });
-
-  // 2. Sort the children by index descending
-  const sorted = [...processedPosts].sort((a, b) => {
-    const indexA = a.props.index ?? 0;
-    const indexB = b.props.index ?? 0;
-    return indexB - indexA;
-  });
-
-  if (activeSlug) {
-    // STANDALONE EDITORIAL SINGLE POST PERMALINK VIEW
-    const activeChild = sorted.find(child => {
-      const postSlug = child.props.slug || getSlug(child.props.title);
-      return postSlug === activeSlug;
-    });
-
-    if (activeChild) {
-      // Get exact metadata of other posts for related links in footer
-      const metadataList = sorted.map(child => ({
-        title: child.props.title,
-        date: child.props.date,
-        tags: child.props.tags,
-        accentColor: child.props.accentColor || '#ffaa00',
-        slug: child.props.slug || getSlug(child.props.title)
-      }));
-
-      // Filter out the current post to recommend related posts
-      const related = metadataList
-        .filter(m => m.slug !== activeSlug)
-        .slice(0, 2);
-
-      // Clone the active child but force to render with isDetailed=true
-      const detailedPost = React.cloneElement(activeChild, { isDetailed: true });
-
-      return (
-        <div className="space-y-16">
-          {/* Standalone breadcrumbs/navigation */}
-          <div className="flex items-center justify-between border-b border-zinc-900 pb-6">
-            <ButtonLink to="/archive" variant="quiet">← Back to Archive Index</ButtonLink>
-            <span className="font-mono text-[9px] text-zinc-600 uppercase tracking-widest hidden sm:inline-block">
-              // SINGLE_POST: 0x{activeChild.props.index?.toString(16).toUpperCase() || 'F'}
-            </span>
-          </div>
-
-          {/* Render the cloned post detailed version */}
-          <div className="min-h-[50vh]">
-            {detailedPost}
-          </div>
-
-          {/* Clean related experiments / writing footer */}
-          <div className="mt-28 border-t border-zinc-900 pt-16">
-            <h3 className="font-display font-black text-xl text-zinc-400 uppercase tracking-widest mb-8 flex items-center gap-2">
-              <span className="text-brand-orange animate-pulse">//</span> RELATED TRANSMISSIONS & WRITING
-            </h3>
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-              {related.map(r => (
-                <Link 
-                  key={r.slug}
-                  to={`/archive/${r.slug}`}
-                  className="group block border border-zinc-900 bg-brand-dark p-8 hover:bg-zinc-900/60 hover:border-zinc-800 transition-all rounded-sm relative overflow-hidden"
-                  style={{ '--post-accent': r.accentColor } as React.CSSProperties}
-                >
-                  <div className="absolute top-0 left-0 w-1 h-full bg-zinc-950 group-hover:bg-[var(--post-accent)] transition-colors" />
-                  <span className="font-mono text-[9px] text-zinc-500 uppercase tracking-widest block mb-2">{r.date}</span>
-                  <h4 className="text-xl font-display font-bold text-zinc-300 group-hover:text-white transition-colors leading-snug">{r.title}</h4>
-                  <p className="text-xs text-zinc-500 font-sans mt-3 line-clamp-2">Tags: {r.tags ? r.tags.join(', ') : ''}</p>
-                </Link>
-              ))}
-            </div>
-          </div>
-        </div>
-      );
-    }
-    
-    // Fallback if slug not found
-    return (
-      <div className="py-20 text-center border border-dashed border-zinc-900 rounded-sm">
-        <p className="font-mono text-xs text-zinc-500 mb-4">// REQUESTED SYSTEM LOG NOT FOUND: {activeSlug}</p>
-        <ButtonLink to="/archive" variant="quiet" accent="brand-orange">← Return to Archive Index</ButtonLink>
-      </div>
-    );
-  }
-
-  // 3. Gather all consolidated unique tags with frequencies
-  const tagCounts: { [key: string]: number } = {};
-  sorted.forEach(child => {
-    if (child.props && Array.isArray(child.props.tags)) {
-      child.props.tags.forEach((tag: string) => {
-        const normalized = tag.trim().toUpperCase();
-        tagCounts[normalized] = (tagCounts[normalized] || 0) + 1;
-      });
-    }
-  });
-
-  const sortedTags = Object.keys(tagCounts).sort((a, b) => {
-    if (tagCounts[b] !== tagCounts[a]) {
-      return tagCounts[b] - tagCounts[a];
-    }
-    return a.localeCompare(b);
-  });
-
-  // 4. Filter children by selectedTag if active
-  const filtered = selectedTag
-    ? sorted.filter(child => {
-        if (child.props && Array.isArray(child.props.tags)) {
-          return child.props.tags.some((t: string) => t.trim().toUpperCase() === selectedTag);
-        }
-        return false;
-      })
-    : sorted;
+function ArchiveIndex() {
+  const { type, topic, query, set, search, clear } = useFilters();
+  const words = query.toLowerCase().split(/\s+/).filter(Boolean);
+  const inType = (e: Entry) => !type || e.type === type;
+  const inTopic = (e: Entry) => !topic || e.topics.includes(topic);
+  const inSearch = (e: Entry) => words.every(w => e.text.includes(w));
+  const shown = ENTRIES.filter(e => inType(e) && inTopic(e) && inSearch(e));
+  const filtered = Boolean(type || topic || words.length);
+  // Each row's counts follow the other filters, so a count is what you get when you press it.
+  const forType = ENTRIES.filter(e => inTopic(e) && inSearch(e));
+  const forTopic = ENTRIES.filter(e => inType(e) && inSearch(e));
 
   return (
-    <div className="space-y-12">
-      {/* Dynamic Tag Sorter Control Board */}
-      <div className="border border-zinc-900 bg-zinc-950/40 p-5 rounded-sm space-y-4">
-        <div className="flex items-center justify-between border-b border-zinc-900 pb-2">
-          <span className="font-mono text-[9px] font-bold text-zinc-500 uppercase tracking-widest">
-            // MICROTONAL & DSP REGISTRY FILTERING ENGINE
-          </span>
-          {selectedTag && (
-            <button 
-              onClick={() => setSelectedTag(null)}
-              className="font-mono text-[9px] text-brand-orange hover:text-brand-gold transition-colors uppercase cursor-pointer"
-            >
-              [ Reset Filter ]
-            </button>
-          )}
+    <div className="space-y-8">
+      <div className="border border-zinc-800 bg-zinc-950/40 p-4 sm:p-5 rounded-sm space-y-4">
+        <label className="relative block">
+          <span className="sr-only">Search the archive</span>
+          <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-zinc-500 pointer-events-none" aria-hidden="true" />
+          <input
+            type="search"
+            value={query}
+            onChange={e => search(e.target.value)}
+            placeholder="Search titles, summaries and tags"
+            className="w-full bg-black border border-zinc-800 focus:border-brand-orange/60 rounded-sm pl-10 pr-3 py-3 text-base sm:text-sm text-white placeholder:text-zinc-500"
+          />
+        </label>
+        <div role="group" aria-label="Type" className="flex flex-wrap gap-2">
+          <Chip label="All" count={forType.length} on={!type} onClick={() => set('type', '')} />
+          {TYPES.map(t => (
+            <Chip key={t} label={TYPE_PLURAL[t]} count={forType.filter(e => e.type === t).length} on={type === t} onClick={() => set('type', type === t ? '' : t)} />
+          ))}
         </div>
-        <div className="flex flex-wrap gap-2 pt-1">
-          <button
-            onClick={() => setSelectedTag(null)}
-            className={`px-3 py-1.5 font-mono text-[9px] uppercase font-bold tracking-wider rounded-sm transition-all border cursor-pointer ${
-              selectedTag === null
-                ? 'bg-brand-orange/10 text-brand-orange border-brand-orange/30 shadow-md shadow-brand-orange/5'
-                : 'bg-zinc-950 border-zinc-900 text-zinc-400 hover:text-zinc-200 hover:border-zinc-800'
-            }`}
-          >
-            All posts ({sorted.length})
-          </button>
-          {sortedTags.map(tag => (
-            <button
-              key={tag}
-              onClick={() => setSelectedTag(tag)}
-              className={`px-3 py-1.5 font-mono text-[9px] uppercase font-bold tracking-wider rounded-sm transition-all border cursor-pointer ${
-                selectedTag === tag
-                  ? 'bg-brand-orange/10 text-brand-orange border-brand-orange/30 shadow-md shadow-brand-orange/5'
-                  : 'bg-zinc-950 border-zinc-900 text-zinc-400 hover:text-zinc-200 hover:border-zinc-800'
-              }`}
-            >
-              {tag} ({tagCounts[tag]})
-            </button>
+        <div role="group" aria-label="Topic" className="flex flex-wrap gap-2">
+          <Chip label="All topics" count={forTopic.length} on={!topic} onClick={() => set('tag', '')} />
+          {TOPICS.map(t => (
+            <Chip key={t} label={t} count={forTopic.filter(e => e.topics.includes(t)).length} on={topic === t} onClick={() => set('tag', topic === t ? '' : topicSlug(t))} />
           ))}
         </div>
       </div>
 
-      {/* Render Filtered/Sorted posts */}
-      <div className="space-y-24">
-        {filtered.length > 0 ? (
-          filtered
-        ) : (
-          <div className="py-20 text-center border border-dashed border-zinc-900 rounded-sm">
-            <p className="font-mono text-xs text-zinc-550">
-              // NO SYSTEM REGISTRIES CORRESPONDING TO LOG_TAG: {selectedTag}
-            </p>
-          </div>
-        )}
+      <div className="flex items-center justify-between gap-4 min-h-8">
+        <p role="status" className="font-mono text-xs text-zinc-400">
+          {filtered ? `${shown.length} of ${ENTRIES.length} posts` : `${ENTRIES.length} posts, newest first`}
+        </p>
+        {filtered && <Button variant="quiet" size="sm" onClick={clear}><X className="w-3.5 h-3.5" aria-hidden="true" /> Clear</Button>}
+      </div>
+
+      {shown.length > 0 ? (
+        <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          {shown.map(e => <PostCard key={e.post.meta.slug} entry={e} />)}
+        </ul>
+      ) : (
+        <div className="py-16 text-center border border-dashed border-zinc-800 rounded-sm">
+          <p className="text-sm text-zinc-400">No posts match this.</p>
+        </div>
+      )}
+    </div>
+  );
+}
+
+function PostPage({ slug }: { key?: string; slug: string }) {
+  const post = POSTS.find(p => p.meta.slug === slug);
+  usePageTitle(post?.meta.title ?? 'Post not found');
+  if (!post) {
+    return (
+      <div className="py-20 text-center border border-dashed border-zinc-900 rounded-sm">
+        <p className="font-mono text-xs text-zinc-500 mb-4">// No post called {slug}</p>
+        <ButtonLink to="/archive" variant="quiet" accent="brand-orange">← Back to the archive</ButtonLink>
+      </div>
+    );
+  }
+  const { meta, Body } = post;
+  const related = POSTS.filter(p => p !== post).slice(0, 2);
+  return (
+    <div className="space-y-16">
+      <div className="flex items-center justify-between border-b border-zinc-900 pb-6">
+        <ButtonLink to="/archive" variant="quiet">← Back to Archive Index</ButtonLink>
+      </div>
+
+      <div className="min-h-[50vh]">
+        <ArchivePost {...meta} tags={getConsolidatedTags(meta.tags)}>
+          <Body />
+        </ArchivePost>
+      </div>
+
+      <div className="mt-28 border-t border-zinc-900 pt-16">
+        <h3 className="font-display font-black text-xl text-zinc-400 uppercase tracking-widest mb-8">More from the archive</h3>
+        <ul className="grid grid-cols-1 md:grid-cols-2 gap-6">
+          {related.map(p => <PostCard key={p.meta.slug} entry={ENTRIES.find(e => e.post === p)!} />)}
+        </ul>
       </div>
     </div>
   );
@@ -253,7 +233,7 @@ export function Archive() {
       </section>
 
       {/* Posts System */}
-      <section className="py-24 relative bg-zinc-950">
+      <section className={cn(slug ? 'py-24' : 'py-12 md:py-16', 'relative bg-zinc-950')}>
         <div className={cn(container(), 'space-y-24')}>
           <svg className="hidden">
             <defs>
@@ -266,13 +246,7 @@ export function Archive() {
             </defs>
           </svg>
 
-          <SortedPosts key={slug || "base"} activeSlug={slug}>
-            {POSTS.map(({ meta, Body }) => (
-              <ArchivePost key={meta.slug} {...meta}>
-                <Body />
-              </ArchivePost>
-            ))}
-          </SortedPosts>
+          {slug ? <PostPage key={slug} slug={slug} /> : <ArchiveIndex />}
 
         </div>
       </section>

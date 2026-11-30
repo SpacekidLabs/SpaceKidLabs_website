@@ -4,6 +4,7 @@ export const meta: PostMeta = {
   title: "Wave Splicing Synthesis",
   slug: "wave-splicing",
   date: "2026-06-10",
+  type: "writing",
   tags: ["SYNTHESIS", "SOUND DESIGN", "DSP"],
   index: 4,
   accentColor: "#ffaa00",

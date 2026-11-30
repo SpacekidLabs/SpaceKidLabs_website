@@ -9,6 +9,7 @@ export const meta: PostMeta = {
   title: "Physical Modeling With Ordinary Effects",
   slug: "impossible-instruments",
   date: "2026-06-11",
+  type: "lab",
   tags: ["PHYSICAL MODELING", "SYNTHESIS", "SOUND DESIGN", "INTERACTIVE"],
   index: 12,
   accentColor: "#ec4899",

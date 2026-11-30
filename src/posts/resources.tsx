@@ -36,10 +36,12 @@ export const meta: PostMeta = {
   title: "Curated Resources and Bookmarks",
   slug: "resources",
   date: "2026-06-10",
+  type: "writing",
   tags: ["RESOURCES", "BOOKMARKS"],
   index: 0,
   accentColor: ACCENT,
   isSpecial: true,
+  description: "Links to synths, tuning tools, sample archives and articles on synthesis and DSP.",
 };
 
 export default function Post() {

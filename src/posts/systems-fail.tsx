@@ -4,6 +4,7 @@ export const meta: PostMeta = {
   title: "Listening to Systems Fail",
   slug: "systems-fail",
   date: "2026-06-13",
+  type: "writing",
   tags: ["DEGRADATION", "GLITCH", "DSP", "ARTIFACTS", "AESTHETICS"],
   index: 15,
   accentColor: "#f43f5e",

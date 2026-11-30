@@ -12,7 +12,7 @@ import { button, errorText, ghostButton } from './ui';
  */
 interface DraftPost {
   slug: string;
-  meta: { title?: string; date?: string; tags?: string[]; index?: number; accentColor?: string; description?: string; isSpecial?: boolean };
+  meta: { title?: string; date?: string; type?: string; tags?: string[]; index?: number; accentColor?: string; description?: string; isSpecial?: boolean };
   editableText: boolean;
 }
 interface Drafts { posts: DraftPost[]; sketches: Sketch[] }
@@ -139,7 +139,7 @@ function PostDraft({ post, onEdit }: { post: DraftPost; onEdit: () => void }) {
     <div className="space-y-3">
       {source === null
         ? <p className="text-sm text-zinc-500">Hand-written post: its text is code, so there's no preview here.</p>
-        : <PostPreview title={m.title ?? ''} date={m.date ?? ''} tags={m.tags ?? []} index={Number(m.index ?? 0)}
+        : <PostPreview title={m.title ?? ''} date={m.date ?? ''} type={m.type} tags={m.tags ?? []} index={Number(m.index ?? 0)}
             accentColor={m.accentColor ?? '#ffaa00'} isSpecial={Boolean(m.isSpecial)} body={source} />}
       <button type="button" onClick={onEdit} className="font-mono text-[11px] text-zinc-400 hover:text-white underline">Edit in the Archive tab</button>
     </div>

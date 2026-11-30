@@ -4,6 +4,7 @@ export const meta: PostMeta = {
   title: "Finding the Beat in Long Sounds",
   slug: "beat-hidden-in-long-sounds",
   date: "2026-06-19",
+  type: "writing",
   tags: ["DAW", "RHYTHM", "CREATIVE PROCESS", "PERCUSSION", "SOUND DESIGN"],
   index: 21,
   accentColor: "#f43f5e",

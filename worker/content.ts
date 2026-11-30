@@ -3,6 +3,7 @@
  * No network or Worker APIs here, so they can be tested with `npx tsx` (see scripts/test-dev-content.ts).
  */
 import { listMarker, parseBody, POST_CLASSES, type Inline } from '../src/lib/postText';
+import { DEFAULT_POST_TYPE, POST_TYPES } from '../src/lib/postTypes';
 
 /** "Night Drive (v2)" -> "night-drive-v2" */
 export function slugify(s: string): string {
@@ -275,6 +276,7 @@ export interface PostInput {
   date: string;
   tags: string[];
   index: number;
+  type?: string;
   accentColor?: string;
   description?: string;
   /** Plain text: blank line between paragraphs, "## " headings, "- " list lines, [links](https://...), **bold**. */
@@ -291,6 +293,12 @@ function inline(t: Inline): string {
   if (t.kind === 'bold') return `<span className="${POST_CLASSES.bold}">${jsxText(t.text)}</span>`;
   const external = t.href.startsWith('http');
   return `<a href=${JSON.stringify(t.href)}${external ? ' target="_blank" rel="noreferrer"' : ''} className="${POST_CLASSES.link}">${jsxText(t.text)}</a>`;
+}
+
+function postType(v: unknown): string {
+  const t = v ?? DEFAULT_POST_TYPE;
+  if (!(POST_TYPES as readonly unknown[]).includes(t)) throw new Error(`Type must be one of: ${POST_TYPES.join(', ')}`);
+  return t as string;
 }
 
 export function postFile(input: PostInput): string {
@@ -322,6 +330,7 @@ export function postFile(input: PostInput): string {
     `  title: ${JSON.stringify(title)},`,
     `  slug: ${JSON.stringify(slug)},`,
     `  date: ${JSON.stringify(input.date)},`,
+    `  type: ${JSON.stringify(postType(input.type))},`,
     `  tags: ${JSON.stringify(tags).replace(/","/g, '", "')},`,
     `  index: ${Math.max(0, Math.round(Number(input.index) || 0))},`,
     ...(accent ? [`  accentColor: ${JSON.stringify(accent)},`] : []),
@@ -360,7 +369,7 @@ function sourceComment(body: string): string {
 
 /** Fields of PostMeta the dashboard can change. slug isn't one: it's the file name and the URL. */
 export interface PostMetaPatch {
-  title?: string; date?: string; tags?: string[]; index?: number; accentColor?: string | null;
+  title?: string; date?: string; type?: string; tags?: string[]; index?: number; accentColor?: string | null;
   description?: string | null; isSpecial?: boolean;
 }
 
@@ -420,6 +429,7 @@ export function updatePost(slug: string, src: string, patch: PostMetaPatch, body
   next.title = title;
   if (!DATE.test(String(next.date))) throw new Error('Date must be YYYY-MM-DD');
   next.tags = (Array.isArray(next.tags) ? next.tags : []).map(t => String(t).trim().toUpperCase().slice(0, 40)).filter(Boolean).slice(0, 8);
+  if (next.type !== undefined) next.type = postType(next.type);
   next.index = Math.max(0, Math.round(Number(next.index) || 0));
   if (next.accentColor === null || next.accentColor === '') delete next.accentColor;
   else if (next.accentColor !== undefined && !/^#[0-9a-fA-F]{6}$/.test(String(next.accentColor))) throw new Error('Colour must be like #ffaa00');
@@ -430,13 +440,13 @@ export function updatePost(slug: string, src: string, patch: PostMetaPatch, body
   if (body !== undefined) {
     if (info.source === null) throw new Error('This post is hand-written code (labs, components), so its text can only be changed in the code');
     return postFile({
-      title, slug, date: String(next.date), tags: next.tags as string[], index: next.index as number,
+      title, slug, date: String(next.date), type: next.type as string | undefined, tags: next.tags as string[], index: next.index as number,
       accentColor: next.accentColor as string | undefined, description: next.description as string | undefined, body,
     });
   }
 
   // Rewrite only the meta block: known keys in their usual order, then anything else the file had.
-  const order = ['title', 'slug', 'date', 'tags', 'index', 'accentColor', 'isSpecial', 'description'];
+  const order = ['title', 'slug', 'date', 'type', 'tags', 'index', 'accentColor', 'isSpecial', 'description'];
   const keys = [...order, ...Object.keys(next), ...Object.keys(info.fixed)].filter((k, i, a) => a.indexOf(k) === i);
   const lines = keys
     .filter(k => k in next || k in info.fixed)

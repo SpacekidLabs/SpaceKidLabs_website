@@ -7,12 +7,12 @@ import { getConsolidatedTags } from '../../lib/archiveTags';
  * How a post written in the dashboard will look on /archive/<slug>: the same card as the site, the text parsed by
  * the same rules the Worker uses to write the post file (src/lib/postText.ts).
  */
-export function PostPreview({ title, date, tags, index, accentColor, isSpecial, body }: {
-  title: string; date: string; tags: string[]; index: number; accentColor: string; isSpecial: boolean; body: string;
+export function PostPreview({ title, date, type, tags, index, accentColor, isSpecial, body }: {
+  title: string; date: string; type?: string; tags: string[]; index: number; accentColor: string; isSpecial: boolean; body: string;
 }) {
   const blocks = parseBody(body);
   return (
-    <ArchivePost title={title || 'Untitled'} date={date} tags={getConsolidatedTags(tags)} index={index} accentColor={accentColor} isSpecial={isSpecial} isDetailed>
+    <ArchivePost title={title || 'Untitled'} date={date} type={type} tags={getConsolidatedTags(tags)} index={index} accentColor={accentColor} isSpecial={isSpecial}>
       {blocks.length ? (
         <div className={POST_CLASSES.body}>
           {blocks.map((b, i) =>

@@ -4,6 +4,7 @@ export const meta: PostMeta = {
   title: "Wavelet and Polarization Features for Lunar Crater Detection",
   slug: "lunar-craters",
   date: "2026-06-10",
+  type: "project",
   tags: ["MACHINE LEARNING", "ASTROPHYSICS", "COMPUTER VISION"],
   index: 2,
   accentColor: "#3b82f6",

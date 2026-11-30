@@ -37,3 +37,6 @@ export function getConsolidatedTags(originalTags: string[]): string[] {
 
   return Array.from(consolidated);
 }
+
+/** A topic in the URL (?tag=dsp-algorithms). */
+export const topicSlug = (topic: string) => topic.toLowerCase().replace(/[^a-z]+/g, '-');

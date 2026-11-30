@@ -8,6 +8,7 @@ export const meta: PostMeta = {
   title: "The Double Pendulum Audio Effect",
   slug: "double-pendulum",
   date: "2026-06-10",
+  type: "lab",
   tags: ["PHYSICS", "DSP", "CHAOS"],
   index: 5,
   accentColor: "#ff5500",

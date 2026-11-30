@@ -8,9 +8,11 @@ export const meta: PostMeta = {
   title: "Waveset Distortion",
   slug: "wavesets",
   date: "2026-06-10",
+  type: "lab",
   tags: ["DSP", "EXPERIMENTAL", "CDP", "GLITCH"],
   index: 8,
   accentColor: "#00ffbb",
+  description: "A waveset is the stretch of a signal between two upward zero crossings. What happens when you repeat, drop, reverse or shuffle them.",
 };
 
 

@@ -4,6 +4,7 @@ export const meta: PostMeta = {
   title: "Granular Percussion",
   slug: "granular-percussion",
   date: "2026-06-18",
+  type: "writing",
   tags: ["GRANULAR", "SYNTHESIS", "PERCUSSION", "SOUND DESIGN", "CREATIVE PROCESS"],
   index: 20,
   accentColor: "#f97316",

@@ -8,6 +8,7 @@ export const meta: PostMeta = {
   title: "Noise Fossil",
   slug: "noise-fossil",
   date: "2026-06-22",
+  type: "lab",
   tags: ["ACOUSTICS", "DSP", "NOISE", "FILTERING", "CREATIVE PROCESS", "ARTIFACT"],
   index: 24,
   accentColor: "#f97316",

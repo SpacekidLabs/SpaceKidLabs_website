@@ -5,6 +5,7 @@ export const meta: PostMeta = {
   title: "Every Warp Mode Has a Personality",
   slug: "warp-personality",
   date: "2026-06-14",
+  type: "writing",
   tags: ["WARPING", "STRETCHING", "ABLETON", "ALGORITHMS", "SOUND DESIGN"],
   index: 16,
   accentColor: "#ab5cf7",

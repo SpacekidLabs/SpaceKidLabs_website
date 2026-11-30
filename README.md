@@ -11,7 +11,7 @@ It's a React + Vite single-page app served by a small Express server. Many pages
 | Route | What's there |
 | --- | --- |
 | `/` | Landing page with projects and releases |
-| `/archive` | Research archive; each post (`/archive/:slug`) has its own interactive lab |
+| `/archive` | Research archive, filtered by type, topic and search (`?type=lab&tag=dsp-algorithms&q=resonator`); each post (`/archive/:slug`) has its own interactive lab |
 | `/waveset-quantizer` | Waveset Quantizer tool |
 | `/samples` | Sample pack browser with audio previews |
 | `/download` | Downloads |
@@ -72,10 +72,12 @@ import type { PostMeta } from './types';
 export const meta: PostMeta = {
   title: "My Post",
   slug: "my-post",          // must match the file name
-  date: "2026-12-01",
+  date: "2026-12-01",       // the archive lists posts newest first
+  type: "lab",              // lab, tool, writing, release or project (src/lib/postTypes.ts)
   tags: ["DSP", "TOOLS"],
-  index: 27,                // higher numbers are listed first
+  index: 27,                // order among posts of the same date: higher first
   accentColor: "#ff8c00",   // optional
+  description: "One line.", // shown on the archive card, in link previews and in search results
 };
 
 export default function Post() {

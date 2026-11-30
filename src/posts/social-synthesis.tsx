@@ -4,6 +4,7 @@ export const meta: PostMeta = {
   title: "Social Synthesis",
   slug: "social-synthesis",
   date: "2026-06-17",
+  type: "writing",
   tags: ["SYNTHESIS", "POLYPHONY", "DSP", "CREATIVE PROCESS", "SYSTEMS"],
   index: 19,
   accentColor: "#ab5cf7",

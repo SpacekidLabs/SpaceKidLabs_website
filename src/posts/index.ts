@@ -25,4 +25,4 @@ export const POSTS: Post[] = Object.entries(modules)
     }
     return { meta: mod.meta, Body: mod.default };
   })
-  .sort((a, b) => b.meta.index - a.meta.index);
+  .sort((a, b) => b.meta.date.localeCompare(a.meta.date) || b.meta.index - a.meta.index);

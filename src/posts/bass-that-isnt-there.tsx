@@ -8,6 +8,7 @@ export const meta: PostMeta = {
   title: "The Missing Fundamental",
   slug: "bass-that-isnt-there",
   date: "2026-06-20",
+  type: "lab",
   tags: ["PSYCHOACOUSTICS", "BASS", "AESTHETICS", "SOUND DESIGN", "CREATIVE PROCESS"],
   index: 22,
   accentColor: "#3b82f6",

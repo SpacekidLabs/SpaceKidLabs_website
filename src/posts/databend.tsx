@@ -8,6 +8,7 @@ export const meta: PostMeta = {
   title: "databend.jpg: Image Databending in the Browser",
   slug: "databend",
   date: "2026-06-11",
+  type: "lab",
   tags: ["GLITCH", "ART", "IMAGES", "DATABEND"],
   index: 11,
   accentColor: "#d71aff",

@@ -7,6 +7,7 @@ export const meta: PostMeta = {
   title: "The Spectral Rotation Concept",
   slug: "spectral-rotator",
   date: "2026-06-10",
+  type: "writing",
   tags: ["SPECTRAL", "DSP", "THEORY"],
   index: 3,
   accentColor: "#00e5ff",
