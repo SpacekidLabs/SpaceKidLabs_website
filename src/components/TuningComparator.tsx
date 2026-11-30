@@ -202,7 +202,9 @@ export function TuningComparator() {
     return () => {
       stopSynth();
       if (intervalRef.current) clearInterval(intervalRef.current);
-      audioCtxRef.current?.close().catch(() => {});
+      // Let the fade in stopSynth finish first.
+      const ctx = audioCtxRef.current;
+      setTimeout(() => ctx?.close().catch(() => {}), 150);
       audioCtxRef.current = null;
     };
   }, []);
