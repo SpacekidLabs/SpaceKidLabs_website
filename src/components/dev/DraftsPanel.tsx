@@ -3,6 +3,7 @@ import { ChevronDown, ChevronRight, FileText, Lightbulb, Mic } from 'lucide-reac
 import { cn } from '../../lib/utils';
 import { api, postJson } from '../../lib/devApi';
 import type { Sketch } from '../../data/sketches';
+import { SketchArt } from '../sketches/SketchArt';
 import { PostPreview } from './PostPreview';
 import { KEEP_UP, useOnReturn } from './useOnReturn';
 import { button, errorText, ghostButton } from './ui';
@@ -86,12 +87,15 @@ export function DraftsPanel({ onPublished, onEditPost }: { onPublished: () => vo
             icon={s.kind === 'demo' ? <Mic className="w-4 h-4 text-brand-orange shrink-0" aria-hidden /> : <Lightbulb className="w-4 h-4 text-brand-gold shrink-0" aria-hidden />}
             title={s.title} sub={`Sketch (${s.kind}) · ${s.date}${s.kind === 'demo' && !s.file ? ' · no audio' : ''}`}
             onPublish={() => publish([], [s.id])}>
-            <div className="space-y-3 text-sm text-zinc-300">
-              {(s.text ?? '').split(/\n\s*\n/).filter(Boolean).map((para, i) => <p key={i} className="whitespace-pre-line">{para}</p>)}
-              {!s.text && <p className="text-zinc-600 italic">No text.</p>}
-              {s.tags?.length ? <p className="font-mono text-[11px] text-zinc-500">{s.tags.join(' · ')}</p> : null}
-              {s.file && <audio controls preload="none" src={s.file} className="w-full" />}
-              <p className="font-mono text-[11px] text-zinc-600">Edit it in the Sketches tab.</p>
+            <div className="flex flex-col sm:flex-row gap-4">
+              <SketchArt sketch={s} className="w-36 shrink-0 self-start border border-zinc-800" />
+              <div className="flex-1 min-w-0 space-y-3 text-sm text-zinc-300">
+                {(s.text ?? '').split(/\n\s*\n/).filter(Boolean).map((para, i) => <p key={i} className="whitespace-pre-line">{para}</p>)}
+                {!s.text && <p className="text-zinc-600 italic">No text.</p>}
+                {s.tags?.length ? <p className="font-mono text-[11px] text-zinc-500">{s.tags.join(' · ')}</p> : null}
+                {s.file && <audio controls preload="none" src={s.file} className="w-full" />}
+                <p className="font-mono text-[11px] text-zinc-600">Edit it in the Sketches tab.</p>
+              </div>
             </div>
           </DraftRow>
         ))}

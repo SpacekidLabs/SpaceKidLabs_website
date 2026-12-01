@@ -3,6 +3,7 @@ import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { ContactForm } from '../components/ContactForm';
 import { Layout } from '../components/Layout';
 import { YoutubeFacade } from '../components/YoutubeFacade';
+import { SketchArt } from '../components/sketches/SketchArt';
 import { HeroGraphic } from '../components/HeroGraphic';
 import { ScrollReveal } from '../components/ScrollReveal';
 import { Eyebrow, SectionTitle } from '../components/ui/Heading';
@@ -26,8 +27,13 @@ function FeedItem({ work }: { key?: string; work: Work }) {
           <span className="text-brand-orange">{work.kind}</span>
           <time dateTime={work.date} className="text-zinc-500">{formatDay(work.date)}</time>
         </span>
-        <h3 className="font-display font-bold text-lg leading-snug text-zinc-100 group-hover:text-white break-words">{work.title}</h3>
-        {work.text && <span className="block mt-2 text-sm font-light leading-relaxed text-zinc-400 line-clamp-3">{work.text}</span>}
+        <span className="flex gap-4">
+          {work.sketch && <SketchArt late sketch={work.sketch} className="w-24 shrink-0 self-start border border-zinc-800 opacity-80 group-hover:opacity-100 transition-opacity" />}
+          <span className="block min-w-0">
+            <h3 className="font-display font-bold text-lg leading-snug text-zinc-100 group-hover:text-white break-words">{work.title}</h3>
+            {work.text && <span className="block mt-2 text-sm font-light leading-relaxed text-zinc-400 line-clamp-3">{work.text}</span>}
+          </span>
+        </span>
         <span className="block mt-auto pt-4 font-mono text-[10px] uppercase tracking-wider text-zinc-500">{work.section}</span>
       </Link>
     </li>

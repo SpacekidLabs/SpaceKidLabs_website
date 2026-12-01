@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { useLocation } from 'react-router-dom';
 import { Lightbulb, Pause, Play } from 'lucide-react';
 import { Layout } from '../components/Layout';
 import { Waveform } from '../components/samples/Waveform';
@@ -238,6 +239,12 @@ export function SketchesPage() {
   const [filter, setFilter] = useState<Filter>('all');
   const [playingId, setPlayingId] = useState<string | null>(null);
   const stop = useCallback(() => setPlayingId(null), []);
+  const { hash } = useLocation();
+
+  // Links from other pages (the home feed): the browser only jumps to #<id> by itself on a full page load.
+  useEffect(() => {
+    if (hash) document.getElementById(hash.slice(1))?.scrollIntoView({ behavior: 'instant' });
+  }, [hash]);
 
   const shown = SKETCHES.filter(s => filter === 'all' || s.kind === filter);
   const demos = shown.filter(isDemo);
