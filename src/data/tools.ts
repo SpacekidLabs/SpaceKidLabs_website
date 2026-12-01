@@ -21,7 +21,7 @@ export interface Tool extends ToolBase {
   hook: string;
   /** `date`: YYYY-MM-DD, puts the release in the home page's feed. */
   release?: { version: string; date: string | null; url: string };
-  /** The installer, for plugins. `install`: steps after downloading. */
+  /** The installer, for plugins and apps. `install`: steps after downloading. */
   download?: { url: string; label: string; requirements: string[]; install: string[]; notes?: string[] };
   /** Where it runs in the browser. */
   appUrl?: string;
@@ -65,6 +65,29 @@ export const TOOLS: Tool[] = [
         'Restart your DAW or rescan its plug-ins. Granular Drums is listed under SpaceKidLabs.',
       ],
       notes: ['Open source, MIT licensed. The code and the sounds are on GitHub.'],
+    },
+    posts: [],
+  },
+  {
+    slug: 'squigs',
+    title: 'Squigs',
+    subtitle: 'Drawn modular synthesizer',
+    accent: 'purple',
+    tags: ['macOS', 'App', 'Modular', 'Interactive'],
+    hook: 'Draw a synthesizer.',
+    description: 'Sketch boxes on a canvas, name them, connect them with cables, and hear the drawing. Squigs has 84 modules, and any output can drive any input at audio rate, feedback included. Freehand lines become waveforms, filters and spectra, and pictures, words and your own recordings work as signals too. A short lesson on the first start shows you how to draw a sound. It is experimental, so expect things to change.',
+    features: ['Feedback anywhere, one-sample delays shown on the cable', 'Lines that become waveforms, motions, filters or spectra', 'Frames: save your own modules, play them as eight voices', 'Piano roll, step grids and drawn curves', 'MIDI notes and knobs, stereo cables', '18 boards and 14 recipes to open and change'],
+    release: { version: '0.11.0', date: '2026-12-01', url: 'https://github.com/SpacekidLabs/squigs/releases/tag/v0.11.0' },
+    download: {
+      url: 'https://github.com/SpacekidLabs/squigs/releases/download/v0.11.0/Squigs-0.11.0-universal.dmg',
+      label: 'Download for macOS · 14 MB',
+      requirements: ['macOS 11 Big Sur or later, Apple Silicon or Intel', "A standalone app: no plugin version, and it doesn't host plugins"],
+      install: [
+        'Open the downloaded .dmg and drag Squigs into Applications.',
+        "It isn't signed with an Apple developer certificate, so macOS blocks the first launch. Open System Settings → Privacy & Security, scroll down and click Open Anyway. On macOS 14 or earlier you can right-click the app and choose Open.",
+        'Follow the lesson, or open a board under Library → Examples.',
+      ],
+      notes: ['Open source, MIT licensed. The code is on GitHub.'],
     },
     posts: [],
   },

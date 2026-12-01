@@ -30,7 +30,7 @@ export const STATIC_PAGES: Array<{ path: string; title?: string; description: st
   },
   { path: '/services', title: 'Services', description:
       'Music production, mixing, mastering, sound design and audio software by SPACEKID: examples of the work, how a project runs, and how to get a quote.' },
-  { path: '/tools', title: 'Tools', description: 'Every audio plugin and app by SPACEKID: DATABEND, Granular Drums, Spectral Rotator, Noise Forge, Waveset Quantizer and DataPaint.' },
+  { path: '/tools', title: 'Tools', description: 'Every audio plugin and app by SPACEKID: DATABEND, Granular Drums, Squigs, Spectral Rotator, Noise Forge, Waveset Quantizer and DataPaint.' },
   {
     path: '/tools/databend',
     title: 'DATABEND',
@@ -41,6 +41,11 @@ export const STATIC_PAGES: Array<{ path: string; title?: string; description: st
     path: '/tools/granular-drums',
     title: 'Granular Drums',
     description: 'A granular drum sampler for macOS (VST3 and CLAP). Drop in any recording and play it as a 16-pad drum kit. Free download.',
+  },
+  {
+    path: '/tools/squigs',
+    title: 'Squigs',
+    description: 'Draw a synthesizer: sketch boxes, connect them with cables and hear the drawing. A free, experimental modular app for macOS.',
   },
   {
     path: '/tools/spectral-rotator',
