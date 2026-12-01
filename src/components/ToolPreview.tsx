@@ -13,6 +13,7 @@ const SCREENSHOTS: Record<string, [number, number]> = {
   datamos: [1200, 886],
   'granular-drums': [1100, 770],
   squigs: [1200, 806],
+  bird: [1200, 733],
 };
 
 /** Decoration: a tool's screenshot, cut to 16:9 on cards (`crop`). Nothing for a tool without one. */
