@@ -6,10 +6,12 @@ import { errorText, ghostButton } from './ui';
 
 /**
  * Launchpad → Phone capture: the key an iOS Shortcut uses to post into the idea inbox (worker/capture.ts), and
- * how to build that Shortcut. The key is shown once, right after it's made.
+ * the Shortcut itself to download (public/shortcuts). The key is shown once, right after it's made.
  */
 
 const ENDPOINT = 'https://spacekidlabs.com/api/capture';
+/** Signed import file with no key inside (it asks for one). The only copy: edit it in Shortcuts, then re-export. */
+const SHORTCUT = '/shortcuts/SpacekidLabs.shortcut';
 
 interface KeyStatus { hasKey: boolean; created: number | null }
 
@@ -54,15 +56,13 @@ export function PhoneCapture() {
       .finally(() => setBusy(false));
   };
 
-  const auth = `Bearer ${key || '<your key>'}`;
-
   return (
     <section className="border border-zinc-800 bg-zinc-900/40">
       <button type="button" onClick={() => setOpen(v => !v)} aria-expanded={open}
         className="w-full flex items-center gap-3 px-5 py-4 text-left hover:bg-zinc-900/70 transition-colors">
         <Smartphone className="w-4 h-4 text-brand-orange shrink-0" aria-hidden />
         <span className="font-display font-bold text-lg text-white tracking-wide">Phone capture</span>
-        <span className="font-mono text-[11px] text-zinc-500">Share → SpacekidLabs, or a voice memo, straight into the inbox</span>
+        <span className="font-mono text-[11px] text-zinc-500">Share, dictate, record, or send a photo or file straight into the inbox</span>
         <span className="ml-auto font-mono text-[11px] uppercase tracking-widest text-zinc-500">{open ? 'Hide' : 'Set up'}</span>
       </button>
 
@@ -96,30 +96,25 @@ export function PhoneCapture() {
           </div>
 
           <div className="space-y-2">
-            <h3 className="font-mono text-[11px] uppercase tracking-widest text-zinc-500">2 · Build the Shortcut (on the iPhone, once)</h3>
+            <h3 className="font-mono text-[11px] uppercase tracking-widest text-zinc-500">2 · Add the Shortcut (on the iPhone, once)</h3>
+            <a href={SHORTCUT} download="SpacekidLabs.shortcut" className={cn(ghostButton, 'py-1.5 inline-flex')}>Download the Shortcut</a>
             <ol className="list-decimal pl-5 space-y-2 marker:text-zinc-600">
-              <li>Open <b>Shortcuts</b>, tap <b>+</b>, and name the shortcut <b>SpacekidLabs</b> (that's the name in the Share menu).</li>
-              <li>Tap the <b>ⓘ</b> button and turn on <b>Show in Share Sheet</b>. At the top of the shortcut, set it to receive <b>Any</b> input, and <i>If there's no input</i> to <b>Continue</b>.</li>
-              <li>Add <b>If</b>: <i>Shortcut Input</i> <b>has any value</b>.</li>
-              <li>
-                Inside <b>If</b>, add <b>Get Contents of URL</b>:
-                <ul className="list-disc pl-5 mt-1 space-y-1 marker:text-zinc-600">
-                  <li className="flex flex-wrap items-center gap-1">URL <Code>{ENDPOINT}</Code><CopyButton text={ENDPOINT} label="Copy URL" /></li>
-                  <li>Method <b>POST</b></li>
-                  <li className="flex flex-wrap items-center gap-1">Headers: <Code>Authorization</Code> = <Code>{auth}</Code>{key && <CopyButton text={auth} label="Copy header value" />}</li>
-                  <li>Request Body <b>Form</b>, one field of type <b>File</b>: key <Code>file</Code>, value <i>Shortcut Input</i></li>
-                </ul>
-              </li>
-              <li>Under <b>Otherwise</b>, add <b>Record Audio</b> (Start Recording: <i>Immediately</i>), then a second <b>Get Contents of URL</b> set up the same way but with the value <i>Recorded Audio</i>. Tip: long-press the first one → Duplicate, and drag the copy here.</li>
-              <li>After <b>End If</b>, add <b>Show Notification</b> with <i>If Result</i>. It says “Saved to the inbox” or what went wrong.</li>
+              <li>Download it here on the iPhone and open it, or AirDrop it from the Mac. Tap <b>Add Shortcut</b>.</li>
+              <li>Paste your key when it asks, without “Bearer”. If it doesn't ask, edit the shortcut and paste the key into the <b>Text</b> box at the top.</li>
+              <li>Run it once and allow what it asks for. The notification says “Saved to the inbox” or what went wrong.</li>
             </ol>
+            <p className="text-zinc-400">
+              On another device, copy the key from that <b>Text</b> box: a new key stops the old one. The file has no key in it; your own copy does, so don't share that one.
+              It posts to <Code>{ENDPOINT}</Code> with the header <Code>{'Authorization: Bearer <your key>'}</Code>.
+            </p>
           </div>
 
           <div className="space-y-1 text-zinc-400">
             <h3 className="font-mono text-[11px] uppercase tracking-widest text-zinc-500">3 · Use it</h3>
             <p>
-              From any app: <b>Share → SpacekidLabs</b> sends text, links, photos or files. Run it on its own (Home Screen, the Action button,
-              Back Tap or “Hey Siri, SpacekidLabs”) to record a voice memo. Each send becomes one idea in the inbox below, marked <i>phone</i>.
+              From any app: <b>Share → SpacekidLabs</b>. Run it on its own (Home Screen, the Action button or Back Tap) for a menu: <b>Speak English</b> or{' '}
+              <b>Speak Hebrew</b> (dictated, text only), <b>Record sound</b>, <b>Choose photo</b>, <b>Take photo</b>, <b>Choose file</b>. Up to 25 MB a file, one at a
+              time. Each send becomes one idea in the inbox, marked <i>phone</i>.
             </p>
           </div>
         </div>

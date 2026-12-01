@@ -14,3 +14,9 @@
 
 /rss.xml
   Content-Type: application/rss+xml; charset=utf-8
+
+# The phone capture Shortcut (/dev → Launchpad → Phone capture): no key inside, never in search results.
+/shortcuts/*
+  Content-Type: application/octet-stream
+  Cache-Control: no-cache
+  X-Robots-Tag: noindex
