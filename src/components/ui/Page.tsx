@@ -4,8 +4,8 @@ import { cn } from '../../lib/utils';
 /**
  * The site's page container, so content width and the gap under the navbar are the same on every page (issue #54).
  *
- *   width   prose    max-w-3xl   reading pages (Privacy, Sketches)
- *           default  max-w-5xl   most pages (Download, Services, Archive)
+ *   width   prose    max-w-3xl   reading pages (Privacy)
+ *           default  max-w-5xl   most pages (Download, Services, Archive, Sketches)
  *           wide     max-w-7xl   grids and lists (Landing, Samples)
  *
  *   Page       the outer container of a page: width + `pageTop` + bottom padding

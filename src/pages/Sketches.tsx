@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { Lightbulb, Pause, Play } from 'lucide-react';
 import { Layout } from '../components/Layout';
 import { Waveform } from '../components/samples/Waveform';
+import { SketchArt } from '../components/sketches/SketchArt';
 import { CardTitle, Eyebrow, PageTitle } from '../components/ui/Heading';
 import { Page } from '../components/ui/Page';
 import { usePageTitle } from '../lib/usePageTitle';
@@ -41,7 +42,7 @@ function NowPlaying() {
 }
 
 /**
- * One demo: play button, title line and waveform. Only one demo plays at a time (`playing` comes from the
+ * One demo: its artwork (press it to play, like the button), title line and waveform. Only one demo plays at a time (`playing` comes from the
  * page). The waveform is drawn by <Waveform>; on top of it sits a transparent range input, so clicking,
  * dragging, arrow keys and screen readers all seek the same way.
  */
@@ -95,79 +96,93 @@ function DemoCard({ sketch, number, playing, onPlay, onStop, onEnded }: {
     <article
       id={sketch.id}
       className={cn(
-        'scroll-mt-32 border p-5 md:p-6 transition-[border-color,background-color,box-shadow] duration-300',
+        'group scroll-mt-32 grid grid-cols-[7rem_minmax(0,1fr)] md:grid-cols-[13rem_minmax(0,1fr)] border transition-[border-color,background-color,box-shadow] duration-300',
         playing
           ? 'border-brand-orange/50 bg-brand-orange/[0.04] shadow-[0_0_48px_-16px_rgba(255,170,0,0.45)]'
           : 'border-zinc-800 bg-zinc-900/30 hover:border-zinc-600',
       )}
     >
-      <div className="flex items-center gap-4">
-        <button
-          type="button"
-          onClick={playing ? onStop : onPlay}
-          aria-label={playing ? `Pause ${sketch.title}` : `Play ${sketch.title}`}
-          className={cn(
-            'w-12 h-12 shrink-0 flex items-center justify-center border transition-colors',
-            playing
-              ? 'bg-brand-orange border-brand-orange text-black hover:bg-brand-gold hover:border-brand-gold'
-              : 'border-brand-orange/60 text-brand-orange hover:bg-brand-orange hover:text-black',
-          )}
-        >
-          {playing ? <Pause className="w-5 h-5" aria-hidden /> : <Play className="w-5 h-5 translate-x-px" aria-hidden />}
-        </button>
-
-        <div className="min-w-0 flex-1">
-          <div className="flex items-center gap-3">
-            <span className="w-5 shrink-0 font-mono text-xs text-zinc-500 tabular-nums">
-              {playing ? <NowPlaying /> : number.toString().padStart(2, '0')}
-            </span>
-            <CardTitle className={cn('truncate', playing && 'text-brand-orange')}>{sketch.title}</CardTitle>
-          </div>
-          <div className="mt-1 ml-8 flex flex-wrap items-center gap-x-3 gap-y-1 font-mono text-[11px] uppercase tracking-widest text-zinc-500">
-            <time dateTime={sketch.date}>{formatDay(sketch.date)}</time>
-            {sketch.tags?.map(t => (
-              <span key={t} className="px-1.5 py-px border border-zinc-800 text-zinc-400 text-[10px]">{t}</span>
-            ))}
-          </div>
-        </div>
-
-        <span className="shrink-0 font-mono text-xs text-zinc-400 tabular-nums text-right">
-          {started && <span className="text-zinc-300">{formatTime(time)} <span className="text-zinc-600">/</span> </span>}
-          {formatTime(duration)}
-        </span>
-      </div>
-
-      {/* Waveform, with an invisible slider on top for seeking. */}
-      <div className="relative mt-5 h-12 has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-4 has-[:focus-visible]:outline-brand-orange">
-        {sketch.peaks ? (
-          <Waveform
-            peaks={sketch.peaks}
-            progressRef={el => { progressRef.current = el; }}
-            onSeek={f => seek(f * duration)}
-            className="!h-12"
-          />
-        ) : (
-          // No waveform yet (see `npm run sketch-peaks`): a plain bar with the same played part.
-          <div className="absolute inset-x-0 top-1/2 h-1 -translate-y-1/2 bg-zinc-800">
-            <div ref={el => { progressRef.current = el; }} className="h-full bg-brand-orange" style={{ width: '0%' }} />
-          </div>
-        )}
-        <input
-          type="range"
-          min={0}
-          max={duration || 0}
-          step={1}
-          value={Math.min(time, duration || 0)}
-          onChange={e => seek(Number(e.target.value))}
-          aria-label={`Seek ${sketch.title}`}
-          aria-valuetext={`${formatTime(time)} of ${formatTime(duration)}`}
-          className="absolute inset-0 w-full h-full opacity-0 cursor-pointer"
+      {/* A second, mouse-only way to play: the button beside it is the one for keyboards and screen readers. */}
+      <div
+        onClick={playing ? onStop : onPlay}
+        className="relative flex items-center overflow-hidden cursor-pointer bg-[#050505] border-r border-zinc-800"
+      >
+        <SketchArt
+          sketch={sketch}
+          className={cn('transition-[opacity,scale] duration-500 group-hover:scale-[1.04] group-hover:opacity-100', playing ? 'scale-[1.04]' : 'opacity-80')}
         />
       </div>
 
-      {paragraphs.map((p, i) => (
-        <p key={i} className="mt-4 font-sans font-light text-zinc-300 leading-relaxed">{p}</p>
-      ))}
+      <div className="min-w-0 p-4 md:p-6 flex flex-col justify-center">
+        <div className="flex items-center gap-3 md:gap-4">
+          <button
+            type="button"
+            onClick={playing ? onStop : onPlay}
+            aria-label={playing ? `Pause ${sketch.title}` : `Play ${sketch.title}`}
+            className={cn(
+              'w-10 h-10 md:w-12 md:h-12 shrink-0 flex items-center justify-center border transition-colors',
+              playing
+                ? 'bg-brand-orange border-brand-orange text-black hover:bg-brand-gold hover:border-brand-gold'
+                : 'border-brand-orange/60 text-brand-orange hover:bg-brand-orange hover:text-black',
+            )}
+          >
+            {playing ? <Pause className="w-5 h-5" aria-hidden /> : <Play className="w-5 h-5 translate-x-px" aria-hidden />}
+          </button>
+
+          <div className="min-w-0 flex-1">
+            <div className="flex items-center gap-3">
+              <span className="max-sm:hidden w-5 shrink-0 font-mono text-xs text-zinc-500 tabular-nums">
+                {playing ? <NowPlaying /> : number.toString().padStart(2, '0')}
+              </span>
+              <CardTitle className={cn('truncate', playing && 'text-brand-orange')}>{sketch.title}</CardTitle>
+            </div>
+            <div className="mt-1 sm:ml-8 flex flex-wrap items-center gap-x-2 sm:gap-x-3 gap-y-1 font-mono text-[11px] uppercase tracking-normal sm:tracking-widest text-zinc-500">
+              <time dateTime={sketch.date}>{formatDay(sketch.date)}</time>
+              <span className="sm:hidden text-zinc-400 tabular-nums">{started && `${formatTime(time)} / `}{formatTime(duration)}</span>
+              {sketch.tags?.map(t => (
+                <span key={t} className="px-1.5 py-px border border-zinc-800 text-zinc-400 text-[10px]">{t}</span>
+              ))}
+            </div>
+          </div>
+
+          <span className="max-sm:hidden shrink-0 font-mono text-xs text-zinc-400 tabular-nums text-right">
+            {started && <span className="text-zinc-300">{formatTime(time)} <span className="text-zinc-600">/</span> </span>}
+            {formatTime(duration)}
+          </span>
+        </div>
+
+        {/* Waveform, with an invisible slider on top for seeking. */}
+        <div className="relative mt-4 md:mt-5 h-10 md:h-14 has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-4 has-[:focus-visible]:outline-brand-orange">
+          {sketch.peaks ? (
+            <Waveform
+              peaks={sketch.peaks}
+              progressRef={el => { progressRef.current = el; }}
+              onSeek={f => seek(f * duration)}
+              className="!h-full"
+            />
+          ) : (
+            // No waveform yet (see `npm run sketch-peaks`): a plain bar with the same played part.
+            <div className="absolute inset-x-0 top-1/2 h-1 -translate-y-1/2 bg-zinc-800">
+              <div ref={el => { progressRef.current = el; }} className="h-full bg-brand-orange" style={{ width: '0%' }} />
+            </div>
+          )}
+          <input
+            type="range"
+            min={0}
+            max={duration || 0}
+            step={1}
+            value={Math.min(time, duration || 0)}
+            onChange={e => seek(Number(e.target.value))}
+            aria-label={`Seek ${sketch.title}`}
+            aria-valuetext={`${formatTime(time)} of ${formatTime(duration)}`}
+            className="absolute inset-0 w-full h-full opacity-0 cursor-pointer"
+          />
+        </div>
+
+        {paragraphs.map((p, i) => (
+          <p key={i} className="mt-4 font-sans font-light text-zinc-300 leading-relaxed">{p}</p>
+        ))}
+      </div>
 
       <audio
         ref={audioRef}
@@ -187,30 +202,33 @@ function DemoCard({ sketch, number, playing, onPlay, onStop, onEnded }: {
   );
 }
 
-/** A written idea, or a demo whose audio isn't up yet: quieter than the demos, with a gold rule. */
+/** A written idea, or a demo whose audio isn't up yet: quieter than the demos, without a frame. */
 function NoteCard({ sketch }: { key?: string; sketch: Sketch }) {
   const paragraphs = sketch.text?.split(/\n\s*\n/) ?? [];
   const idea = sketch.kind === 'idea';
   return (
-    <article id={sketch.id} className="scroll-mt-32 border-l-2 border-brand-gold/40 pl-5 md:pl-6 py-1">
-      <div className="flex items-center gap-3 font-mono text-[11px] uppercase tracking-widest text-zinc-500 mb-2">
-        <Lightbulb className="w-3.5 h-3.5 text-brand-gold" aria-hidden />
-        <span>{idea ? 'Idea' : 'Demo'}</span>
-        <span aria-hidden>//</span>
-        <time dateTime={sketch.date}>{formatDay(sketch.date)}</time>
+    <article id={sketch.id} className="scroll-mt-32 grid grid-cols-[7rem_minmax(0,1fr)] md:grid-cols-[13rem_minmax(0,1fr)]">
+      <SketchArt sketch={sketch} className="self-start opacity-60" />
+      <div className="min-w-0 pl-4 md:pl-6 py-1">
+        <div className="flex items-center gap-3 font-mono text-[11px] uppercase tracking-widest text-zinc-500 mb-2">
+          <Lightbulb className="w-3.5 h-3.5 text-brand-gold" aria-hidden />
+          <span>{idea ? 'Idea' : 'Demo'}</span>
+          <span aria-hidden>//</span>
+          <time dateTime={sketch.date}>{formatDay(sketch.date)}</time>
+        </div>
+        <CardTitle>{sketch.title}</CardTitle>
+        {paragraphs.map((p, i) => (
+          <p key={i} className="mt-3 font-sans font-light text-zinc-300 leading-relaxed">{p}</p>
+        ))}
+        {sketch.tags?.length ? (
+          <ul className="mt-3 flex flex-wrap gap-2">
+            {sketch.tags.map(t => (
+              <li key={t} className="px-1.5 py-px border border-zinc-800 font-mono text-[10px] uppercase tracking-widest text-zinc-400">{t}</li>
+            ))}
+          </ul>
+        ) : null}
+        {!idea && <p className="mt-3 font-mono text-xs uppercase tracking-widest text-zinc-500">// Audio coming soon</p>}
       </div>
-      <CardTitle>{sketch.title}</CardTitle>
-      {paragraphs.map((p, i) => (
-        <p key={i} className="mt-3 font-sans font-light text-zinc-300 leading-relaxed">{p}</p>
-      ))}
-      {sketch.tags?.length ? (
-        <ul className="mt-3 flex flex-wrap gap-2">
-          {sketch.tags.map(t => (
-            <li key={t} className="px-1.5 py-px border border-zinc-800 font-mono text-[10px] uppercase tracking-widest text-zinc-400">{t}</li>
-          ))}
-        </ul>
-      ) : null}
-      {!idea && <p className="mt-3 font-mono text-xs uppercase tracking-widest text-zinc-500">// Audio coming soon</p>}
     </article>
   );
 }
@@ -234,7 +252,7 @@ export function SketchesPage() {
 
   return (
     <Layout>
-      <Page width="prose">
+      <Page>
         <Eyebrow className="mb-4">// Unfinished on purpose</Eyebrow>
         <PageTitle className="mb-6">Sketches</PageTitle>
         <p className="font-sans font-light text-zinc-300 text-lg leading-relaxed max-w-2xl">
