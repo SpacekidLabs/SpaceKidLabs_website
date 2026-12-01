@@ -1,9 +1,74 @@
 [
-  { "id": "swamting", "kind": "demo", "title": "SWAMTING", "date": "2026-11-14", "file": "/audio/sketches/swamting.mp3", "peaks": "jWaXlkbYsfXWfddcclYbYgebdlgXWheecc9O9T8T_b_6L8L9K-f3dhbikcaW8cXngfef3fgafhcaa-bXldgceqleaWofYcjYeYlXZXqjfbXmhabmXeZoYcXY", "duration": 112 },
-  { "id": "discord-sample-v2-5", "kind": "demo", "title": "discord sample", "date": "2026-10-09", "file": "/audio/sketches/discord-sample-v2-5.mp3", "peaks": "T01311403111zz40430320320249-4896_-7777789856567868400032165565445454564776668898958668-66869933435456326235245484345243", "duration": 240.3 },
-  { "id": "lilwhain", "kind": "demo", "title": "LILWHAIN", "date": "2026-09-20", "file": "/audio/sketches/lilwhain.mp3", "peaks": "lkknlowwwvv235z222302035644131338-435232114326232331343lmnmomoonnrppnornopmnzwxywyy3wyz65423143434346464_244410733431313", "duration": 156.2 },
-  { "id": "jaivsasah-4", "kind": "demo", "title": "jaivsasah", "date": "2026-04-06", "file": "/audio/sketches/jaivsasah-4.mp3", "peaks": "Ye5c5thV35go5tXh5566455663556656k565i55552mg4mfZ766776666666776660555s44u2655130FHMPSVRT68_8988-89788888deYkdXckfcchgcbb", "duration": 163.6 },
-  { "id": "sunder3", "kind": "demo", "title": "sunder", "date": "2026-03-08", "file": "/audio/sketches/sunder3.mp3", "peaks": "tnlpejaz6961uqn3-wsj24-1515sv9_-7zvrnyunns1--55552-_65-_-_8_8639131oq8-17--_-996__-__---__________9--______----_--233tv1", "duration": 88 },
-  { "id": "wet-breaks-dar-5", "kind": "demo", "title": "wet breaks DAR", "date": "2025-12-14", "file": "/audio/sketches/wet-breaks-dar-5.mp3", "peaks": "aP454444757544874466755866956546855666657558686876757444754476755656_67776669676676695545684475655444776656686_555556555", "duration": 159.1 },
-  { "id": "artifctsac", "kind": "demo", "title": "ARTIFCTSac", "date": "2025-11-06", "file": "/audio/sketches/artifctsac.mp3", "peaks": "WYebcgliggejdVajsimuqq40uusvy_uyszwuz0zyvvx0yqw0t3y2rsxq75xut4voxsvgbdghdfhdcjdhqrspmmrnftoonttzvyttsz4qx2svt8x2rv_txsrv", "duration": 128 }
+  {
+    "id": "2026-12-01-dustytape",
+    "kind": "demo",
+    "title": "DustyTape",
+    "date": "2026-12-01",
+    "file": "/audio/sketches/2026-12-01-dustytape.mp3",
+    "peaks": "JXmimpXbcnn978999826888z898617-p9z899_2wtlu10zj4wlovr1307t14997988997--76_87996698-v-98-751-99989898ge5_-86879992998722-",
+    "duration": 184.8
+  },
+  {
+    "id": "swamting",
+    "kind": "demo",
+    "title": "SWAMTING",
+    "date": "2026-11-14",
+    "file": "/audio/sketches/swamting.mp3",
+    "peaks": "jWaXlkbYsfXWfddcclYbYgebdlgXWheecc9O9T8T_b_6L8L9K-f3dhbikcaW8cXngfef3fgafhcaa-bXldgceqleaWofYcjYeYlXZXqjfbXmhabmXeZoYcXY",
+    "duration": 112
+  },
+  {
+    "id": "discord-sample-v2-5",
+    "kind": "demo",
+    "title": "discord sample",
+    "date": "2026-10-09",
+    "file": "/audio/sketches/discord-sample-v2-5.mp3",
+    "peaks": "T01311403111zz40430320320249-4896_-7777789856567868400032165565445454564776668898958668-66869933435456326235245484345243",
+    "duration": 240.3
+  },
+  {
+    "id": "lilwhain",
+    "kind": "demo",
+    "title": "LILWHAIN",
+    "date": "2026-09-20",
+    "file": "/audio/sketches/lilwhain.mp3",
+    "peaks": "lkknlowwwvv235z222302035644131338-435232114326232331343lmnmomoonnrppnornopmnzwxywyy3wyz65423143434346464_244410733431313",
+    "duration": 156.2
+  },
+  {
+    "id": "jaivsasah-4",
+    "kind": "demo",
+    "title": "jaivsasah",
+    "date": "2026-04-06",
+    "file": "/audio/sketches/jaivsasah-4.mp3",
+    "peaks": "Ye5c5thV35go5tXh5566455663556656k565i55552mg4mfZ766776666666776660555s44u2655130FHMPSVRT68_8988-89788888deYkdXckfcchgcbb",
+    "duration": 163.6
+  },
+  {
+    "id": "sunder3",
+    "kind": "demo",
+    "title": "sunder",
+    "date": "2026-03-08",
+    "file": "/audio/sketches/sunder3.mp3",
+    "peaks": "tnlpejaz6961uqn3-wsj24-1515sv9_-7zvrnyunns1--55552-_65-_-_8_8639131oq8-17--_-996__-__---__________9--______----_--233tv1",
+    "duration": 88
+  },
+  {
+    "id": "wet-breaks-dar-5",
+    "kind": "demo",
+    "title": "wet breaks DAR",
+    "date": "2025-12-14",
+    "file": "/audio/sketches/wet-breaks-dar-5.mp3",
+    "peaks": "aP454444757544874466755866956546855666657558686876757444754476755656_67776669676676695545684475655444776656686_555556555",
+    "duration": 159.1
+  },
+  {
+    "id": "artifctsac",
+    "kind": "demo",
+    "title": "ARTIFCTSac",
+    "date": "2025-11-06",
+    "file": "/audio/sketches/artifctsac.mp3",
+    "peaks": "WYebcgliggejdVajsimuqq40uusvy_uyszwuz0zyvvx0yqw0t3y2rsxq75xut4voxsvgbdghdfhdcjdhqrspmmrnftoonttzvyttsz4qx2svt8x2rv_txsrv",
+    "duration": 128
+  }
 ]
