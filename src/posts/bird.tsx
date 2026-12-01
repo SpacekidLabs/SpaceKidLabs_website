@@ -1,4 +1,4 @@
-import type { PostMeta } from '../types';
+import type { PostMeta } from './types';
 
 export const meta: PostMeta = {
   title: "BIRD: Two Coupled Bodies in a Synthesizer",
