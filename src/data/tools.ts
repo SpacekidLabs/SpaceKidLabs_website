@@ -21,6 +21,8 @@ export interface Tool extends ToolBase {
   hook: string;
   /** `date`: YYYY-MM-DD, puts the release in the home page's feed. */
   release?: { version: string; date: string | null; url: string };
+  /** The installer, for plugins. `install`: steps after downloading. */
+  download?: { url: string; label: string; requirements: string[]; install: string[]; notes?: string[] };
   /** Where it runs in the browser. */
   appUrl?: string;
   /** Archive posts about it (slugs). */
@@ -42,6 +44,29 @@ export const TOOLS: Tool[] = [
     release: { version: DATABEND_RELEASE.version, date: DATABEND_RELEASE.date, url: DATABEND_RELEASE.pageUrl ?? DATABEND_RELEASES_URL },
     appUrl: DATABEND_WEB_URL,
     posts: ['systems-fail', 'wavesets', 'databend'],
+  },
+  {
+    slug: 'granular-drums',
+    title: 'Granular Drums',
+    subtitle: 'Granular drum sampler',
+    accent: 'vermilion',
+    tags: ['VST3', 'CLAP', 'macOS', 'Sampler'],
+    hook: 'Drop in any recording and play it as a drum kit.',
+    description: "Granular Drums turns a recording into a 16-pad kit: kicks, snares, hats, toms and percussion, each cut from the part of the sound where that texture is loudest. Every pad has its own grains, envelope, filter and level, and a 16-step sequencer plays them. It comes with eight sounds from the DataBend Process Pack, so a new instance plays straight away.",
+    features: ['Grain size, spray, density and reverse per pad', 'A tuned low body under kicks and toms', 'Steps with velocity, chance, ratchets and locks', 'Randomise each role, with a way back', 'Drag the pattern out as MIDI and the kit as WAVs', 'Kits saved as single files'],
+    release: { version: '0.1.0', date: '2026-12-01', url: 'https://github.com/SpacekidLabs/granular-drums/releases/tag/v0.1.0' },
+    download: {
+      url: 'https://github.com/SpacekidLabs/granular-drums/releases/download/v0.1.0/Granular-Drums-0.1.0-universal.pkg',
+      label: 'Download for macOS · 52 MB',
+      requirements: ['macOS 11 Big Sur or later, Apple Silicon or Intel', 'A DAW that hosts VST3 or CLAP instruments', "No Audio Unit, so it won't load in Logic Pro or GarageBand"],
+      install: [
+        'Open the downloaded .pkg.',
+        "It isn't signed with an Apple developer certificate, so macOS blocks it the first time. Open System Settings → Privacy & Security, scroll down and click Open Anyway. On macOS 14 or earlier you can right-click the file and choose Open.",
+        'Restart your DAW or rescan its plug-ins. Granular Drums is listed under SpaceKidLabs.',
+      ],
+      notes: ['Open source, MIT licensed. The code and the sounds are on GitHub.'],
+    },
+    posts: [],
   },
   {
     slug: 'spectral-rotator',

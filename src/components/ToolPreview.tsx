@@ -8,6 +8,7 @@ const PREVIEWS: Record<string, ComponentType> = {
   'spectral-rotator': lazyNamed(() => import('./SpectralRotatorPreview'), 'SpectralRotatorPreview'),
   'noise-forge': lazyNamed(() => import('./NoiseForgePreview'), 'NoiseForgePreview'),
   'waveset-quantizer': lazyNamed(() => import('./WavesetPreview'), 'WavesetPreview'),
+  'granular-drums': lazyNamed(() => import('./GranularDrumsPreview'), 'GranularDrumsPreview'),
   datapaint: lazyNamed(() => import('./DataPaintPreview'), 'DataPaintPreview'),
   gendy: lazyNamed(() => import('./GendyPreview'), 'GendyPreview'),
   lasy: lazyNamed(() => import('./LasySynthPreview'), 'LasySynthPreview'),

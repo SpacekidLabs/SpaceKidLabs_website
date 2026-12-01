@@ -1,11 +1,11 @@
 import type { CSSProperties } from 'react';
 import { useParams } from 'react-router-dom';
-import { ExternalLink } from 'lucide-react';
+import { Download, ExternalLink } from 'lucide-react';
 import { Layout } from '../components/Layout';
 import { BackToTools, ToolPosts } from '../components/ToolPosts';
 import { ToolPreview } from '../components/ToolPreview';
 import { accentVar, ButtonLink } from '../components/ui/Button';
-import { Eyebrow, PageTitle } from '../components/ui/Heading';
+import { CardTitle, Eyebrow, PageTitle } from '../components/ui/Heading';
 import { Page } from '../components/ui/Page';
 import { TOOLS, type Tool } from '../data/tools';
 import { formatDay } from '../lib/formatDay';
@@ -50,9 +50,28 @@ function ToolDetails({ tool }: { key?: string; tool: Tool }) {
         </ul>
 
         <div className="mt-10 flex flex-wrap items-center gap-x-6 gap-y-4">
+          {tool.download && <ButtonLink href={tool.download.url}>{tool.download.label} <Download className="w-4 h-4" aria-hidden="true" /></ButtonLink>}
           {tool.appUrl && <ButtonLink href={tool.appUrl}>Open {tool.title} <ExternalLink className="w-4 h-4" aria-hidden="true" /></ButtonLink>}
           {release && <ButtonLink href={release.url} variant="quiet">Release notes on GitHub</ButtonLink>}
         </div>
+
+        {tool.download && (
+          <div className="mt-12 grid grid-cols-1 gap-6 md:grid-cols-2">
+            <section className="border border-zinc-800 bg-zinc-950 p-6 rounded-sm">
+              <CardTitle className="mb-4">Requirements</CardTitle>
+              <ul className="space-y-3 text-sm text-zinc-300 leading-relaxed list-disc pl-5 marker:text-post-accent">
+                {tool.download.requirements.map(r => <li key={r}>{r}</li>)}
+              </ul>
+              {tool.download.notes?.map(n => <p key={n} className="mt-4 text-sm text-zinc-500">{n}</p>)}
+            </section>
+            <section className="border border-zinc-800 bg-zinc-950 p-6 rounded-sm">
+              <CardTitle className="mb-4">Install</CardTitle>
+              <ol className="space-y-3 text-sm text-zinc-300 leading-relaxed list-decimal pl-5 marker:text-post-accent">
+                {tool.download.install.map(s => <li key={s}>{s}</li>)}
+              </ol>
+            </section>
+          </div>
+        )}
 
         <ToolPosts slug={tool.slug} />
       </Page>
