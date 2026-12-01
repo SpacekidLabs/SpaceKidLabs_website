@@ -16,24 +16,40 @@ const SCREENSHOTS: Record<string, [number, number]> = {
   bird: [1200, 733],
 };
 
-export const hasScreenshot = (slug: string) => slug in SCREENSHOTS;
+/** Screenshots of the labs in archive posts, in public/posts/<slug>.webp, for the home feed. All 16:9. */
+const POST_SCREENSHOTS = ['representation-fragility-lab', 'utility-rack'];
 
-/** Decoration: a tool's screenshot, cut to 16:9 on cards (`crop`). Nothing for a tool without one. */
-export function ToolPreview({ slug, crop = false, className }: { slug: string; crop?: boolean; className?: string }) {
+export interface Screenshot { src: string; width: number; height: number }
+
+export function toolScreenshot(slug: string): Screenshot | undefined {
   const size = SCREENSHOTS[slug];
-  if (!size) return null;
+  return size && { src: `/tools/${slug}.webp`, width: size[0], height: size[1] };
+}
+
+export function postScreenshot(slug: string): Screenshot | undefined {
+  return POST_SCREENSHOTS.includes(slug) ? { src: `/posts/${slug}.webp`, width: 1200, height: 675 } : undefined;
+}
+
+/** Decoration: a screenshot, cut to 16:9 on cards (`crop`). */
+export function ScreenshotImage({ shot, crop = false, className }: { shot: Screenshot; crop?: boolean; className?: string }) {
   return (
     <div aria-hidden="true" className={cn('w-full bg-brand-dark overflow-hidden border border-zinc-900 rounded-sm', crop && 'aspect-video', className)}>
       <img
-        src={`/tools/${slug}.webp`}
+        src={shot.src}
         alt=""
-        width={size[0]}
-        height={size[1]}
+        width={shot.width}
+        height={shot.height}
         loading="lazy"
         decoding="async"
         // Wider than 16:9: shown whole, so its sides aren't cut off.
-        className={crop ? cn('block h-full w-full', size[0] / size[1] > 16 / 9 ? 'object-contain object-center' : 'object-cover object-top') : 'block h-auto w-full'}
+        className={crop ? cn('block h-full w-full', shot.width / shot.height > 16 / 9 ? 'object-contain object-center' : 'object-cover object-top') : 'block h-auto w-full'}
       />
     </div>
   );
+}
+
+/** A tool's screenshot. Nothing for a tool without one. */
+export function ToolPreview({ slug, crop = false }: { slug: string; crop?: boolean }) {
+  const shot = toolScreenshot(slug);
+  return shot ? <ScreenshotImage shot={shot} crop={crop} /> : null;
 }

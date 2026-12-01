@@ -3,7 +3,7 @@ import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { ContactForm } from '../components/ContactForm';
 import { Layout } from '../components/Layout';
 import { YoutubeFacade } from '../components/YoutubeFacade';
-import { ToolPreview } from '../components/ToolPreview';
+import { ScreenshotImage } from '../components/ToolPreview';
 import { SketchArt } from '../components/sketches/SketchArt';
 import { HeroGraphic } from '../components/HeroGraphic';
 import { ScrollReveal } from '../components/ScrollReveal';
@@ -27,7 +27,7 @@ function FeedItem({ work }: { key?: string; work: Work }) {
         <div className="overflow-hidden border-b border-zinc-800">
           <div className="opacity-80 transition-[opacity,scale] duration-500 group-hover:scale-[1.03] group-hover:opacity-100">
             {work.screenshot
-              ? <ToolPreview slug={work.screenshot} crop className="border-0 rounded-none" />
+              ? <ScreenshotImage shot={work.screenshot} crop className="border-0 rounded-none" />
               : <SketchArt late fill sketch={work.art} className="aspect-video" />}
           </div>
         </div>
