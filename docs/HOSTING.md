@@ -1,7 +1,7 @@
 # Hosting: Cloudflare
 
 spacekidlabs.com runs on **Cloudflare Workers** (free plan): Cloudflare serves the pre-rendered site from `dist/`,
-and a small Worker (`worker/index.ts`) handles the contact form. DNS and email forwarding for the domain are on
+and a small Worker (`worker/index.ts`) handles the contact form, the dashboard and 404s. DNS and email forwarding for the domain are on
 Cloudflare too. The domain itself is registered at **GoDaddy**.
 
 Moved from Netlify in November 2026, because Netlify's free plan allows only about 20 production deploys a month
@@ -29,7 +29,7 @@ To deploy by hand from your Mac instead: `npx wrangler login` once, then `npm ru
 | File | What it does |
 | --- | --- |
 | `wrangler.jsonc` | Worker name, static files, 404 handling, email binding, custom domain |
-| `worker/index.ts` | The Worker: `POST /api/contact` emails the message, `/api/dev/*` is the dev dashboard (`worker/dev.ts`). Every other URL is a static file and never runs the Worker |
+| `worker/index.ts` | The Worker: `POST /api/contact` emails the message, `/api/dev/*` is the dev dashboard (`worker/dev.ts`). Every other URL with a file is served without the Worker; URLs with no file get their 404 from it |
 | `public/_headers` | Cache rules (copied into `dist/`): built JS/CSS for a year, audio and favicons for a week, RSS content type |
 | `public/_redirects` | Moved pages (`/download` → `/tools/databend`, `/waveset-quantizer` → `/tools/waveset-quantizer`), as 301s. Add a line when a page moves, and a `<Navigate>` route in `src/App.tsx` for links inside the app |
 | `scripts/prerender.ts` | Writes `dist/<page>.html` for each page, and `dist/404.html` (the empty app) for everything else |
@@ -37,7 +37,13 @@ To deploy by hand from your Mac instead: `npx wrangler login` once, then `npm ru
 How URLs are served (`assets` in `wrangler.jsonc`):
 
 - `/tools/databend` serves `dist/tools/databend.html`, `/archive/wavesets` serves `dist/archive/wavesets.html`.
-- Any other URL gets `dist/404.html` with a real **404** status. The React app then shows the 404 page.
+- Any other URL gets `dist/404.html` with a real **404** status, from the Worker (`notFound` in `worker/index.ts`). The
+  React app then shows the 404 page (or `/dev`, which has no file). These visits, bots included, count toward the free
+  plan's 100,000 Worker requests a day; real pages and files don't.
+- A missing file under `/assets/` gets a plain 404 with `Cache-Control: no-store`. Cloudflare's own 404
+  (`not_found_handling: "404-page"`) carried the one-year `immutable` header from `_headers`, so a browser that asked
+  for a new file during a deploy kept the 404, and a blank page, for a year. Now reloading the page fixes it. Keep
+  `not_found_handling` at `"none"`, and check with `curl -I https://spacekidlabs.com/assets/nope.js`.
 - `/api/*` goes to the Worker.
 
 ## Contact form

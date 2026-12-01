@@ -6,13 +6,18 @@
   "compatibility_date": "2026-11-01",
 
   // The pre-rendered site (npm run build:site). Cloudflare serves these files directly, free and without
-  // running the Worker: /samples serves samples.html, and unknown URLs get 404.html with a 404 status.
+  // running the Worker: /samples serves samples.html. URLs with no file go to the Worker, which answers with
+  // 404.html and a 404 status.
   // Cache headers are in public/_headers, redirects in public/_redirects.
   "assets": {
     "directory": "./dist",
     "html_handling": "auto-trailing-slash",
-    "not_found_handling": "404-page",
-    // The Worker runs first only for the API, the MCP connector and its OAuth sign-in; everything else is static.
+    // Not "404-page": that applies the cache headers in public/_headers to the 404 too, so a browser that asked for a
+    // new /assets file during a deploy kept the 404 for a year. The Worker answers instead (notFound in worker/index.ts).
+    "not_found_handling": "none",
+    "binding": "ASSETS",
+    // The Worker runs first only for the API, the MCP connector and its OAuth sign-in. For anything else it runs only
+    // when there is no such file.
     "run_worker_first": [
       "/api/*",
       "/mcp",

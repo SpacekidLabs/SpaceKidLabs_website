@@ -2,7 +2,7 @@
  * Cloudflare Worker for spacekidlabs.com.
  *
  * Static files in dist/ are served by Cloudflare directly (see "assets" in wrangler.jsonc); this code only runs
- * for /api/*, the MCP connector and its sign-in. It handles:
+ * for /api/*, the MCP connector and its sign-in, and for URLs with no file. It handles:
  *   - the contact form: POST /api/contact keeps a copy for the /dev Messages tab (worker/messages.ts) and emails the
  *     message to the CONTACT_TO secret through Cloudflare Email Routing (send_email binding in wrangler.jsonc);
  *   - the /dev dashboard's API (worker/dev.ts);
@@ -10,7 +10,8 @@
  *   - Today on the phone: /api/today lists today's issues for an iOS Shortcut and marks them (worker/today.ts);
  *   - event counts: POST /api/event (worker/events.ts) counts plays, downloads and labs started;
  *   - the MCP connector at /mcp (worker/mcp.ts), behind OAuth (worker/oauth.ts and Cloudflare's OAuthProvider,
- *     which serves /token, /register and the /.well-known metadata).
+ *     which serves /token, /register and the /.well-known metadata);
+ *   - 404s: every URL that has no file (notFound below).
  * See docs/HOSTING.md.
  */
 import { EmailMessage } from 'cloudflare:email';
@@ -24,6 +25,8 @@ import { handleCapture } from './capture';
 import { handleToday } from './today';
 
 interface Env extends DevEnv, EventsEnv {
+  /** The static files in dist/. */
+  ASSETS: Fetcher;
   /** MCP connector sign-ins (worker/oauth.ts): registered apps and grants. */
   OAUTH_KV: KVNamespace;
   /** Set by OAuthProvider for the /authorize page. */
@@ -145,6 +148,20 @@ async function handleContact(request: Request, env: Env): Promise<Response> {
   return json(200, { ok: true });
 }
 
+/**
+ * A URL with no file. Built files under /assets get a plain 404 that is never cached: during a deploy a browser can ask
+ * for a file that isn't there yet, and the year-long cache rule in public/_headers must not apply to that answer.
+ * Every other URL gets the empty app (404.html), which shows the 404 page, or /dev.
+ */
+async function notFound(request: Request, env: Env, pathname: string): Promise<Response> {
+  if (pathname.startsWith('/assets/')) {
+    return new Response('Not found', { status: 404, headers: { 'Content-Type': 'text/plain', 'Cache-Control': 'no-store' } });
+  }
+  if (request.method !== 'GET' && request.method !== 'HEAD') return json(404, { error: 'Not found' });
+  const page = await env.ASSETS.fetch(new Request(new URL('/404', request.url), { method: request.method }));
+  return new Response(page.body, { status: 404, headers: page.headers });
+}
+
 /** Everything that isn't the MCP endpoint itself. */
 const site: ExportedHandler<Env> = {
   async fetch(request, env) {
@@ -158,7 +175,8 @@ const site: ExportedHandler<Env> = {
     if (pathname === '/api/today') return handleToday(request, env);
     if (pathname.startsWith('/api/dev/')) return handleDev(request, env, pathname);
     if (pathname === '/authorize') return handleAuthorize(request, env);
-    return json(404, { error: 'Not found' });
+    if (pathname.startsWith('/api/')) return json(404, { error: 'Not found' });
+    return notFound(request, env, pathname);
   },
 };
 
