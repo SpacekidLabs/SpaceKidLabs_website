@@ -51,13 +51,13 @@ export function Footer() {
         <div>
           <Eyebrow as="h2" className="mb-4">Network</Eyebrow>
           <div className="flex gap-4">
-             <a href="https://github.com/spacekid7000" target="_blank" rel="noreferrer" aria-label="GitHub" className="text-zinc-400 hover:text-brand-orange transition-colors">
+             <a href="https://github.com/SpacekidLabs" target="_blank" rel="noreferrer" aria-label="GitHub" className="text-zinc-400 hover:text-brand-orange transition-colors">
               <Github className="w-5 h-5" aria-hidden="true" />
             </a>
             <a href="https://www.instagram.com/spacekid_music/" target="_blank" rel="noreferrer" aria-label="Instagram" className="text-zinc-400 hover:text-brand-orange transition-colors">
               <Instagram className="w-5 h-5" aria-hidden="true" />
             </a>
-            <a href="https://www.youtube.com/@spacekid2705" target="_blank" rel="noreferrer" aria-label="YouTube" className="text-zinc-400 hover:text-brand-orange transition-colors">
+            <a href="https://www.youtube.com/@SpaceKidLabs" target="_blank" rel="noreferrer" aria-label="YouTube" className="text-zinc-400 hover:text-brand-orange transition-colors">
               <Youtube className="w-5 h-5" aria-hidden="true" />
             </a>
             <a href="https://soundcloud.com/cpolxnoscha" target="_blank" rel="noreferrer" aria-label="SoundCloud" className="text-zinc-400 hover:text-brand-orange transition-colors">
