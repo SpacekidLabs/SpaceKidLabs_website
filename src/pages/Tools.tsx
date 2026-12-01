@@ -1,6 +1,5 @@
 import type { CSSProperties } from 'react';
 import { Link } from 'react-router-dom';
-import { AudioComparison } from '../components/AudioComparison';
 import { Layout } from '../components/Layout';
 import { ToolPreview } from '../components/ToolPreview';
 import { accentVar } from '../components/ui/Button';
@@ -45,7 +44,6 @@ export function ToolsPage() {
               <CardTitle as="h3" className="mt-5">{t.title}</CardTitle>
               <p className={`${meta} mt-1`}>{t.subtitle}</p>
               <p className="mt-3 text-sm text-zinc-400 font-light leading-relaxed">{t.description}</p>
-              {t.slug === 'gendy' && <div className="mt-5"><AudioComparison type="GENDY" color="var(--post-accent)" /></div>}
               <p className={`${meta} mt-auto pt-4`}>{t.tags.join(' · ')}</p>
             </li>
           ))}
