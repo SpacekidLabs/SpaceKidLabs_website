@@ -52,6 +52,8 @@ export default defineConfig(() => {
       },
     },
     build: {
+      // Read by scripts/prerender.ts to find the built images and audio, then removed.
+      manifest: true,
       // Never inline font files into the CSS; browsers only download the character sets a page needs.
       assetsInlineLimit: (file: string) => (/\.woff2?$/.test(file) ? false : undefined),
       rollupOptions: {

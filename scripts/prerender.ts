@@ -9,7 +9,7 @@
  *
  * Usage: npx tsx scripts/prerender.ts
  */
-import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
 import { createServer } from 'vite';
 import type { Post } from '../src/posts';
@@ -138,6 +138,19 @@ if (!template.includes('<div id="root"></div>')) {
 // Cloudflare serves 404.html with a 404 status (not_found_handling in wrangler.jsonc).
 writeFileSync(resolve(DIST, '404.html'), template);
 
+// Rendering gives imported images and audio their source paths (/src/assets/...), which aren't on the site, and
+// hydration keeps the HTML's attributes. Swap in the built files' paths.
+const manifestDir = resolve(DIST, '.vite');
+const manifest = JSON.parse(readFileSync(resolve(manifestDir, 'manifest.json'), 'utf8')) as Record<string, { file: string }>;
+rmSync(manifestDir, { recursive: true }); // not part of the site
+function builtAssets(html: string): string {
+  return html.replace(/(?<==")\/(src\/assets\/[^"?]+)/g, (_, source: string) => {
+    const built = manifest[source];
+    if (!built) throw new Error(`No built file for ${source}`);
+    return `/${built.file}`;
+  });
+}
+
 // Production, so import.meta.env.DEV is false here as it is in the built site. Otherwise dev-only markup
 // (the navbar's DEV link) ends up in the HTML, hydration fails, and React re-renders every page.
 process.env.NODE_ENV = 'production';
@@ -173,7 +186,7 @@ try {
   for (const page of pages) {
     // Note: React moves large blocks (like the labs) to the end of the HTML and swaps them into place with a
     // tiny inline script as the page loads. The content is all there; that's expected.
-    const appHtml = await render(page.path);
+    const appHtml = builtAssets(await render(page.path));
     if (!page.description) page.description = firstParagraph(appHtml) ?? DEFAULT_DESCRIPTION;
     descriptions.set(page.path, page.description);
     const file = outFile(page.path);
