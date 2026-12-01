@@ -69,6 +69,16 @@ const SCHEMA = [
   `CREATE TABLE IF NOT EXISTS today_picks (
     day TEXT PRIMARY KEY, created INTEGER NOT NULL, picks TEXT NOT NULL, note TEXT NOT NULL,
     state TEXT NOT NULL DEFAULT 'pending', accepted TEXT, decided INTEGER)`,
+  // YouTube (worker/youtube.ts): what each video shows (a ship's ref or a site page), promo boxes unticked by hand so a
+  // linked video doesn't tick them again, comments saved as ideas or issues, and uploads (the session link is encrypted).
+  `CREATE TABLE IF NOT EXISTS video_links (
+    video_id TEXT NOT NULL, ref TEXT NOT NULL, label TEXT NOT NULL, created INTEGER NOT NULL, PRIMARY KEY (video_id, ref))`,
+  'CREATE TABLE IF NOT EXISTS promo_off (ref TEXT NOT NULL, channel TEXT NOT NULL, PRIMARY KEY (ref, channel))',
+  `CREATE TABLE IF NOT EXISTS saved_comments (
+    comment_id TEXT PRIMARY KEY, kind TEXT NOT NULL, label TEXT NOT NULL, url TEXT NOT NULL, created INTEGER NOT NULL)`,
+  `CREATE TABLE IF NOT EXISTS video_uploads (
+    id TEXT PRIMARY KEY, name TEXT NOT NULL, size INTEGER NOT NULL, type TEXT NOT NULL, title TEXT NOT NULL,
+    session TEXT, video_id TEXT, origin TEXT NOT NULL, created INTEGER NOT NULL)`,
 ];
 
 /** Columns added after the table first went live. ALTER fails with "duplicate column" once it's done: that's fine. */

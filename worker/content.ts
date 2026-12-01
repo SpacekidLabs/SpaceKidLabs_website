@@ -25,6 +25,44 @@ export function uniqueName(base: string, taken: Set<string>): string {
 
 const DATE = /^\d{4}-\d{2}-\d{2}$/;
 
+// ---------- Tools (src/data/tools.ts) ----------
+
+/** A tool's slug, title and video, for the ones with a page. */
+export interface ToolRow { slug: string; title: string; video: string | null }
+
+/** Where each entry of TOOLS is in the file: from its "  {" line to its "  }," line. */
+function toolBlocks(ts: string): Array<{ start: number; end: number; text: string }> {
+  const from = ts.indexOf('export const TOOLS: Tool[] = [');
+  const to = ts.indexOf('\n];', from);
+  if (from < 0 || to < 0) throw new Error('tools.ts has an unexpected shape');
+  return [...ts.slice(from, to + 1).matchAll(/^  \{\n[\s\S]*?^  \},?$/gm)].map(m => ({ start: from + m.index, end: from + m.index + m[0].length, text: m[0] }));
+}
+const VIDEO_LINE = /^    video: \{.*\},\n/m;
+
+export function readTools(ts: string): ToolRow[] {
+  return toolBlocks(ts).flatMap(b => {
+    const slug = /^    slug: '([a-z0-9-]+)',$/m.exec(b.text)?.[1];
+    const title = /^    title: (['"])(.+)\1,$/m.exec(b.text)?.[2];
+    return slug && title ? [{ slug, title, video: /^    video: \{ id: '([A-Za-z0-9_-]{11})'/m.exec(b.text)?.[1] ?? null }] : [];
+  });
+}
+
+/** Puts a YouTube video on a tool's page, or takes it off (null). Returns the new file text and the tool as it was. */
+export function setToolVideo(ts: string, slug: string, video: { id: string; title: string } | null) {
+  if (video && !/^[A-Za-z0-9_-]{11}$/.test(video.id)) throw new Error('Bad video id');
+  const block = toolBlocks(ts).find(b => b.text.includes(`\n    slug: '${slug}',\n`));
+  const was = readTools(ts).find(t => t.slug === slug);
+  if (!block || !was) throw new Error(`No tool "${slug}"`);
+  let text = block.text.replace(VIDEO_LINE, '');
+  if (video) {
+    const line = `    video: { id: '${video.id}', title: ${JSON.stringify(video.title)} },\n`;
+    if (!/^    posts: \[/m.test(text)) throw new Error(`"${slug}" has an unexpected shape in tools.ts`);
+    text = text.replace(/^    posts: \[/m, () => `${line}    posts: [`);
+  }
+  if (text === block.text) throw new Error(video ? `${was.title} already shows that video` : `${was.title} has no video`);
+  return { text: ts.slice(0, block.start) + text + ts.slice(block.end), was };
+}
+
 // ---------- Sketches (src/data/sketches.json) ----------
 
 export interface SketchInput {

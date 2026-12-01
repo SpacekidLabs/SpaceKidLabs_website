@@ -2,17 +2,18 @@
  * Momentum for the /dev Launchpad: everything you shipped in the last year, as dated events, plus what's going stale.
  *
  * What counts (decided with the owner): anything public (sketches, samples and archive posts added to the website,
- * releases in any repository), issues closed as done, ideas captured, and promo ticked off (worker/ship.ts).
+ * releases in any repository, public YouTube videos), issues closed as done, ideas captured, and promo ticked off (worker/ship.ts).
  * GitHub parts come from one GraphQL query with the projects token; ideas from the D1 inbox (worker/ideas.ts).
  * The browser buckets events into days in its own time zone, so streaks follow your local midnight.
  */
-import type { IdeasEnv } from './ideas';
+import type { GoogleEnv } from './google';
 import { dbReady, ideasDb } from './ideas';
 import { promoEvents, promoQueue } from './ship';
 import { messageCounts } from './messages';
 import { listReleases } from './drive';
+import { knownVideos, publicRefs } from './youtube';
 
-export type MomentumKind = 'idea' | 'sketch' | 'samples' | 'post' | 'release' | 'issue' | 'promo';
+export type MomentumKind = 'idea' | 'sketch' | 'samples' | 'post' | 'release' | 'video' | 'issue' | 'promo';
 export interface MomentumEvent { t: number; kind: MomentumKind; label: string; url?: string }
 export interface StaleIssue { repo: string; number: number; title: string; url: string; updated: string }
 
@@ -76,10 +77,11 @@ export const isAdd = (message: string) =>
 /** "Sketches: add "Foo"" → "Foo"; anything else stays as it is. */
 const what = (message: string) => /"(.+)"/.exec(message)?.[1] ?? message.replace(/^[^:]{1,30}:\s*/, '');
 
-export async function momentum(env: IdeasEnv, graphql: GraphQL | null, owner: string, site: string) {
+export async function momentum(env: GoogleEnv, graphql: GraphQL | null, owner: string, site: string) {
   const now = Date.now();
   const since = now - YEAR;
   const events: MomentumEvent[] = [];
+  let videoRefs = new Map<string, number>();
   const errors: string[] = [];
   let stale: StaleIssue[] = [];
   let staleCount = 0;
@@ -89,7 +91,13 @@ export async function momentum(env: IdeasEnv, graphql: GraphQL | null, owner: st
     await dbReady();
     const rows = (await db.prepare('SELECT created, text FROM ideas WHERE created >= ? ORDER BY created').bind(since).all<{ created: number; text: string }>()).results;
     for (const r of rows) events.push({ t: r.created, kind: 'idea', label: r.text.split('\n')[0].slice(0, 80) || 'Idea with files' });
-    events.push(...(await promoEvents(env, since)));
+    const videos = await knownVideos(env);
+    videoRefs = await publicRefs(env, videos);
+    for (const v of videos) {
+      const t = Date.parse(v.published);
+      if (v.privacy === 'public' && t >= since) events.push({ t, kind: 'video', label: v.title.slice(0, 80), url: v.url });
+    }
+    events.push(...(await promoEvents(env, since, videoRefs)));
   } catch (err) {
     errors.push(`Ideas: ${err instanceof Error ? err.message : String(err)}`);
   }
@@ -146,7 +154,7 @@ export async function momentum(env: IdeasEnv, graphql: GraphQL | null, owner: st
   events.sort((a, b) => a.t - b.t);
   let promo: Awaited<ReturnType<typeof promoQueue>> | null = null;
   try {
-    promo = await promoQueue(env, events);
+    promo = await promoQueue(env, events, videoRefs);
   } catch (err) {
     errors.push(`Promo: ${err instanceof Error ? err.message : String(err)}`);
   }

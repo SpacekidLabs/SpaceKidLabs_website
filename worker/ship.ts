@@ -14,6 +14,7 @@ type GraphQL = <T>(query: string, variables: object) => Promise<T>;
 export const DEFAULT_CHANNELS = ['Instagram', 'YouTube', 'Newsletter', 'Bandcamp'];
 const PUBLIC = new Set(['sketch', 'samples', 'post', 'release']);
 export const SKIP = 'skip';
+const isYouTube = (channel: string) => channel.toLowerCase() === 'youtube';
 
 export class ShipError extends Error {
   constructor(public status: number, message: string) { super(message); }
@@ -37,10 +38,13 @@ export interface PromoItem {
 }
 
 /**
+ * `videoRefs`: ships with a public YouTube video linked (worker/youtube.ts): their YouTube box counts as ticked, unless
+ * it was unticked by hand. Nothing is stored for those, so they don't count toward the streak twice.
+ *
  * Channels, start date and the checklist for each ship since then. The start date is set the first time this runs
  * (a week back), so old ships don't flood the list.
  */
-export async function promoQueue(env: IdeasEnv, events: MomentumEvent[]) {
+export async function promoQueue(env: IdeasEnv, events: MomentumEvent[], videoRefs: Map<string, number> = new Map()) {
   const d = await db(env);
   let since = Number(await getSetting(d, 'promo_since'));
   if (!since) {
@@ -51,6 +55,15 @@ export async function promoQueue(env: IdeasEnv, events: MomentumEvent[]) {
   const ticks = (await d.prepare('SELECT ref, channel, t FROM promo_ticks').all<{ ref: string; channel: string; t: number }>()).results;
   const byRef = new Map<string, Record<string, number>>();
   for (const x of ticks) byRef.set(x.ref, { ...(byRef.get(x.ref) ?? {}), [x.channel]: x.t });
+
+  const off = new Set((await d.prepare('SELECT ref, channel FROM promo_off').all<{ ref: string; channel: string }>()).results.map(x => `${x.channel} ${x.ref}`));
+  const youtube = channels.find(isYouTube);
+  if (youtube) {
+    for (const [ref, t] of videoRefs) {
+      const now = byRef.get(ref) ?? {};
+      if (!(youtube in now) && !(SKIP in now) && !off.has(`${youtube} ${ref}`)) byRef.set(ref, { ...now, [youtube]: t });
+    }
+  }
 
   const items: PromoItem[] = events
     .filter(e => PUBLIC.has(e.kind) && e.url && e.t >= since)
@@ -66,10 +79,11 @@ export async function promoQueue(env: IdeasEnv, events: MomentumEvent[]) {
   return { channels, since, items };
 }
 
-/** Promo ticks as momentum events, so they count toward the streak. */
-export async function promoEvents(env: IdeasEnv, since: number): Promise<MomentumEvent[]> {
+/** Promo ticks as momentum events, so they count toward the streak. A YouTube tick doesn't when the video itself counts. */
+export async function promoEvents(env: IdeasEnv, since: number, videoRefs: Map<string, number> = new Map()): Promise<MomentumEvent[]> {
   const d = await db(env);
-  const rows = (await d.prepare('SELECT channel, label, t FROM promo_ticks WHERE t >= ? AND channel != ?').bind(since, SKIP).all<{ channel: string; label: string; t: number }>()).results;
+  const rows = (await d.prepare('SELECT ref, channel, label, t FROM promo_ticks WHERE t >= ? AND channel != ?').bind(since, SKIP).all<{ ref: string; channel: string; label: string; t: number }>()).results
+    .filter(r => !(isYouTube(r.channel) && videoRefs.has(r.ref)));
   return rows.map(r => ({ t: r.t, kind: 'promo' as const, label: `${r.channel}: ${r.label}`.slice(0, 80) }));
 }
 
@@ -81,8 +95,11 @@ export async function tickPromo(env: IdeasEnv, input: Record<string, unknown>) {
   if (input.done) {
     await d.prepare('INSERT OR REPLACE INTO promo_ticks (ref, channel, label, t) VALUES (?, ?, ?, ?)')
       .bind(ref, channel, String(input.label ?? '').slice(0, 200), Date.now()).run();
+    await d.prepare('DELETE FROM promo_off WHERE ref = ? AND channel = ?').bind(ref, channel).run();
   } else {
     await d.prepare('DELETE FROM promo_ticks WHERE ref = ? AND channel = ?').bind(ref, channel).run();
+    // Remembered, so a linked video doesn't tick it again.
+    if (isYouTube(channel)) await d.prepare('INSERT OR REPLACE INTO promo_off (ref, channel) VALUES (?, ?)').bind(ref, channel).run();
   }
   return { ok: true };
 }

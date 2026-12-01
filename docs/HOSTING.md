@@ -88,6 +88,7 @@ deploys the site like any other, so a new item is live about 2 minutes after sav
 for today ("now" first, then small ones, then the ones waiting longest; "later" left out; one per project where
 possible), with **Done** (closes it) and **Not today** (left out until midnight, on every device). On weekday mornings **Suggested for today** waits above it: Claude's 1–3 issues, to accept, swap or turn down; accepted ones replace the automatic pick for the day. Then **Drafts**, everything saved but not on the site yet (what Claude adds lands there), to preview and publish. Ideas have **tags** (what kind of idea: sound, plugin, post…; set them under the pencil, click one to filter the inbox) and can be **merged** (the merge button: the text goes under the other idea's, with its files and tags). Above it: your **streak** and nudges; below it: a year **heatmap** of what you shipped (see Momentum below). Ideas are stored in Cloudflare D1, not in the repo (see below). **List / Board** switch on the inbox: Board groups the ideas by project (Unsorted first, then the project with the most ideas); drag a card to another column, or use its project picker, to move it; click its text to open it in the list. Claude's inbox triage proposes a project for every idea. Ideas show the **issues made from them** with their state (open, done, or struck out when not planned); in the Issues tab those issues get a lightbulb, and opening one shows the idea it came from. An issue made from an idea ends with a "From an idea in the /dev inbox" line. **Phone capture** (folded, under the inbox): make the key for an iOS Shortcut that posts to `POST /api/capture` with `Authorization: Bearer <key>` (Share → SpacekidLabs sends what you share; run on its own, it opens a menu: dictate in English or Hebrew, record sound, choose or take a photo, choose a file), with the Shortcut to download (`public/shortcuts/SpacekidLabs.shortcut`, signed, no key inside: it asks for the key on import) and the setup steps. Dictation uses Apple's Dictate Text, since Transcribe Audio has no language setting and refuses the phone's locale. Only the key's SHA-256 is stored, and a new key replaces the old one (`worker/capture.ts`, `worker/keys.ts`). **Phone Today** (folded, under it): a second key and Shortcut (`public/shortcuts/SpacekidLabs-Today.shortcut`) for `/api/today`: the streak and today's issues on the iPhone, each with **Done** (closes it on GitHub) or **Not today**. Its key can only read that list and mark the issues in it (`worker/today.ts`) |
 | Lab | Ship | **Tell people:** every public ship (sketch, samples, post, release) gets a promo checklist of your channels by itself; tick each one off, or mark "No promo needed". **Releases:** every repository with releases, its latest version, days since, and downloads per release and per file; open one for a changelog draft (issues closed as done and pull requests merged since the last release) to copy, or to open GitHub's new-release page with the next version and the notes filled in (`worker/ship.ts`) |
+| Lab | YouTube | the SpaceKidLabs channel (see YouTube below): numbers, every video (private and scheduled ones too), upload (always private), edit text and thumbnail, publish or schedule, link a video to what it shows, put it on a tool page, and save comments as ideas or issues (`worker/youtube.ts`) |
 | Lab | Messages | contact form messages, oldest unanswered first: **Reply** opens your mail app with the message quoted, then **Mark answered**; delete when done. The Launchpad nudges about unanswered ones (`worker/messages.ts`) |
 | All projects | Projects | every repository you own, grouped by kind (plugins & instruments, apps & tools, research, websites) with search and public/private filters. Each card shows the project's next GitHub milestone with a progress bar. Open one for its roadmap (every milestone with its issues, a milestone picker for issues without one, and a form for a new milestone; `worker/milestones.ts`), pushes per week, recent commits, issues, pull requests, releases and Actions runs (`worker/stats.ts`). Reads only, apart from the roadmap |
 | All projects | Issues | GitHub issues of one project or all of them: list, create, edit title/text/labels, comment, close (done or not planned), reopen (`worker/issues.ts`). Changes issues, not files |
@@ -188,7 +189,7 @@ Ideas are private, so they are **not** committed to this repo (everything in it 
 `GET /api/dev/momentum` (`worker/momentum.ts`) lists everything shipped in the last 53 weeks as dated events. What
 counts: **promo ticked off** on the Ship tab, **anything public** (commits to `src/data/sketches.json`, `src/data/samples.ts` or `src/posts/` named
 `Sketches:`, `Samples:` or `Archive:` + `add` or `publish`, as /dev and the connector name them; code changes, removals
-and edits don't count, so name a commit made by hand the same way when it adds something) and **releases** in any of your repositories, **issues closed as done** in any
+and edits don't count, so name a commit made by hand the same way when it adds something), **releases** in any of your repositories and **public YouTube videos**, **issues closed as done** in any
 repository, and **ideas captured**. It's one GitHub GraphQL query with the projects token (the first 100 of each kind
 a year) plus the D1 inbox; without a token only ideas count.
 
@@ -202,6 +203,29 @@ a year) plus the D1 inbox; without a token only ideas count.
   Bandcamp; change them under the list. The Launchpad nudges about the newest ship whose promo isn't done.
 - When something you do makes today count for the first time, a random hit from your **VRAC** snares, claps and perc
   plays. The speaker button turns it off (remembered in this browser).
+
+### YouTube
+
+`worker/youtube.ts`, on the sign-in shared with Drive (`worker/google.ts`): same OAuth app, separate connection, and
+usually another Google account. Only the SpaceKidLabs channel can be connected (`CHANNEL_ID`).
+
+- **Uploads are always private.** YouTube makes a video public when privacy is left out, so it is always sent. Only
+  Publish / Schedule (`publish_video`) changes privacy. The file goes straight from the browser, or from the Mac with
+  Claude Code, to YouTube; an interrupted one goes on where it stopped. The session link is kept encrypted in D1
+  `video_uploads`.
+- **Edits** replace whole parts at YouTube, so the video is read first and everything is sent back. Nothing deletes
+  videos or writes comments.
+- **Links** (D1 `video_links`): when a linked video is public, that ship's YouTube promo box counts as ticked, without a
+  stored tick. Unticking it by hand sticks (D1 `promo_off`). A public video counts as a ship for the streak, once, and
+  gets no checklist of its own.
+- **Comments** saved as issues leave out the commenter's name and can't notify anyone with an @.
+- The video list is kept 10 minutes in D1 (`settings`, `youtube_videos`). Quota: 10,000 units a day, reading about 1 a
+  call, an edit 50; uploads 100 a day.
+
+Setup, in the Google Cloud project below: enable **YouTube Data API v3** and **YouTube Analytics API**, and add the
+redirect URIs `https://spacekidlabs.com/api/dev/youtube-callback` and `http://localhost:8787/api/dev/youtube-callback`
+to the OAuth client. Then /dev → YouTube → **Connect YouTube**, with the SpaceKidLabs account, all permissions ticked.
+No new secrets. `GOOGLE_MOCK` (local tests only) sends every Google call to a mock.
 
 ### Google Drive (releasing samples)
 
@@ -286,6 +310,9 @@ on the free plan, with no extra secrets.
 | `momentum` | the Launchpad: streak (in your time zone), the last 7 days, days since something public, and the nudges (stale issues, unanswered messages, queued samples, promo not done, ideas waiting) |
 | `promo_checklist`, `tick_promo` | the Ship tab's promo checklists; tick channels off after you posted |
 | `play_stats` | plays and downloads for 7 and 30 days, top samples and totals per pack |
+| `list_videos`, `video_stats`, `list_video_comments` | the YouTube channel: videos (private drafts too) and numbers, one video's last 28 days, newest comments |
+| `save_video_comment`, `link_video`, `attach_video` | a comment becomes an idea or an issue; link a video to the ship it shows; put it on a tool page |
+| `start_video_upload`, `video_upload_status`, `update_video`, `start_thumbnail_upload`, `publish_video` | upload a file from the Mac as a private video, edit its text and thumbnail, publish or schedule it, which Claude does only after you say yes in the chat and say what each one promotes |
 | `list_releases`, `release_notes` | releases with download counts in every repository; a changelog draft since the latest release (nothing is published) |
 
 **Drafts first.** Anything *new* Claude adds to the site (sketches, archive posts, sketches from ideas) is saved

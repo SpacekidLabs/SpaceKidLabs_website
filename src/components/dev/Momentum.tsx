@@ -11,7 +11,7 @@ import { SAMPLES } from '../../data/samples';
  * Data from worker/momentum.ts. Days are counted in your own time zone.
  */
 
-export type Kind = 'idea' | 'sketch' | 'samples' | 'post' | 'release' | 'issue' | 'promo';
+export type Kind = 'idea' | 'sketch' | 'samples' | 'post' | 'release' | 'video' | 'issue' | 'promo';
 export interface MomentumEvent { t: number; kind: Kind; label: string; url?: string }
 export interface MomentumData {
   events: MomentumEvent[];
@@ -25,9 +25,9 @@ export interface PromoItem {
   ref: string; kind: Kind; label: string; url: string; t: number; ticks: Record<string, number>; skipped: boolean; done: boolean;
 }
 
-const PUBLIC: Kind[] = ['sketch', 'samples', 'post', 'release'];
+const PUBLIC: Kind[] = ['sketch', 'samples', 'post', 'release', 'video'];
 export const KIND_LABEL: Record<Kind, string> = {
-  idea: 'Idea', sketch: 'Sketch', samples: 'Samples', post: 'Post', release: 'Release', issue: 'Issue closed', promo: 'Promo',
+  idea: 'Idea', sketch: 'Sketch', samples: 'Samples', post: 'Post', release: 'Release', video: 'Video', issue: 'Issue closed', promo: 'Promo',
 };
 const DAY = 86_400_000;
 const dayKey = (d: Date) => d.toLocaleDateString('en-CA');

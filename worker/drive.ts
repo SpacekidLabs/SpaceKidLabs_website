@@ -2,174 +2,46 @@
  * Google Drive for releasing samples: /dev uploads originals straight into a pack's Drive folder and fills in the
  * Drive IDs, and Claude (the MCP connector) can check a folder, link missing IDs and queue a release.
  *
- * Sign-in: OAuth 2.0 with the owner's Google account ("Connect Google Drive" in /dev), scope `drive`, offline access.
- * The refresh token is kept in D1 (`settings`), encrypted with a key derived from GOOGLE_CLIENT_SECRET, so the
- * database alone doesn't give access to the Drive. Access tokens live in memory for under an hour.
+ * Sign-in: OAuth 2.0 with the owner's Google account ("Connect Google Drive" in /dev), scope `drive`, offline access
+ * (worker/google.ts, which keeps the token).
  *
  * Config: GOOGLE_CLIENT_ID (var in wrangler.jsonc), GOOGLE_CLIENT_SECRET (secret). See docs/HOSTING.md.
  *
  * Uploads don't pass through the Worker (it has a 100 MB request limit and little CPU): the Worker opens a
  * resumable upload session for the browser's origin, and the browser sends the file straight to Google.
  */
-import { dbReady, ideasDb, type IdeasEnv } from './ideas';
+import {
+  accessToken as googleToken, api as googleUrl, connection, connectUrl as googleConnect, db, disconnect as googleDisconnect,
+  finishConnect, GoogleError as DriveError, siteOrigin, type GoogleEnv, type Service,
+} from './google';
 
-export interface DriveEnv extends IdeasEnv {
-  GOOGLE_CLIENT_ID?: string;
-  GOOGLE_CLIENT_SECRET?: string;
-  /** Public address of the site; only set for local tests (e.g. http://localhost:8787). */
-  SITE_ORIGIN?: string;
-}
+export type DriveEnv = GoogleEnv;
+export { DriveError, siteOrigin };
 
-/** The site's own address for Google's redirect and upload CORS: always https, except a local test origin. */
-export const siteOrigin = (env: DriveEnv, url: URL) => env.SITE_ORIGIN || `https://${url.host}`;
-
-export class DriveError extends Error {
-  constructor(public status: number, message: string) { super(message); }
-}
-
-const SCOPE = 'https://www.googleapis.com/auth/drive';
+const DRIVE: Service = {
+  id: 'drive', name: 'Google Drive', scopes: ['https://www.googleapis.com/auth/drive'],
+  callback: '/api/dev/google-callback', where: '/dev → Samples',
+};
 const API = 'https://www.googleapis.com/drive/v3';
-const enc = new TextEncoder();
 
-async function db(env: DriveEnv) {
-  const d = ideasDb(env);
-  await dbReady();
-  return d;
-}
-const getSetting = async (d: D1Database, key: string) =>
-  (await d.prepare('SELECT value FROM settings WHERE key = ?').bind(key).first<{ value: string }>())?.value ?? null;
-const setSetting = (d: D1Database, key: string, value: string) =>
-  d.prepare('INSERT INTO settings (key, value) VALUES (?, ?) ON CONFLICT (key) DO UPDATE SET value = excluded.value').bind(key, value).run();
-const delSetting = (d: D1Database, key: string) => d.prepare('DELETE FROM settings WHERE key = ?').bind(key).run();
+export const connectUrl = (env: DriveEnv, origin: string) => googleConnect(env, DRIVE, origin);
+export const driveStatus = (env: DriveEnv) => connection(env, DRIVE);
+export const disconnect = (env: DriveEnv) => googleDisconnect(env, DRIVE);
 
-function configured(env: DriveEnv): { id: string; secret: string } {
-  const id = env.GOOGLE_CLIENT_ID?.trim();
-  const secret = env.GOOGLE_CLIENT_SECRET?.trim();
-  if (!id || !secret) throw new DriveError(503, 'Google Drive is not set up yet: GOOGLE_CLIENT_ID or GOOGLE_CLIENT_SECRET is missing (docs/HOSTING.md).');
-  return { id, secret };
-}
-
-// ---------- Refresh token at rest ----------
-
-async function key(secret: string): Promise<CryptoKey> {
-  const raw = await crypto.subtle.digest('SHA-256', enc.encode(`drive-refresh-token:${secret}`));
-  return crypto.subtle.importKey('raw', raw, 'AES-GCM', false, ['encrypt', 'decrypt']);
-}
-const b64 = (b: Uint8Array) => btoa(String.fromCharCode(...b));
-const unb64 = (s: string) => Uint8Array.from(atob(s), c => c.charCodeAt(0));
-
-async function seal(secret: string, text: string): Promise<string> {
-  const iv = crypto.getRandomValues(new Uint8Array(12));
-  const data = new Uint8Array(await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, await key(secret), enc.encode(text)));
-  return `${b64(iv)}.${b64(data)}`;
-}
-async function open(secret: string, sealed: string): Promise<string> {
-  const [iv, data] = sealed.split('.');
-  return new TextDecoder().decode(await crypto.subtle.decrypt({ name: 'AES-GCM', iv: unb64(iv) }, await key(secret), unb64(data)));
-}
-
-// ---------- Connect ----------
-
-/** The Google sign-in page to send the browser to. The state is single-use and expires in 10 minutes. */
-export async function connectUrl(env: DriveEnv, origin: string): Promise<string> {
-  const { id } = configured(env);
-  const d = await db(env);
-  const state = crypto.randomUUID();
-  await setSetting(d, `drive_state:${state}`, String(Date.now() + 10 * 60_000));
-  const p = new URLSearchParams({
-    client_id: id, redirect_uri: `${origin}/api/dev/google-callback`, response_type: 'code', scope: SCOPE,
-    access_type: 'offline', prompt: 'consent', include_granted_scopes: 'true', state,
-  });
-  return `https://accounts.google.com/o/oauth2/v2/auth?${p}`;
-}
-
-/**
- * Google sends the browser back here. The login cookie isn't sent on this cross-site redirect (SameSite=Strict),
- * so the single-use state from connectUrl is what proves the owner started it.
- */
 export async function callback(env: DriveEnv, url: URL): Promise<Response> {
-  const origin = siteOrigin(env, url);
-  const back = (msg: string) => Response.redirect(`${origin}/dev#samples/drive:${encodeURIComponent(msg)}`, 302);
-  try {
-    const { id, secret } = configured(env);
-    const d = await db(env);
-    const state = url.searchParams.get('state') ?? '';
-    const expires = Number(await getSetting(d, `drive_state:${state}`));
-    await delSetting(d, `drive_state:${state}`);
-    if (!state || !expires || expires < Date.now()) return back('That sign-in link expired. Try Connect again.');
-    if (url.searchParams.get('error')) return back(`Google said: ${url.searchParams.get('error')}`);
-    const res = await fetch('https://oauth2.googleapis.com/token', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
-      body: new URLSearchParams({
-        code: url.searchParams.get('code') ?? '', client_id: id, client_secret: secret,
-        redirect_uri: `${origin}/api/dev/google-callback`, grant_type: 'authorization_code',
-      }),
-    });
-    const t = (await res.json()) as { access_token?: string; refresh_token?: string; expires_in?: number; error_description?: string };
-    if (!res.ok || !t.refresh_token || !t.access_token) return back(`Google refused: ${t.error_description ?? res.status}`);
-    cached = { token: t.access_token, until: Date.now() + ((t.expires_in ?? 3600) - 120) * 1000 };
-    const who = (await (await fetch(`${API}/about?fields=user(emailAddress)`, { headers: { Authorization: `Bearer ${t.access_token}` } })).json()) as { user?: { emailAddress?: string } };
-    await setSetting(d, 'drive_refresh', await seal(secret, t.refresh_token));
-    await setSetting(d, 'drive_account', who.user?.emailAddress ?? 'unknown');
-    return back('connected');
-  } catch (err) {
-    console.error('Drive callback:', err instanceof Error ? err.message : String(err));
-    return back(err instanceof DriveError ? err.message : 'Connecting failed. See the Worker logs.');
-  }
-}
-
-export async function driveStatus(env: DriveEnv) {
-  const ready = Boolean(env.GOOGLE_CLIENT_ID?.trim() && env.GOOGLE_CLIENT_SECRET?.trim());
-  if (!ready) return { configured: false, connected: false, account: null };
-  const d = await db(env);
-  const account = await getSetting(d, 'drive_account');
-  return { configured: true, connected: Boolean(account && (await getSetting(d, 'drive_refresh'))), account };
-}
-
-export async function disconnect(env: DriveEnv) {
-  const d = await db(env);
-  const sealed = await getSetting(d, 'drive_refresh');
-  if (sealed && env.GOOGLE_CLIENT_SECRET) {
-    // Also revoke at Google, so the old token is useless even if it leaked.
-    const token = await open(env.GOOGLE_CLIENT_SECRET.trim(), sealed).catch(() => null);
-    if (token) await fetch(`https://oauth2.googleapis.com/revoke?token=${encodeURIComponent(token)}`, { method: 'POST' }).catch(() => {});
-  }
-  await delSetting(d, 'drive_refresh');
-  await delSetting(d, 'drive_account');
-  cached = null;
-  return { connected: false };
+  const msg = await finishConnect(env, DRIVE, url, async token => {
+    const res = await fetch(googleUrl(env, `${API}/about?fields=user(emailAddress)`), { headers: { Authorization: `Bearer ${token}` } });
+    return ((await res.json()) as { user?: { emailAddress?: string } }).user?.emailAddress ?? 'unknown';
+  });
+  return Response.redirect(`${siteOrigin(env, url)}/dev#samples/drive:${encodeURIComponent(msg)}`, 302);
 }
 
 // ---------- Calls ----------
 
-let cached: { token: string; until: number } | null = null;
-
-async function accessToken(env: DriveEnv): Promise<string> {
-  if (cached && cached.until > Date.now()) return cached.token;
-  const { id, secret } = configured(env);
-  const d = await db(env);
-  const sealed = await getSetting(d, 'drive_refresh');
-  if (!sealed) throw new DriveError(409, 'Google Drive is not connected. Press "Connect Google Drive" in /dev → Samples.');
-  const res = await fetch('https://oauth2.googleapis.com/token', {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
-    body: new URLSearchParams({ client_id: id, client_secret: secret, refresh_token: await open(secret, sealed), grant_type: 'refresh_token' }),
-  });
-  const t = (await res.json()) as { access_token?: string; expires_in?: number; error?: string };
-  if (!res.ok || !t.access_token) {
-    if (t.error === 'invalid_grant') {
-      await delSetting(d, 'drive_refresh');
-      throw new DriveError(409, 'Google ended the Drive connection (password change or access removed). Connect again in /dev → Samples.');
-    }
-    throw new DriveError(502, `Google token refresh failed (${res.status})`);
-  }
-  cached = { token: t.access_token, until: Date.now() + ((t.expires_in ?? 3600) - 120) * 1000 };
-  return t.access_token;
-}
+const accessToken = (env: DriveEnv) => googleToken(env, DRIVE);
 
 async function call<T>(env: DriveEnv, path: string, init: RequestInit = {}): Promise<T> {
-  const res = await fetch(path.startsWith('https://') ? path : `${API}${path}`, {
+  const res = await fetch(googleUrl(env, path.startsWith('https://') ? path : `${API}${path}`), {
     ...init, headers: { Authorization: `Bearer ${await accessToken(env)}`, ...(init.headers ?? {}) },
   });
   if (!res.ok) {

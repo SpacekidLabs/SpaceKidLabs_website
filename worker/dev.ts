@@ -13,7 +13,7 @@
  * Neither secret is ever put in a response or a log line.
  */
 import {
-  addSketch, appendSamples, parseSamples, postFile, readHidden, readPost, rebaseImports, readPacks, removeSamples, removeSketch, setHidden,
+  addSketch, appendSamples, parseSamples, readTools, setToolVideo, postFile, readHidden, readPost, rebaseImports, readPacks, removeSamples, removeSketch, setHidden,
   setSketchHidden, slugify, updatePost, updateSamples, updateSketch,
   type SketchEntry,
   type PostInfo, type PostInput, type PostMetaPatch, type SampleChange, type SampleInput, type SketchInput,
@@ -31,6 +31,10 @@ import {
   callback as driveCallback, connectUrl, disconnect as driveDisconnect, downloadFile, DriveError, driveStatus, folderIsPublic,
   listFolder, listReleases, queueRelease, removeRelease, siteOrigin, startUpload, type DriveEnv,
 } from './drive';
+import {
+  callback as youtubeCallback, commentToSave, connectUrl as youtubeConnect, disconnect as youtubeDisconnect, embeddable, linkVideo, listComments,
+  markCommentSaved, overview, publishVideo, quoteComment, setThumbnail, startUpload as startVideo, updateVideo, uploadStatus, videoStats, youtubeStatus,
+} from './youtube';
 import { deleteMessage, listMessages, markMessage, MessageError } from './messages';
 import { releaseNotes, releases, setChannels, ShipError, tickPromo } from './ship';
 import { addIdea, deleteIdea, getIdea, IdeaError, ideaFileResponse, issueLinks, linkIssue, listIdeas, mergeIdeas, readIdeaFile, updateIdea, type IdeasEnv } from './ideas';
@@ -51,6 +55,7 @@ const SKETCHES = 'src/data/sketches.json';
 const SAMPLES = 'src/data/samples.ts';
 /** Packs and samples saved but not shown on /samples yet. */
 const HIDDEN = 'src/data/hidden.json';
+const TOOLS = 'src/data/tools.ts';
 
 const json = (status: number, body: object, headers: Record<string, string> = {}) =>
   new Response(JSON.stringify(body), {
@@ -746,6 +751,49 @@ export async function startRelease(env: DevEnv, gh: GitHub, input: { pack: strin
   return { releases, public: st.public, next: 'Open spacekidlabs.com/dev → Samples and press Release on each, to make the previews and publish.' };
 }
 
+// ---------- YouTube: on the site, and comments ----------
+
+export const listTools = async (gh: GitHub) => ({ tools: readTools(await must(p => gh.read(p, BRANCH), TOOLS)) });
+
+/** Puts a video on a tool's page, or takes it off (no video). One commit; live in about 2 minutes. */
+export async function attachVideo(env: DevEnv, gh: GitHub, input: { tool?: unknown; video?: unknown }) {
+  const slug = String(input.tool ?? '');
+  const v = input.video ? await embeddable(env, input.video) : null;
+  const current = (await listTools(gh)).tools.find(t => t.slug === slug);
+  if (!current) throw new HttpError(404, `No tool "${slug}"`);
+  const sha = await gh.change(v ? `Tools: show a video on ${current.title}` : `Tools: take the video off ${current.title}`, async read => [
+    { path: TOOLS, content: setToolVideo(await must(read, TOOLS), slug, v && { id: v.id, title: v.title }).text },
+  ]);
+  return { sha, tool: slug, video: v?.id ?? null, url: `/tools/${slug}` };
+}
+
+/** Saves a YouTube comment as a private idea, or as an issue (without the commenter's name). */
+export async function saveComment(
+  env: DevEnv, rest: <T>(m: string, p: string, b?: object) => Promise<T>, owner: string,
+  input: { comment?: unknown; video?: unknown; target?: unknown; repo?: unknown; title?: unknown; labels?: string[]; note?: unknown },
+) {
+  const c = await commentToSave(env, input.comment, input.video);
+  const note = String(input.note ?? '').trim();
+  if (input.target === 'idea') {
+    const project = input.repo ? ownRepo(input.repo, owner).split('/')[1] : undefined;
+    const idea = await addIdea(env, { text: `${note ? `${note}\n\n` : ''}${c.text}\n\nYouTube comment on "${c.title}": ${c.url}`, project, tags: ['youtube'], source: 'youtube' });
+    await markCommentSaved(env, c.id, 'idea', 'idea', '/dev#launchpad');
+    return { saved: 'idea', id: idea.id };
+  }
+  if (input.target === 'issue') {
+    const repo = ownRepo(input.repo, owner);
+    const title = String(input.title ?? '').trim();
+    if (!title) throw new HttpError(400, 'Give the issue a title');
+    const labels = input.labels ?? [];
+    await ensureLabels(rest, repo, labels);
+    const { issue } = await saveIssue(rest, repo, { title, body: `${note ? `${note}\n\n` : ''}${quoteComment(c)}`, ...(labels.length && { labels }) });
+    const label = `${issue.repo}#${issue.number}`;
+    await markCommentSaved(env, c.id, 'issue', label, issue.url);
+    return { saved: 'issue', issue: label, url: issue.url };
+  }
+  throw new HttpError(400, 'Save it as an "idea" or an "issue"');
+}
+
 // ---------- Router ----------
 
 /** Pasted secrets often carry a stray space or line break; GitHub then answers "Bad credentials". */
@@ -776,6 +824,7 @@ export async function handleDev(request: Request, rawEnv: DevEnv, pathname: stri
 
   if (action === 'login' && method === 'POST') return login(request, env);
   if (action === 'google-callback' && method === 'GET') return driveCallback(env, new URL(request.url));
+  if (action === 'youtube-callback' && method === 'GET') return youtubeCallback(env, new URL(request.url));
   if (action === 'logout' && method === 'POST') return logout();
   const loggedIn = await isLoggedIn(request, env);
   if (action === 'session' && method === 'GET') {
@@ -876,6 +925,50 @@ export async function handleDev(request: Request, rawEnv: DevEnv, pathname: stri
       if (err instanceof DriveError || err instanceof HttpError) return json(err.status, { error: err.message });
       console.error('Drive:', err instanceof Error ? err.message : String(err));
       return json(500, { error: 'Drive failed. See the Worker logs.' });
+    }
+    return json(404, { error: 'Not found' });
+  }
+
+  if (action.startsWith('youtube-')) {
+    const url = new URL(request.url);
+    let input: Record<string, unknown> = {};
+    try {
+      if (method === 'GET') {
+        if (action === 'youtube-status') return json(200, await youtubeStatus(env));
+        if (action === 'youtube-connect') return json(200, { url: await youtubeConnect(env, siteOrigin(env, url)) });
+        if (action === 'youtube-overview') return json(200, await overview(env, url.searchParams.get('fresh') === '1'));
+        if (action === 'youtube-comments') return json(200, await listComments(env, url.searchParams.get('video')));
+        if (action === 'youtube-stats') return json(200, await videoStats(env, url.searchParams.get('video')));
+        if (action === 'youtube-upload') return json(200, await uploadStatus(env, url.searchParams.get('id')));
+      }
+      if (method === 'POST') {
+        if (action === 'youtube-thumbnail') {
+          if (Number(request.headers.get('Content-Length') ?? 0) > 2_100_000) return json(413, { error: 'A thumbnail is at most 2 MB' });
+          return json(200, await setThumbnail(env, url.searchParams.get('video'), request.headers.get('Content-Type') ?? '', await request.arrayBuffer()));
+        }
+        input = (await request.json().catch(() => ({}))) as Record<string, unknown>;
+        if (action === 'youtube-disconnect') return json(200, await youtubeDisconnect(env));
+        if (action === 'youtube-upload') return json(200, await startVideo(env, input, siteOrigin(env, url)));
+        if (action === 'youtube-update') return json(200, await updateVideo(env, input));
+        if (action === 'youtube-publish') return json(200, await publishVideo(env, input));
+        if (action === 'youtube-link') return json(200, await linkVideo(env, input));
+      }
+      // The rest needs GitHub.
+      if (!env.GITHUB_TOKEN || !env.GITHUB_REPO) return json(503, { error: 'GITHUB_TOKEN or GITHUB_REPO is not set (see docs/HOSTING.md)' });
+      const gh = new GitHub({ GITHUB_TOKEN: env.GITHUB_TOKEN, GITHUB_REPO: env.GITHUB_REPO, GITHUB_API: env.GITHUB_API });
+      if (action === 'youtube-tools' && method === 'GET') return json(200, await listTools(gh));
+      if (method === 'POST' && (action === 'youtube-attach' || action === 'youtube-comment')) {
+        if (action === 'youtube-attach') return json(200, await attachVideo(env, gh, input));
+        const pg = new GitHub({ GITHUB_TOKEN: env.GITHUB_PROJECTS_TOKEN || env.GITHUB_TOKEN, GITHUB_REPO: env.GITHUB_REPO, GITHUB_API: env.GITHUB_API });
+        const { comment, video, target, repo, title } = input;
+        return json(200, await saveComment(env, (m, p, b) => pg.rest(m, p, b), env.GITHUB_REPO.split('/')[0], { comment, video, target, repo, title }));
+      }
+    } catch (err) {
+      if (err instanceof DriveError || err instanceof HttpError || err instanceof IdeaError || err instanceof IssueError || err instanceof FocusError) return json(err.status, { error: err.message });
+      const message = err instanceof Error ? err.message : String(err);
+      console.error('YouTube:', message);
+      // attachVideo's input problems come from content.ts with plain messages.
+      return action === 'youtube-attach' ? json(400, { error: message.slice(0, 300) }) : json(500, { error: 'YouTube failed. See the Worker logs.' });
     }
     return json(404, { error: 'Not found' });
   }
