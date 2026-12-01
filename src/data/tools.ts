@@ -52,12 +52,12 @@ export const TOOLS: Tool[] = [
     accent: 'vermilion',
     tags: ['VST3', 'CLAP', 'macOS', 'Sampler'],
     hook: 'Drop in any recording and play it as a drum kit.',
-    description: "Granular Drums turns a recording into a 16-pad kit: kicks, snares, hats, toms and percussion, each cut from the part of the sound where that texture is loudest. Every pad has its own grains, envelope, filter and level, and a 16-step sequencer plays them. It comes with eight sounds from the DataBend Process Pack, so a new instance plays straight away.",
+    description: "Granular Drums turns a recording into a 16-pad kit: kicks, snares, hats, toms and percussion, each cut from the part of the sound where that texture is loudest. Every pad has its own grains, envelope, filter and level, and a 16-step sequencer plays them. It comes with 40 sounds from the SpaceKidLabs sample packs, so a new instance plays straight away.",
     features: ['Grain size, spray, density and reverse per pad', 'A tuned low body under kicks and toms', 'Steps with velocity, chance, ratchets and locks', 'Randomise each role, with a way back', 'Drag the pattern out as MIDI and the kit as WAVs', 'Kits saved as single files'],
-    release: { version: '0.1.0', date: '2026-12-01', url: 'https://github.com/SpacekidLabs/granular-drums/releases/tag/v0.1.0' },
+    release: { version: '0.2.0', date: '2026-12-01', url: 'https://github.com/SpacekidLabs/granular-drums/releases/tag/v0.2.0' },
     download: {
-      url: 'https://github.com/SpacekidLabs/granular-drums/releases/download/v0.1.0/Granular-Drums-0.1.0-universal.pkg',
-      label: 'Download for macOS · 52 MB',
+      url: 'https://github.com/SpacekidLabs/granular-drums/releases/download/v0.2.0/Granular-Drums-0.2.0-universal.pkg',
+      label: 'Download for macOS · 155 MB',
       requirements: ['macOS 11 Big Sur or later, Apple Silicon or Intel', 'A DAW that hosts VST3 or CLAP instruments', "No Audio Unit, so it won't load in Logic Pro or GarageBand"],
       install: [
         'Open the downloaded .pkg.',
