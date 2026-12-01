@@ -4,6 +4,7 @@ import { Download, ExternalLink } from 'lucide-react';
 import { Layout } from '../components/Layout';
 import { BackToTools, ToolPosts } from '../components/ToolPosts';
 import { ToolPreview } from '../components/ToolPreview';
+import { YoutubeFacade } from '../components/YoutubeFacade';
 import { accentVar, ButtonLink } from '../components/ui/Button';
 import { CardTitle, Eyebrow, PageTitle } from '../components/ui/Heading';
 import { Page } from '../components/ui/Page';
@@ -54,6 +55,12 @@ function ToolDetails({ tool }: { key?: string; tool: Tool }) {
           {tool.appUrl && <ButtonLink href={tool.appUrl}>Open {tool.title} <ExternalLink className="w-4 h-4" aria-hidden="true" /></ButtonLink>}
           {release && <ButtonLink href={release.url} variant="quiet">Release notes on GitHub</ButtonLink>}
         </div>
+
+        {tool.video && (
+          <div className="relative mt-12 aspect-video overflow-hidden border border-zinc-800 bg-zinc-950 rounded-sm">
+            <YoutubeFacade videoId={tool.video.id} title={tool.video.title} />
+          </div>
+        )}
 
         {tool.download && (
           <div className="mt-12 grid grid-cols-1 gap-6 md:grid-cols-2">

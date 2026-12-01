@@ -23,6 +23,8 @@ export interface Tool extends ToolBase {
   release?: { version: string; date: string | null; url: string };
   /** The installer, for plugins and apps. `install`: steps after downloading. */
   download?: { url: string; label: string; requirements: string[]; install: string[]; notes?: string[] };
+  /** A YouTube video of it, shown on its page. */
+  video?: { id: string; title: string };
   /** Where it runs in the browser. */
   appUrl?: string;
   /** Archive posts about it (slugs). */
@@ -66,6 +68,7 @@ export const TOOLS: Tool[] = [
       ],
       notes: ['Open source, MIT licensed. The code and the sounds are on GitHub.'],
     },
+    video: { id: 'LrACvah7EgM', title: 'Granular Drums: turn any recording into a drum kit' },
     posts: [],
   },
   {
