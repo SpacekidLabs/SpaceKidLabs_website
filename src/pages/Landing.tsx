@@ -3,6 +3,7 @@ import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { ContactForm } from '../components/ContactForm';
 import { Layout } from '../components/Layout';
 import { YoutubeFacade } from '../components/YoutubeFacade';
+import { ToolPreview } from '../components/ToolPreview';
 import { SketchArt } from '../components/sketches/SketchArt';
 import { HeroGraphic } from '../components/HeroGraphic';
 import { ScrollReveal } from '../components/ScrollReveal';
@@ -22,19 +23,23 @@ const MOVED: Record<string, string> = { '#code': '/tools', '#samples': '/samples
 function FeedItem({ work }: { key?: string; work: Work }) {
   return (
     <li className="flex">
-      <Link to={work.to} className="group flex flex-col w-full min-w-0 border border-zinc-800 bg-zinc-950/60 p-5 rounded-sm hover:border-brand-orange/50 transition-colors">
-        <span className="flex items-center justify-between gap-3 font-mono text-[11px] uppercase tracking-widest mb-3">
-          <span className="text-brand-orange">{work.kind}</span>
-          <time dateTime={work.date} className="text-zinc-500">{formatDay(work.date)}</time>
-        </span>
-        <span className="flex gap-4">
-          {work.sketch && <SketchArt late sketch={work.sketch} className="w-24 shrink-0 self-start border border-zinc-800 opacity-80 group-hover:opacity-100 transition-opacity" />}
-          <span className="block min-w-0">
-            <h3 className="font-display font-bold text-lg leading-snug text-zinc-100 group-hover:text-white break-words">{work.title}</h3>
-            {work.text && <span className="block mt-2 text-sm font-light leading-relaxed text-zinc-400 line-clamp-3">{work.text}</span>}
+      <Link to={work.to} className="group flex flex-col w-full min-w-0 overflow-hidden border border-zinc-800 bg-zinc-950/60 rounded-sm hover:border-brand-orange/50 transition-colors">
+        <div className="overflow-hidden border-b border-zinc-800">
+          <div className="opacity-80 transition-[opacity,scale] duration-500 group-hover:scale-[1.03] group-hover:opacity-100">
+            {work.screenshot
+              ? <ToolPreview slug={work.screenshot} crop className="border-0 rounded-none" />
+              : <SketchArt late fill sketch={work.art} className="aspect-video" />}
+          </div>
+        </div>
+        <span className="flex flex-col flex-1 p-5">
+          <span className="flex items-center justify-between gap-3 font-mono text-[11px] uppercase tracking-widest mb-3">
+            <span className="text-brand-orange">{work.kind}</span>
+            <time dateTime={work.date} className="text-zinc-500">{formatDay(work.date)}</time>
           </span>
+          <h3 className="font-display font-bold text-lg leading-snug text-zinc-100 group-hover:text-white break-words">{work.title}</h3>
+          {work.text && <span className="block mt-2 text-sm font-light leading-relaxed text-zinc-400 line-clamp-3">{work.text}</span>}
+          <span className="block mt-auto pt-4 font-mono text-[10px] uppercase tracking-wider text-zinc-500">{work.section}</span>
         </span>
-        <span className="block mt-auto pt-4 font-mono text-[10px] uppercase tracking-wider text-zinc-500">{work.section}</span>
       </Link>
     </li>
   );

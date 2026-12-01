@@ -1,7 +1,7 @@
 import { seededRandom } from './seededRandom';
 
 /**
- * The artwork of a sketch: a picture of its own waveform, in the style of the sample pack covers
+ * The artwork of a sketch (and, in its accent colour, of an archive post): a picture of its own waveform, in the style of the sample pack covers
  * (scripts/make-pack-covers.ts). Nothing is saved: it's drawn from `peaks`, and the sketch's id picks the style,
  * colours and small variations. The same sketch always gets the same picture, whatever other sketches exist.
  * Without peaks (a written idea, or a demo not analysed yet) the waveform is made up from the id.
@@ -187,11 +187,20 @@ function circle(radius: number): string {
 
 const STYLES: Draw[] = [burst, reel, ridges, raster, lanes, bloom];
 
-export function sketchArt(sketch: { id: string; peaks?: string }): ArtPath[] {
+export interface ArtSource {
+  id: string;
+  peaks?: string;
+  /** Main colour, instead of one picked from the id. */
+  color?: string;
+  /** Which style, instead of one picked from the id: consecutive numbers look different. */
+  style?: number;
+}
+
+export function sketchArt(sketch: ArtSource): ArtPath[] {
   // The number in front was picked so the first sketches cover every style. Changing it redraws every artwork.
   const seed = hash(`3622:${sketch.id}`);
   const rand = seededRandom(seed);
-  const style = STYLES[seed % STYLES.length];
-  const colors = PALETTES[Math.floor(seed / STYLES.length) % PALETTES.length];
+  const style = STYLES[(sketch.style ?? seed) % STYLES.length];
+  const colors = sketch.color ? [sketch.color, WHITE, GREY] : PALETTES[Math.floor(seed / STYLES.length) % PALETTES.length];
   return style(levels(sketch.peaks, rand), rand, colors);
 }

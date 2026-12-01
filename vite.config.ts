@@ -30,8 +30,8 @@ function archiveList(): Plugin {
       if (loaded !== `\0${id}`) return;
       const posts = readdirSync(dir).filter(f => f.endsWith('.tsx')).map(f => {
         this.addWatchFile(path.join(dir, f));
-        const {title, slug, date, type, index, description} = readPost(f, readFileSync(path.join(dir, f), 'utf8')).meta;
-        return {title, slug, date, type, index, description};
+        const {title, slug, date, type, index, description, accentColor} = readPost(f, readFileSync(path.join(dir, f), 'utf8')).meta;
+        return {title, slug, date, type, index, description, accentColor};
       });
       posts.sort((a, b) => String(b.date).localeCompare(String(a.date)) || Number(b.index) - Number(a.index));
       return `export const ARCHIVE_LIST = ${JSON.stringify(posts)};`;

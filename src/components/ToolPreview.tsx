@@ -16,12 +16,14 @@ const SCREENSHOTS: Record<string, [number, number]> = {
   bird: [1200, 733],
 };
 
+export const hasScreenshot = (slug: string) => slug in SCREENSHOTS;
+
 /** Decoration: a tool's screenshot, cut to 16:9 on cards (`crop`). Nothing for a tool without one. */
-export function ToolPreview({ slug, crop = false }: { slug: string; crop?: boolean }) {
+export function ToolPreview({ slug, crop = false, className }: { slug: string; crop?: boolean; className?: string }) {
   const size = SCREENSHOTS[slug];
   if (!size) return null;
   return (
-    <div aria-hidden="true" className={cn('w-full bg-brand-dark overflow-hidden border border-zinc-900 rounded-sm', crop && 'aspect-video')}>
+    <div aria-hidden="true" className={cn('w-full bg-brand-dark overflow-hidden border border-zinc-900 rounded-sm', crop && 'aspect-video', className)}>
       <img
         src={`/tools/${slug}.webp`}
         alt=""
