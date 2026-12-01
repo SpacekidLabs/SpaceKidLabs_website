@@ -9,7 +9,7 @@ import { button, errorText, ghostButton, input } from './ui';
  * Launchpad: the latest weekly review (written by Claude) and today's issues.
  * Today is the automatic pick (worker/focus.ts) until you accept the one Claude suggests on weekday mornings
  * (worker/morning.ts): the suggestion waits above it, and each issue can be swapped or taken out first.
- * "Not today" on the automatic pick is remembered in this browser until midnight; "Done" closes the issue as completed.
+ * "Not today" on the automatic pick is remembered until midnight, for /dev and the phone alike; "Done" closes the issue as completed.
  */
 interface Pick { repo: string; number: number; title: string; url: string; size: string | null; now: boolean; waitedDays: number; why: string }
 /** An issue as GitHub has it now (worker/morning.ts). */
@@ -21,17 +21,7 @@ interface MorningIssue extends OpenIssue { why: string }
 interface Morning { day: string; state: 'pending' | 'accepted' | 'dismissed' | null; note: string; picks: MorningIssue[] }
 interface Review { id: string; created: number; markdown: string }
 
-const SKIP_KEY = 'dev-today-skip';
 const dayKey = () => new Date().toLocaleDateString('en-CA');
-function readSkips(): string[] {
-  try {
-    const s = JSON.parse(localStorage.getItem(SKIP_KEY) ?? 'null') as { day: string; keys: string[] } | null;
-    return s?.day === dayKey() ? s.keys : [];
-  } catch { return []; }
-}
-function writeSkips(keys: string[]) {
-  localStorage.setItem(SKIP_KEY, JSON.stringify({ day: dayKey(), keys }));
-}
 
 export function WeeklyReview() {
   const [review, setReview] = useState<Review | null>(null);
@@ -142,7 +132,7 @@ export function TodayPanel({ onChange }: { onChange: () => void }) {
   const closed = useRef<string[]>([]);
 
   const load = () => Promise.all([
-    api<{ pick: Pick[]; open: number }>(`today?exclude=${encodeURIComponent([...closed.current, ...readSkips()].slice(0, 50).join(','))}`)
+    api<{ pick: Pick[]; open: number }>(`today?day=${dayKey()}&exclude=${encodeURIComponent(closed.current.slice(0, 50).join(','))}`)
       .then(r => { setPick(r.pick); setOpen(r.open); setError(''); }).catch(e => setError(errorText(e))),
     // Without a database there is just no suggestion.
     api<Morning>(`morning?day=${dayKey()}`).then(setMorning).catch(() => setMorning(null)),
@@ -151,7 +141,13 @@ export function TodayPanel({ onChange }: { onChange: () => void }) {
   // Claude may add drafts or close issues while this tab is open.
   useOnReturn(load, KEEP_UP);
 
-  function skip(p: Pick) { writeSkips([...readSkips(), key(p)]); load(); }
+  async function skip(p: Pick) {
+    setBusy(key(p));
+    try {
+      await postJson('today-skip', { day: dayKey(), ref: key(p) });
+      await load();
+    } catch (e) { setError(errorText(e)); } finally { setBusy(''); }
+  }
   async function done(p: { repo: string; number: number }) {
     setBusy(key(p));
     try {

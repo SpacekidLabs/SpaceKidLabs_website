@@ -7,6 +7,7 @@
  *     message to the CONTACT_TO secret through Cloudflare Email Routing (send_email binding in wrangler.jsonc);
  *   - the /dev dashboard's API (worker/dev.ts);
  *   - phone capture: POST /api/capture puts what an iOS Shortcut sends into the idea inbox (worker/capture.ts);
+ *   - Today on the phone: /api/today lists today's issues for an iOS Shortcut and marks them (worker/today.ts);
  *   - event counts: POST /api/event (worker/events.ts) counts plays, downloads and labs started;
  *   - the MCP connector at /mcp (worker/mcp.ts), behind OAuth (worker/oauth.ts and Cloudflare's OAuthProvider,
  *     which serves /token, /register and the /.well-known metadata).
@@ -20,6 +21,7 @@ import { handleAuthorize, SCOPE } from './oauth';
 import { handleEvent, record, type EventsEnv } from './events';
 import { saveMessage } from './messages';
 import { handleCapture } from './capture';
+import { handleToday } from './today';
 
 interface Env extends DevEnv, EventsEnv {
   /** MCP connector sign-ins (worker/oauth.ts): registered apps and grants. */
@@ -153,6 +155,7 @@ const site: ExportedHandler<Env> = {
     }
     if (pathname === '/api/event') return handleEvent(request, env);
     if (pathname === '/api/capture') return handleCapture(request, env);
+    if (pathname === '/api/today') return handleToday(request, env);
     if (pathname.startsWith('/api/dev/')) return handleDev(request, env, pathname);
     if (pathname === '/authorize') return handleAuthorize(request, env);
     return json(404, { error: 'Not found' });

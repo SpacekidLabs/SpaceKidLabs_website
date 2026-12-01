@@ -17,7 +17,7 @@ import {
 } from './dev';
 import { addIdea, getIdea, IdeaError, linkIssue, listIdeas, mergeIdeas, readIdeaFile, updateIdea, type Idea } from './ideas';
 import { listMessages, markMessage, MessageError } from './messages';
-import { momentum, type MomentumEvent } from './momentum';
+import { dayIn, momentum, streakOf, type MomentumEvent } from './momentum';
 import { releaseNotes, releases, SKIP, ShipError, tickPromo } from './ship';
 import { closeIssues, ensureLabels, focusLabels, FocusError, latestReview, saveReview, setFocusLabels, staleIssues, todayPick } from './focus';
 import { POST_TYPES } from '../src/lib/postTypes';
@@ -56,26 +56,6 @@ const DAY = 86_400_000;
 const SIZE = z.enum(['small', 'medium', 'big']).describe('small: an hour or two; medium: about a day; big: several days');
 const PRIORITY = z.enum(['now', 'later']);
 const PUBLIC_KINDS = new Set(['sketch', 'samples', 'post', 'release']);
-
-/** YYYY-MM-DD of a time in a time zone (an IANA name like "Europe/Paris"); UTC if the name is unknown. */
-function dayIn(timeZone: string) {
-  let f: Intl.DateTimeFormat;
-  try { f = new Intl.DateTimeFormat('en-CA', { timeZone, year: 'numeric', month: '2-digit', day: '2-digit' }); }
-  catch { f = new Intl.DateTimeFormat('en-CA', { timeZone: 'UTC', year: 'numeric', month: '2-digit', day: '2-digit' }); }
-  return (t: number) => f.format(new Date(t));
-}
-
-/** The same streak rule as the Launchpad (src/components/dev/Momentum.tsx): alive until midnight. */
-function streakOf(events: MomentumEvent[], timeZone: string) {
-  const day = dayIn(timeZone);
-  const days = new Set(events.map(e => day(e.t)));
-  const now = Date.now();
-  const today = events.filter(e => day(e.t) === day(now)).length;
-  let streak = 0;
-  for (let t = today ? now : now - DAY; days.has(day(t)); t -= DAY) streak++;
-  return { streak, today, alive: today > 0 };
-}
-
 
 export function buildServer(rawEnv: DevEnv): McpServer {
   const env = cleanEnv(rawEnv);

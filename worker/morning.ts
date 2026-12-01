@@ -10,6 +10,7 @@
 import { dbReady, ideasDb, type IdeasEnv } from './ideas';
 import { FocusError } from './focus';
 import { ownRepo, searchIssues, type Rest } from './issues';
+import { getSetting } from './keys';
 import { byNext, milestoneOverview } from './milestones';
 
 type GraphQL = <T>(query: string, variables: object) => Promise<T>;
@@ -138,6 +139,24 @@ export async function decideToday(env: IdeasEnv, rest: Rest, owner: string, inpu
     await d.prepare("UPDATE today_picks SET state = 'dismissed', accepted = NULL, decided = ? WHERE day = ?").bind(Date.now(), day).run();
   }
   return morning(env, rest, owner, day);
+}
+
+// Not today on the automatic pick, shared by /dev and the phone (worker/today.ts). Only the newest day is kept.
+
+/** "repo#12" of the issues put off on that day. */
+export async function todaySkips(env: IdeasEnv, dayInput: unknown): Promise<string[]> {
+  const day = cleanDay(dayInput);
+  const saved = JSON.parse((await getSetting(env, 'today_skips')) ?? 'null') as { day: string; refs: string[] } | null;
+  return saved?.day === day ? saved.refs : [];
+}
+
+export async function skipToday(env: IdeasEnv, dayInput: unknown, ref: unknown) {
+  const day = cleanDay(dayInput);
+  if (typeof ref !== 'string' || !/^[A-Za-z0-9._-]{1,100}#[1-9]\d{0,9}$/.test(ref)) throw new FocusError(400, 'Bad issue');
+  const refs = [...new Set([...(await todaySkips(env, day)), ref])].slice(-50);
+  await (await db(env)).prepare('INSERT INTO settings (key, value) VALUES (?, ?) ON CONFLICT (key) DO UPDATE SET value = excluded.value')
+    .bind('today_skips', JSON.stringify({ day, refs })).run();
+  return { day, refs };
 }
 
 /** Every open issue, for swapping a suggestion and for choosing one. "later" ones last. */

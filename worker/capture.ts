@@ -2,8 +2,7 @@
  * Phone capture: POST /api/capture puts whatever an iOS Shortcut sends (text, a link, photos, a voice memo, any
  * file) into the private idea inbox. It can't use the /dev login cookie, so it takes a personal key instead:
  *   Authorization: Bearer <key>
- * The key is made in /dev (Launchpad → Phone capture) and shown once; only its SHA-256 is stored (D1 `settings`).
- * Making a new key replaces the old one, so a lost phone is one click away from locked out.
+ * The key is made in /dev (Launchpad → Phone capture); see worker/keys.ts.
  *
  * Body, any of:
  *   - multipart/form-data: text fields become the idea's text, file fields its files (a small text/plain file, which
@@ -13,51 +12,11 @@
  *   - anything else: one file (name from an X-Filename header, else made from the type).
  * The answer is plain text ("Saved to the inbox."), so the Shortcut can show it as a notification.
  */
-import { addIdea, dbReady, IdeaError, ideasDb, MAX_FILE_BYTES, type IdeasEnv } from './ideas';
+import { addIdea, IdeaError, MAX_FILE_BYTES, type IdeasEnv } from './ideas';
+import { checkKey } from './keys';
 
-const KEY = 'capture_key_hash';
-const MADE = 'capture_key_created';
 /** A shared text or link arrives as a small text file; anything bigger stays a file. */
 const TEXT_FILE_MAX = 20_000;
-
-async function sha256(s: string) {
-  const d = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(s));
-  return [...new Uint8Array(d)].map(b => b.toString(16).padStart(2, '0')).join('');
-}
-
-async function db(env: IdeasEnv) {
-  const d = ideasDb(env);
-  await dbReady();
-  return d;
-}
-
-const setting = async (d: D1Database, key: string) =>
-  (await d.prepare('SELECT value FROM settings WHERE key = ?').bind(key).first<{ value: string }>())?.value ?? null;
-
-/** Whether a key exists, and when it was made. */
-export async function captureStatus(env: IdeasEnv) {
-  const d = await db(env);
-  const made = await setting(d, MADE);
-  return { hasKey: Boolean(await setting(d, KEY)), created: made ? Number(made) : null };
-}
-
-/** Makes a new key (replacing any old one) and returns it. It can't be read back later. */
-export async function newCaptureKey(env: IdeasEnv) {
-  const d = await db(env);
-  const bytes = crypto.getRandomValues(new Uint8Array(32));
-  const key = 'skl_' + btoa(String.fromCharCode(...bytes)).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
-  const now = Date.now();
-  const upsert = 'INSERT INTO settings (key, value) VALUES (?, ?) ON CONFLICT (key) DO UPDATE SET value = excluded.value';
-  await d.batch([d.prepare(upsert).bind(KEY, await sha256(key)), d.prepare(upsert).bind(MADE, String(now))]);
-  return { key, created: now };
-}
-
-/** Turns phone capture off: no key works until a new one is made. */
-export async function removeCaptureKey(env: IdeasEnv) {
-  const d = await db(env);
-  await d.prepare('DELETE FROM settings WHERE key IN (?, ?)').bind(KEY, MADE).run();
-  return { hasKey: false, created: null };
-}
 
 const plain = (status: number, text: string) =>
   new Response(text, { status, headers: { 'Content-Type': 'text/plain; charset=utf-8', 'Cache-Control': 'no-store' } });
@@ -79,12 +38,9 @@ const isTextFile = (f: File) =>
 export async function handleCapture(request: Request, env: IdeasEnv): Promise<Response> {
   if (request.method !== 'POST') return plain(405, 'Send a POST.');
   try {
-    const d = await db(env);
-    const stored = await setting(d, KEY);
-    const given = (request.headers.get('Authorization') ?? '').replace(/^Bearer\s+/i, '').trim();
-    if (!stored || !given || (await sha256(given)) !== stored) {
-      return plain(401, stored ? 'Wrong key. Make a new one in /dev → Launchpad → Phone capture.' : 'Phone capture is off. Make a key in /dev → Launchpad → Phone capture.');
-    }
+    const key = await checkKey(env, 'capture', request);
+    if (key === 'off') return plain(401, 'Phone capture is off. Make a key in /dev → Launchpad → Phone capture.');
+    if (key === 'wrong') return plain(401, 'Wrong key. Make a new one in /dev → Launchpad → Phone capture.');
 
     const type = (request.headers.get('Content-Type') ?? '').toLowerCase();
     const texts: string[] = [];

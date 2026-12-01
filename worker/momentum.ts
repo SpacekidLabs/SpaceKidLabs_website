@@ -157,3 +157,22 @@ export async function momentum(env: IdeasEnv, graphql: GraphQL | null, owner: st
   }
   return { events, stale, staleCount, staleDays: STALE_DAYS, promo, messages, queuedSamples, errors };
 }
+
+/** YYYY-MM-DD of a time in a time zone (an IANA name like "Europe/Paris"); UTC if the name is unknown. */
+export function dayIn(timeZone: string) {
+  let f: Intl.DateTimeFormat;
+  try { f = new Intl.DateTimeFormat('en-CA', { timeZone, year: 'numeric', month: '2-digit', day: '2-digit' }); }
+  catch { f = new Intl.DateTimeFormat('en-CA', { timeZone: 'UTC', year: 'numeric', month: '2-digit', day: '2-digit' }); }
+  return (t: number) => f.format(new Date(t));
+}
+
+/** The same streak rule as the Launchpad (src/components/dev/Momentum.tsx): alive until midnight. */
+export function streakOf(events: MomentumEvent[], timeZone: string) {
+  const day = dayIn(timeZone);
+  const days = new Set(events.map(e => day(e.t)));
+  const now = Date.now();
+  const today = events.filter(e => day(e.t) === day(now)).length;
+  let streak = 0;
+  for (let t = today ? now : now - 86_400_000; days.has(day(t)); t -= 86_400_000) streak++;
+  return { streak, today, alive: today > 0 };
+}

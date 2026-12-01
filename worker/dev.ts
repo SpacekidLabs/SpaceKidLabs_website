@@ -23,10 +23,10 @@ import { cloudflareAnalytics, type AnalyticsEnv } from './analytics';
 import { eventCounts } from './events';
 import { commentIssue, IssueError, issueStates, listAllIssues, listIssues, ownRepo, readIssue, saveIssue } from './issues';
 import { momentum } from './momentum';
-import { captureStatus, newCaptureKey, removeCaptureKey } from './capture';
+import { keyStatus, newKey, removeKey } from './keys';
 import { MilestoneError, milestoneOverview, repoMilestones, saveMilestone, setIssueMilestone } from './milestones';
 import { ensureLabels, FocusError, latestReview, setFocusLabels, todayPick } from './focus';
-import { decideToday, morning, openIssues } from './morning';
+import { decideToday, morning, openIssues, skipToday, todaySkips } from './morning';
 import {
   callback as driveCallback, connectUrl, disconnect as driveDisconnect, downloadFile, DriveError, driveStatus, folderIsPublic,
   listFolder, listReleases, queueRelease, removeRelease, siteOrigin, startUpload, type DriveEnv,
@@ -749,12 +749,13 @@ export async function handleDev(request: Request, rawEnv: DevEnv, pathname: stri
   }
   if (!loggedIn) return json(401, { error: 'Log in first' });
 
-  // Phone capture's key (worker/capture.ts).
-  if (action === 'capture-key') {
+  // The Shortcuts' keys (worker/keys.ts).
+  if (action === 'capture-key' || action === 'today-key') {
+    const kind = action === 'capture-key' ? 'capture' : 'today';
     try {
-      if (method === 'GET') return json(200, await captureStatus(env));
+      if (method === 'GET') return json(200, await keyStatus(env, kind));
       const input = (await request.json().catch(() => ({}))) as { remove?: boolean };
-      if (method === 'POST') return json(200, input.remove ? await removeCaptureKey(env) : await newCaptureKey(env));
+      if (method === 'POST') return json(200, input.remove ? await removeKey(env, kind) : await newKey(env, kind));
     } catch (err) {
       if (err instanceof IdeaError) return json(err.status, { error: err.message });
       console.error('Capture key:', err instanceof Error ? err.message : String(err));
@@ -911,8 +912,15 @@ export async function handleDev(request: Request, rawEnv: DevEnv, pathname: stri
       return json(200, await setIssueMilestone((m, p, b) => pg.rest(m, p, b), ownRepo(input.repo, owner), (input.issues ?? []).map(Number), input.milestone ?? null));
     }
     if (action === 'today' && method === 'GET') {
-      const exclude = (url.searchParams.get('exclude') ?? '').split(',').filter(Boolean).slice(0, 50);
+      const day = url.searchParams.get('day');
+      // Without a database there are just no skips.
+      const skipped = day ? await todaySkips(env, day).catch(() => []) : [];
+      const exclude = [...(url.searchParams.get('exclude') ?? '').split(',').filter(Boolean).slice(0, 50), ...skipped];
       return json(200, await todayPick((m, p, b) => pg.rest(m, p, b), owner, 3, exclude));
+    }
+    if (action === 'today-skip' && method === 'POST') {
+      const input = (await request.json().catch(() => ({}))) as { day?: unknown; ref?: unknown };
+      return json(200, await skipToday(env, input.day, input.ref));
     }
     if (action === 'morning' && method === 'GET') return json(200, await morning(env, (m, p, b) => pg.rest(m, p, b), owner, url.searchParams.get('day')));
     if (action === 'morning' && method === 'POST') {

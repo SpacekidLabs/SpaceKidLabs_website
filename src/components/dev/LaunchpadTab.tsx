@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState, type ClipboardEvent, type DragEvent, type KeyboardEvent, type ReactNode } from 'react';
 import { PhoneCapture } from './PhoneCapture';
+import { PhoneToday } from './PhoneToday';
 import { IdeasBoard } from './IdeasBoard';
 import { Link } from 'react-router-dom';
 import { ArrowUpRight, CircleCheck, CircleDot, Combine, FileText, Github, Lightbulb, Mic, Paperclip, Pencil, RotateCcw, Square, Trash2, X } from 'lucide-react';
@@ -586,6 +587,7 @@ export function LaunchpadTab({ onPost, onIssues, onShip, onMessages, onSamples, 
         )}
       </section>
       <PhoneCapture />
+      <PhoneToday />
 
       <p className="font-mono text-[11px] text-zinc-600">
         Private: ideas live in Cloudflare, not on the site. Press <kbd className="text-zinc-400">N</kbd> on any tab to jump here.
