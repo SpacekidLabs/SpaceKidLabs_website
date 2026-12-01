@@ -4,7 +4,7 @@ import type { Accent } from '../components/ui/Button';
 /**
  * Everything on /tools. A tool gets a page (/tools/<slug>) once it's out; until then it's in IN_DEVELOPMENT, with no page.
  * DATABEND's version comes from its latest GitHub release at build time; update the others' `release` by hand.
- * To add a tool: an entry here, a preview in components/ToolPreview.tsx, and its page's description in scripts/site.ts.
+ * To add a tool: an entry here, its screenshot (public/tools/<slug>.webp, listed in components/ToolPreview.tsx), and its page's description in scripts/site.ts.
  */
 interface ToolBase {
   slug: string;

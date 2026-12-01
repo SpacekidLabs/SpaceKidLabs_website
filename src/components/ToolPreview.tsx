@@ -1,49 +1,36 @@
-import { Suspense, useEffect, useRef, useState, type ComponentType, type ReactNode } from 'react';
-import { lazyNamed } from '../lib/lazyNamed';
 import { cn } from '../lib/utils';
 
-// Animated pictures of each tool, downloaded only when one is about to be seen.
-const PREVIEWS: Record<string, ComponentType> = {
-  databend: lazyNamed(() => import('./DatabendPreview'), 'DatabendPreview'),
-  'spectral-rotator': lazyNamed(() => import('./SpectralRotatorPreview'), 'SpectralRotatorPreview'),
-  'noise-forge': lazyNamed(() => import('./NoiseForgePreview'), 'NoiseForgePreview'),
-  'waveset-quantizer': lazyNamed(() => import('./WavesetPreview'), 'WavesetPreview'),
-  'granular-drums': lazyNamed(() => import('./GranularDrumsPreview'), 'GranularDrumsPreview'),
-  squigs: lazyNamed(() => import('./SquigsPreview'), 'SquigsPreview'),
-  datapaint: lazyNamed(() => import('./DataPaintPreview'), 'DataPaintPreview'),
-  gendy: lazyNamed(() => import('./GendyPreview'), 'GendyPreview'),
-  lasy: lazyNamed(() => import('./LasySynthPreview'), 'LasySynthPreview'),
-  people: lazyNamed(() => import('./PeopleVstPreview'), 'PeopleVstPreview'),
-  datamos: lazyNamed(() => import('./DataMosPreview'), 'DataMosPreview'),
+/** Screenshots of the real apps and plugins, in public/tools/<slug>.webp: width and height. */
+const SCREENSHOTS: Record<string, [number, number]> = {
+  databend: [1200, 750],
+  'spectral-rotator': [1200, 1318],
+  'noise-forge': [1200, 942],
+  'waveset-quantizer': [1200, 675],
+  datapaint: [1200, 729],
+  gendy: [1200, 828],
+  lasy: [1200, 655],
+  people: [1200, 600],
+  datamos: [1200, 886],
+  'granular-drums': [1100, 770],
+  squigs: [1200, 806],
 };
 
-/**
- * Renders its children only once they're within a screen or so of the viewport, so the code and
- * animation library behind them aren't downloaded with the page.
- */
-function WhenNear({ children }: { children: ReactNode }) {
-  const ref = useRef<HTMLDivElement>(null);
-  const [near, setNear] = useState(false);
-  useEffect(() => {
-    const el = ref.current;
-    if (!el || near) return;
-    if (typeof IntersectionObserver === 'undefined') { setNear(true); return; }
-    const observer = new IntersectionObserver(entries => {
-      if (entries.some(e => e.isIntersecting)) setNear(true);
-    }, { rootMargin: '600px 0px' });
-    observer.observe(el);
-    return () => observer.disconnect();
-  }, [near]);
-  return near ? <>{children}</> : <div ref={ref} className="w-full h-full" />;
-}
-
-/** Decoration: a tool's picture, cut to 16:9 on cards (`crop`). Nothing for a tool without one. */
+/** Decoration: a tool's screenshot, cut to 16:9 on cards (`crop`). Nothing for a tool without one. */
 export function ToolPreview({ slug, crop = false }: { slug: string; crop?: boolean }) {
-  const Preview = PREVIEWS[slug];
-  if (!Preview) return null;
+  const size = SCREENSHOTS[slug];
+  if (!size) return null;
   return (
-    <div aria-hidden="true" inert className={cn('w-full relative bg-brand-dark overflow-hidden border border-zinc-900 rounded-sm', crop ? 'aspect-video' : 'min-h-60')}>
-      <WhenNear><Suspense fallback={null}><Preview /></Suspense></WhenNear>
+    <div aria-hidden="true" className={cn('w-full bg-brand-dark overflow-hidden border border-zinc-900 rounded-sm', crop && 'aspect-video')}>
+      <img
+        src={`/tools/${slug}.webp`}
+        alt=""
+        width={size[0]}
+        height={size[1]}
+        loading="lazy"
+        decoding="async"
+        // Wider than 16:9: shown whole, so its sides aren't cut off.
+        className={crop ? cn('block h-full w-full', size[0] / size[1] > 16 / 9 ? 'object-contain object-center' : 'object-cover object-top') : 'block h-auto w-full'}
+      />
     </div>
   );
 }
