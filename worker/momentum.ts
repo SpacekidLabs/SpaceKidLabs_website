@@ -29,7 +29,6 @@ interface Closed {
 interface Data {
   site: { object: { sketches: { nodes: Commit[] }; samples: { nodes: Commit[] }; posts: { nodes: Commit[] } } | null } | null;
   owner: { repositories: { nodes: Array<{ name: string; releases: { nodes: Array<{ name: string | null; tagName: string; publishedAt: string | null; url: string; isDraft: boolean }> } }> } } | null;
-  closed: Closed;
   stale: { issueCount: number; nodes: Array<{ title?: string; number?: number; url?: string; updatedAt?: string; repository?: { name: string } }> };
 }
 
@@ -38,7 +37,8 @@ const CLOSED_FIELDS = `pageInfo { hasNextPage endCursor }
 /** GitHub search gives 100 per page and 1000 in all. */
 const CLOSED_QUERY = `query ($closedQ: String!, $after: String) { closed: search(query: $closedQ, type: ISSUE, first: 100, after: $after) { ${CLOSED_FIELDS} } }`;
 
-const QUERY = `query ($owner: String!, $site: String!, $since: GitTimestamp!, $closedQ: String!, $staleQ: String!) {
+// Asked for at the same time rather than as one big query, which took 6 seconds.
+const SITE_QUERY = `query ($owner: String!, $site: String!, $since: GitTimestamp!) {
   site: repository(owner: $owner, name: $site) {
     object(expression: "main") {
       ... on Commit {
@@ -48,14 +48,15 @@ const QUERY = `query ($owner: String!, $site: String!, $since: GitTimestamp!, $c
       }
     }
   }
+}`;
+const RELEASES_QUERY = `query ($owner: String!) {
   owner: repositoryOwner(login: $owner) {
     repositories(first: 100, orderBy: { field: PUSHED_AT, direction: DESC }) {
       nodes { name releases(first: 20, orderBy: { field: CREATED_AT, direction: DESC }) { nodes { name tagName publishedAt url isDraft } } }
     }
   }
-  closed: search(query: $closedQ, type: ISSUE, first: 100) {
-    ${CLOSED_FIELDS}
-  }
+}`;
+const STALE_QUERY = `query ($staleQ: String!) {
   stale: search(query: $staleQ, type: ISSUE, first: 5) {
     issueCount
     nodes { ... on Issue { title number url updatedAt repository { name } } }
@@ -97,10 +98,23 @@ export async function momentum(env: IdeasEnv, graphql: GraphQL | null, owner: st
     try {
       const day = (t: number) => new Date(t).toISOString().slice(0, 10);
       const closedQ = `user:${owner} is:issue is:closed reason:completed closed:>=${day(since)} sort:updated-desc`;
-      const d = await graphql<Data>(QUERY, {
-        owner, site, since: new Date(since).toISOString(), closedQ,
-        staleQ: `user:${owner} is:issue is:open archived:false updated:<${day(now - STALE_DAYS * 86_400_000)} sort:updated-asc`,
-      });
+      const closed = new Map<string | undefined, Closed['nodes'][number]>();
+      const readClosed = async () => {
+        let after: string | null = null;
+        for (let n = 1; n <= 10; n++) {
+          const page: Closed = (await graphql<{ closed: Closed }>(CLOSED_QUERY, { closedQ, after })).closed;
+          for (const i of page.nodes) closed.set(i.url, i);
+          if (!page.pageInfo.hasNextPage) break;
+          after = page.pageInfo.endCursor;
+        }
+      };
+      const [s, o, st] = await Promise.all([
+        graphql<Pick<Data, 'site'>>(SITE_QUERY, { owner, site, since: new Date(since).toISOString() }),
+        graphql<Pick<Data, 'owner'>>(RELEASES_QUERY, { owner }),
+        graphql<Pick<Data, 'stale'>>(STALE_QUERY, { staleQ: `user:${owner} is:issue is:open archived:false updated:<${day(now - STALE_DAYS * 86_400_000)} sort:updated-asc` }),
+        readClosed(),
+      ]);
+      const d = { ...s, ...o, ...st };
       const c = d.site?.object;
       const content: Array<[MomentumKind, Commit[] | undefined]> = [['sketch', c?.sketches.nodes], ['samples', c?.samples.nodes], ['post', c?.posts.nodes]];
       for (const [kind, commits] of content) {
@@ -113,13 +127,6 @@ export async function momentum(env: IdeasEnv, graphql: GraphQL | null, owner: st
           if (r.isDraft || !r.publishedAt || Date.parse(r.publishedAt) < since) continue;
           events.push({ t: Date.parse(r.publishedAt), kind: 'release', label: `${repo.name} ${r.name || r.tagName}`.slice(0, 80), url: r.url });
         }
-      }
-      const closed = new Map(d.closed.nodes.map(i => [i.url, i]));
-      let page = d.closed.pageInfo;
-      for (let n = 2; n <= 10 && page.hasNextPage; n++) {
-        const more = (await graphql<{ closed: Closed }>(CLOSED_QUERY, { closedQ, after: page.endCursor })).closed;
-        for (const i of more.nodes) closed.set(i.url, i);
-        page = more.pageInfo;
       }
       for (const i of closed.values()) {
         if (!i.closedAt || !i.repository) continue;

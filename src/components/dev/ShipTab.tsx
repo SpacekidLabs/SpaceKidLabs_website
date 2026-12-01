@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { ArrowUpRight, Check, ClipboardCopy, Download, Megaphone, Package } from 'lucide-react';
 import { cn } from '../../lib/utils';
 import { api, postJson } from '../../lib/devApi';
+import { useLive } from './useLive';
 import { KIND_LABEL, useMomentum, useSound, type PromoItem } from './Momentum';
 import { button, errorText, ghostButton, input, label } from './ui';
 
@@ -195,10 +196,10 @@ function Changelog({ repo }: { repo: Repo }) {
 }
 
 function Releases() {
-  const [repos, setRepos] = useState<Repo[] | null>(null);
-  const [error, setError] = useState('');
+  const { data, error: loadError } = useLive<{ repos: Repo[] }>('releases');
+  const repos = data?.repos ?? null;
+  const error = repos ? '' : loadError;
   const [open, setOpen] = useState<string | null>(null);
-  useEffect(() => { api<{ repos: Repo[] }>('releases').then(r => setRepos(r.repos)).catch(e => setError(errorText(e))); }, []);
 
   return (
     <section>

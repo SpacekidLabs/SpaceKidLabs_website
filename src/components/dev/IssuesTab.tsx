@@ -2,6 +2,7 @@ import { useEffect, useState, type FormEvent } from 'react';
 import { CheckCircle2, CircleDot, CircleSlash, ExternalLink, Lightbulb, MessageSquare, Plus, RefreshCw } from 'lucide-react';
 import { cn } from '../../lib/utils';
 import { api, postJson } from '../../lib/devApi';
+import { useLive } from './useLive';
 import { button, errorText, Field, ghostButton, input, label } from './ui';
 import { ago } from './RepoPanels';
 import { useOnReturn } from './useOnReturn';
@@ -278,40 +279,29 @@ export function IssuesTab({ repo, onRepo }: { repo: string; onRepo: (repo: strin
   const { data: projectData } = useProjects(reload);
   const projects = projectData?.ok ? projectData.items : [];
   const [state, setState] = useState<StateFilter>('open');
-  const [issues, setIssues] = useState<Issue[] | null>(null);
-  const [labels, setLabels] = useState<Label[]>([]);
-  const [error, setError] = useState('');
   const [selected, setSelected] = useState<{ repo: string; number: number } | 'new' | null>(null);
-  const [ideaLinks, setIdeaLinks] = useState<IdeaLinks>({});
   const all = repo === ALL;
+  const list = useLive<{ issues: Issue[]; labels: Label[] }>(`issues?repo=${all ? '*' : encodeURIComponent(repo)}&state=${state}`, reload);
+  const { error } = list;
+  const issues = list.data?.issues ?? null;
+  const labels = list.data?.labels ?? [];
+  const ideaLinks = useLive<{ links: IdeaLinks }>('idea-links', reload).data?.links ?? {};
 
-  useEffect(() => {
-    api<{ links: IdeaLinks }>('idea-links').then(r => setIdeaLinks(r.links)).catch(() => {});
-  }, [reload]);
-
-  // The old list stays while the same one reloads; another project or state starts empty.
-  useEffect(() => { setIssues(null); }, [repo, state]);
-  useEffect(() => {
-    setError('');
-    let live = true;
-    api<{ issues: Issue[]; labels: Label[] }>(`issues?repo=${encodeURIComponent(repo)}&state=${state}`)
-      .then(r => { if (live) { setIssues(r.issues); setLabels(r.labels); } })
-      .catch(e => live && setError(errorText(e)));
-    return () => { live = false; };
-  }, [repo, state, reload]);
   useOnReturn(() => setReload(n => n + 1));
 
   useEffect(() => { setSelected(null); }, [repo]);
 
   /** Keeps the list in step with an edit without refetching it. */
   function upsert(i: Issue) {
-    setIssues(list => {
-      if (!list) return list;
+    list.setData(d => {
       const fits = (state === 'all' || i.state === state) && (all || i.repo === repo);
-      const rest = list.filter(x => keyOf(x) !== keyOf(i));
-      return fits ? [i, ...rest].sort((a, b) => b.updated.localeCompare(a.updated)) : rest;
+      const rest = d.issues.filter(x => keyOf(x) !== keyOf(i));
+      return {
+        ...d,
+        issues: fits ? [i, ...rest].sort((a, b) => b.updated.localeCompare(a.updated)) : rest,
+        labels: [...d.labels, ...i.labels.filter(l => !d.labels.some(a => a.name === l.name))],
+      };
     });
-    setLabels(known => [...known, ...i.labels.filter(l => !known.some(a => a.name === l.name))]);
   }
 
   // Projects with open issues first, so the picker leads with the busy ones.

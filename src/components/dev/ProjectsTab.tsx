@@ -1,7 +1,7 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useMemo, useState } from 'react';
 import { ArrowLeft, Archive, ExternalLink, Globe, Lock, RefreshCw, Search, Star } from 'lucide-react';
 import { cn } from '../../lib/utils';
-import { api } from '../../lib/devApi';
+import { useLive } from './useLive';
 import { input } from './ui';
 import { ago, card, errorOf, heading, Problem, RepoPanels, Stat, type Stats } from './RepoPanels';
 import { NextMilestone, RoadmapPanel, useMilestoneOverview, type Milestone } from './Milestones';
@@ -49,16 +49,7 @@ function ProjectCard({ p, milestones, onOpen }: { p: Project; milestones?: Miles
 }
 
 function ProjectDetail({ p, site, reload, onBack, onIssues, onRoadmap }: { p: Project; site: string; reload: number; onBack: () => void; onIssues: () => void; onRoadmap: () => void }) {
-  const [stats, setStats] = useState<Stats | null>(null);
-  const [error, setError] = useState('');
-  useEffect(() => { setStats(null); setError(''); }, [p.name]);
-  useEffect(() => {
-    let live = true;
-    api<Stats>(`github?repo=${encodeURIComponent(p.name)}`)
-      .then(r => { if (live) { setStats(r); setError(''); } })
-      .catch(e => live && setError(e instanceof Error ? e.message : String(e)));
-    return () => { live = false; };
-  }, [p.name, reload]);
+  const { data: stats, error } = useLive<Stats>(`github?repo=${encodeURIComponent(p.name)}`, reload, r => r.repo.ok);
 
   return (
     <div className="space-y-6">

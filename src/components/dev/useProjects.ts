@@ -1,5 +1,4 @@
-import { useEffect, useState } from 'react';
-import { api } from '../../lib/devApi';
+import { useLive } from './useLive';
 
 /** Your GitHub repositories (worker/stats.ts `projects`), loaded once and shared by the Projects and Issues tabs. */
 
@@ -11,17 +10,9 @@ export type ProjectsResult =
   | { ok: true; limited: boolean; items: Project[]; owner: string; site: string; projectsToken: boolean }
   | { ok: false; error: string };
 
-let cache: Promise<ProjectsResult> | null = null;
-
 export function useProjects(reload = 0) {
-  const [data, setData] = useState<ProjectsResult | null>(null);
-  const [error, setError] = useState('');
-  useEffect(() => {
-    if (reload || !cache) cache = api<ProjectsResult>('projects');
-    let live = true;
-    cache.then(r => { if (live) { setData(r); setError(''); } }).catch(e => { cache = null; if (live) setError(e instanceof Error ? e.message : String(e)); });
-    return () => { live = false; };
-  }, [reload]);
+  // A list that failed isn't kept: the next try replaces it.
+  const { data, error } = useLive<ProjectsResult>('projects', reload, r => r.ok);
   return { data, error };
 }
 

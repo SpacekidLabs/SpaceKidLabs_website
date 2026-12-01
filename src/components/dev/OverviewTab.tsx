@@ -1,7 +1,7 @@
-import { useEffect, useState, type ReactNode } from 'react';
+import { useState, type ReactNode } from 'react';
 import { CheckCircle2, ExternalLink, Loader2, RefreshCw } from 'lucide-react';
 import { cn } from '../../lib/utils';
-import { api } from '../../lib/devApi';
+import { useLive } from './useLive';
 import { PACKS, SAMPLES } from '../../data/samples';
 import { POSTS } from '../../posts';
 import { DATABEND_RELEASE } from '../../data/databend';
@@ -19,25 +19,14 @@ const REPO_URL = 'https://github.com/SpacekidLabs/SpaceKidLabs_website';
 const DEPLOYS_URL = 'https://dash.cloudflare.com/?to=/:account/workers/services/view/spacekidlabs/production/deployments';
 
 export function OverviewTab({ onIssues }: { onIssues?: () => void }) {
-  const [stats, setStats] = useState<Stats | null>(null);
-  const [sketches, setSketches] = useState<Sketch[] | null>(null);
-  const [error, setError] = useState('');
-  const [loading, setLoading] = useState(false);
-
-  const load = async () => {
-    setLoading(true);
-    setError('');
-    try {
-      const [s, c] = await Promise.all([api<Stats>('github'), api<{ sketches: Sketch[] }>('content')]);
-      setStats(s);
-      setSketches(c.sketches);
-    } catch (e) {
-      setError(e instanceof Error ? e.message : String(e));
-    } finally {
-      setLoading(false);
-    }
-  };
-  useEffect(() => { load(); }, []);
+  const [reload, setReload] = useState(0);
+  const github = useLive<Stats>('github', reload, r => r.repo.ok);
+  const content = useLive<{ sketches: Sketch[] }>('content', reload);
+  const stats = github.data;
+  const sketches = content.data?.sketches ?? null;
+  const error = github.error || content.error;
+  const loading = github.loading || content.loading;
+  const load = () => setReload(n => n + 1);
   useOnReturn(load);
 
   const demos = sketches?.filter(s => s.kind === 'demo').length ?? 0;

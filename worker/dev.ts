@@ -59,7 +59,8 @@ const json = (status: number, body: object, headers: Record<string, string> = {}
   });
 
 export class HttpError extends Error {
-  constructor(public status: number, message: string) { super(message); }
+  /** `retryAfter`: seconds until it's worth asking again (GitHub's rate limit). */
+  constructor(public status: number, message: string, public retryAfter?: number) { super(message); }
 }
 
 // ---------- Login ----------
@@ -113,12 +114,40 @@ function base64(bytes: Uint8Array): string {
   return btoa(bin);
 }
 
+/** Throws if GitHub refused because of its rate limit, which also comes as a 403 and would look like a missing permission. */
+async function checkRateLimit(res: Response): Promise<void> {
+  if (res.status !== 403 && res.status !== 429) return;
+  const left = res.headers.get('x-ratelimit-remaining');
+  const after = Number(res.headers.get('retry-after'));
+  if (res.status !== 429 && left !== '0' && !after && !/rate limit/i.test(await res.clone().text())) return;
+  const reset = left === '0' ? Number(res.headers.get('x-ratelimit-reset')) - Date.now() / 1000 : 0;
+  const wait = Math.min(3600, Math.max(5, Math.ceil(after || reset || 60)));
+  throw new HttpError(503, `GitHub is limiting requests for now. Try again in ${wait > 90 ? `${Math.ceil(wait / 60)} minutes` : `${wait} seconds`}.`, wait);
+}
+
+/** A read from GitHub: gives up after 15 seconds, and asks once more if GitHub or the network failed. */
+async function readGitHub(url: string, init: RequestInit): Promise<Response> {
+  for (let attempt = 0; ; attempt++) {
+    try {
+      const res = await fetch(url, { ...init, signal: AbortSignal.timeout(15_000) });
+      if (res.status >= 500 && attempt === 0) continue;
+      await checkRateLimit(res);
+      return res;
+    } catch (err) {
+      if (err instanceof HttpError) throw err;
+      // A timeout has already cost 15 seconds; don't spend them twice.
+      if (attempt > 0 || (err instanceof Error && err.name === 'TimeoutError')) throw new HttpError(502, 'GitHub did not answer in time.');
+    }
+  }
+}
+
 export class GitHub {
   constructor(private env: Required<Pick<DevEnv, 'GITHUB_TOKEN' | 'GITHUB_REPO'>> & Pick<DevEnv, 'GITHUB_API'>) {}
 
   private async call(path: string, init: RequestInit & { raw?: boolean } = {}): Promise<Response> {
     const { raw, ...rest } = init;
-    const res = await fetch(`${this.env.GITHUB_API || 'https://api.github.com'}/repos/${this.env.GITHUB_REPO}${path}`, {
+    const ask = (init.method ?? 'GET') === 'GET' ? readGitHub : fetch;
+    const res = await ask(`${this.env.GITHUB_API || 'https://api.github.com'}/repos/${this.env.GITHUB_REPO}${path}`, {
       ...rest,
       headers: {
         Authorization: `Bearer ${this.env.GITHUB_TOKEN}`,
@@ -128,6 +157,7 @@ export class GitHub {
         ...(init.body ? { 'Content-Type': 'application/json' } : {}),
       },
     });
+    await checkRateLimit(res);
     if (!res.ok && res.status !== 404 && res.status !== 422) {
       // Only the status and GitHub's own message go back; request headers (the token) never do.
       const detail = ((await res.json().catch(() => ({}))) as { message?: string }).message ?? '';
@@ -139,7 +169,7 @@ export class GitHub {
 
   /** GET any API path from the root (e.g. /repos/o/r/issues) for the stats. Never throws on HTTP errors. */
   async get<T>(path: string): Promise<{ status: number; data: T | null }> {
-    const res = await fetch(`${this.env.GITHUB_API || 'https://api.github.com'}${path}`, {
+    const res = await readGitHub(`${this.env.GITHUB_API || 'https://api.github.com'}${path}`, {
       headers: {
         Authorization: `Bearer ${this.env.GITHUB_TOKEN}`,
         Accept: 'application/vnd.github+json',
@@ -153,7 +183,8 @@ export class GitHub {
 
   /** A REST call for the Issues tab. Throws a readable error on anything but success. */
   async rest<T>(method: string, path: string, body?: object): Promise<T> {
-    const res = await fetch(`${this.env.GITHUB_API || 'https://api.github.com'}${path}`, {
+    const ask = method === 'GET' ? readGitHub : fetch;
+    const res = await ask(`${this.env.GITHUB_API || 'https://api.github.com'}${path}`, {
       method,
       headers: {
         Authorization: `Bearer ${this.env.GITHUB_TOKEN}`,
@@ -165,6 +196,7 @@ export class GitHub {
       body: body ? JSON.stringify(body) : undefined,
     });
     if (res.ok) return (await res.json()) as T;
+    await checkRateLimit(res);
     const detail = ((await res.json().catch(() => ({}))) as { message?: string }).message ?? '';
     console.error(`GitHub ${method} ${path.split('?')[0]}: ${res.status} ${detail}`);
     const repo = path.split('/').slice(2, 4).join('/');
@@ -179,7 +211,8 @@ export class GitHub {
 
   /** One GraphQL query (e.g. many files in a single request; Workers on the free plan get 50 requests per call). */
   async graphql<T>(query: string, variables: object): Promise<T> {
-    const res = await fetch(`${this.env.GITHUB_API || 'https://api.github.com'}/graphql`, {
+    // Every query here only reads, so it's safe to ask twice.
+    const res = await readGitHub(`${this.env.GITHUB_API || 'https://api.github.com'}/graphql`, {
       method: 'POST',
       headers: {
         Authorization: `Bearer ${this.env.GITHUB_TOKEN}`,
@@ -188,7 +221,8 @@ export class GitHub {
       },
       body: JSON.stringify({ query, variables }),
     });
-    const body = (await res.json().catch(() => ({}))) as { data?: T; errors?: Array<{ message: string }>; message?: string };
+    const body = (await res.json().catch(() => ({}))) as { data?: T; errors?: Array<{ message: string; type?: string }>; message?: string };
+    if (body.errors?.some(e => e.type === 'RATE_LIMITED')) throw new HttpError(503, 'GitHub is limiting requests for now. Try again in a few minutes.', 60);
     if (!res.ok || body.errors?.length || !body.data) {
       const detail = body.errors?.[0]?.message ?? body.message ?? '';
       console.error(`GitHub GraphQL: ${res.status} ${detail}`);
@@ -957,10 +991,14 @@ export async function handleDev(request: Request, rawEnv: DevEnv, pathname: stri
     if (action === 'samples' && method === 'POST') return json(200, await saveSamples(request, gh));
     if (action === 'post' && method === 'POST') return json(200, await savePost(request, gh));
   } catch (err) {
-    if (err instanceof HttpError || err instanceof IssueError || err instanceof IdeaError || err instanceof FocusError || err instanceof MilestoneError) return json(err.status, { error: err.message });
+    if (err instanceof HttpError || err instanceof IssueError || err instanceof IdeaError || err instanceof FocusError || err instanceof MilestoneError) {
+      const retryAfter = err instanceof HttpError ? err.retryAfter : undefined;
+      return json(err.status, { error: err.message, retryAfter }, retryAfter ? { 'Retry-After': String(retryAfter) } : {});
+    }
     // Errors from content.ts are input problems with plain messages; anything else stays in the log.
     const message = err instanceof Error ? err.message : String(err);
     console.error('Dev dashboard:', message);
+    if (err instanceof Error && err.name === 'TimeoutError') return json(504, { error: 'GitHub did not answer in time.' });
     return json(400, { error: message.slice(0, 300) });
   }
   return json(404, { error: 'Not found' });

@@ -99,6 +99,15 @@ possible), with **Done** (closes it) and **Not today** (left out until midnight,
 **Pull before working locally.** The dashboard commits straight to GitHub, so run `git pull` before editing in this
 folder, or your next push will be rejected until you do.
 
+### How it loads GitHub data
+
+- A tab shows the last answer at once and replaces it when the new one arrives (`src/lib/devApi.ts`,
+  `src/components/dev/useLive.ts`). The slow ones are also kept in the browser (`localStorage`, `dev-last:`) for the next
+  visit, and removed on logout. They include private repository names, issue titles and idea titles.
+- When something fails for a moment, what's on screen stays and it's tried again by itself.
+- GitHub allows 30 searches a minute, shared by everything that uses the same token (dashboard, connector, phone). Past
+  that the Worker answers 503 with GitHub's waiting time (`checkRateLimit` in `worker/dev.ts`) instead of a permission error.
+
 ### Setup (once)
 
 The dashboard needs two **secrets**, plus two optional ones. They live only in Cloudflare: never put them in this repo, in `wrangler.jsonc`

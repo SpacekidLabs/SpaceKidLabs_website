@@ -10,7 +10,8 @@ import { analyse, encodeMp3, sketchWaveform } from '../lib/devAudio';
 import { PACKS, SAMPLES } from '../data/samples';
 import { POSTS } from '../posts';
 import type { Sketch } from '../data/sketches';
-import { api, postJson } from '../lib/devApi';
+import { api, clearLast, postJson } from '../lib/devApi';
+import { useRetry } from '../components/dev/useLive';
 import { OverviewTab } from '../components/dev/OverviewTab';
 import { IssuesTab } from '../components/dev/IssuesTab';
 import { ProjectsTab } from '../components/dev/ProjectsTab';
@@ -915,10 +916,10 @@ export function DevPage() {
   const [error, setError] = useState('');
   const { tab, sub, go } = useHashRoute();
 
-  const check = () =>
+  const check = useRetry(() =>
     api<{ loggedIn: boolean; configured: boolean }>('session')
-      .then(setSession)
-      .catch(e => setError(errorText(e)));
+      .then(s => { if (!s.loggedIn) clearLast(); setError(''); setSession(s); })
+      .catch(e => { setError(errorText(e)); throw e; }));
   useEffect(() => { check(); }, []);
 
   // N on any tab (outside a text field) jumps to the capture box.
@@ -937,6 +938,7 @@ export function DevPage() {
 
   async function logout() {
     await postJson('logout', {}).catch(() => {});
+    clearLast();
     setSession(s => s && { ...s, loggedIn: false });
   }
 

@@ -1,7 +1,8 @@
 import { useEffect, useRef, useState } from 'react';
 import { ArrowUpRight, Check, ChevronDown, ChevronRight, Repeat, SkipForward, X } from 'lucide-react';
 import { cn } from '../../lib/utils';
-import { api, postJson } from '../../lib/devApi';
+import { api, ApiError, keepAnswer, lastAnswer, postJson } from '../../lib/devApi';
+import { useLive, useRetry } from './useLive';
 import { KEEP_UP, useOnReturn } from './useOnReturn';
 import { button, errorText, ghostButton, input } from './ui';
 
@@ -21,14 +22,15 @@ interface MorningIssue extends OpenIssue { why: string }
 interface Morning { day: string; state: 'pending' | 'accepted' | 'dismissed' | null; note: string; picks: MorningIssue[] }
 interface Review { id: string; created: number; markdown: string }
 
+interface Today { pick: Pick[]; open: number }
+
 const dayKey = () => new Date().toLocaleDateString('en-CA');
 
 export function WeeklyReview() {
-  const [review, setReview] = useState<Review | null>(null);
   const [open, setOpen] = useState(false);
-  const load = () => { api<{ review: Review | null }>('review').then(r => setReview(r.review)).catch(() => {}); };
-  useEffect(load, []);
-  useOnReturn(load, KEEP_UP);
+  const [reload, setReload] = useState(0);
+  const review = useLive<{ review: Review | null }>('review', reload).data?.review;
+  useOnReturn(() => setReload(n => n + 1), KEEP_UP);
   if (!review) return null;
   const days = Math.floor((Date.now() - review.created) / 86_400_000);
   return (
@@ -123,23 +125,23 @@ function Suggestion({ morning, onDecide, busy }: { key?: string; morning: Mornin
 }
 
 export function TodayPanel({ onChange }: { onChange: () => void }) {
-  const [pick, setPick] = useState<Pick[] | null>(null);
+  const [pick, setPick] = useState<Pick[] | null>(() => lastAnswer<Today>(`today:${dayKey()}`)?.pick ?? null);
   const [morning, setMorning] = useState<Morning | null>(null);
-  const [open, setOpen] = useState(0);
+  const [open, setOpen] = useState(() => lastAnswer<Today>(`today:${dayKey()}`)?.open ?? 0);
   const [error, setError] = useState('');
   const [busy, setBusy] = useState('');
   // GitHub's search can still list an issue for a moment after it was closed.
   const closed = useRef<string[]>([]);
 
-  const load = () => Promise.all([
-    api<{ pick: Pick[]; open: number }>(`today?day=${dayKey()}&exclude=${encodeURIComponent(closed.current.slice(0, 50).join(','))}`)
-      .then(r => { setPick(r.pick); setOpen(r.open); setError(''); }).catch(e => setError(errorText(e))),
-    // Without a database there is just no suggestion.
-    api<Morning>(`morning?day=${dayKey()}`).then(setMorning).catch(() => setMorning(null)),
-  ]);
+  const load = useRetry(() => Promise.all([
+    api<Today>(`today?day=${dayKey()}&exclude=${encodeURIComponent(closed.current.slice(0, 50).join(','))}`)
+      .then(r => { setPick(r.pick); setOpen(r.open); setError(''); keepAnswer(`today:${dayKey()}`, r); }).catch(e => { setError(errorText(e)); throw e; }),
+    // Without a database there is just no suggestion; one already on screen stays.
+    api<Morning>(`morning?day=${dayKey()}`).then(setMorning).catch(e => { if (e instanceof ApiError && e.temporary) throw e; }),
+  ]));
   useEffect(() => { load(); }, []);
   // Claude may add drafts or close issues while this tab is open.
-  useOnReturn(load, KEEP_UP);
+  useOnReturn(() => load(), KEEP_UP);
 
   async function skip(p: Pick) {
     setBusy(key(p));

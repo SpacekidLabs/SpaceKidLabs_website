@@ -6,6 +6,7 @@ import { Link } from 'react-router-dom';
 import { ArrowUpRight, CircleCheck, CircleDot, Combine, FileText, Github, Lightbulb, Mic, Paperclip, Pencil, RotateCcw, Square, Trash2, X } from 'lucide-react';
 import { cn } from '../../lib/utils';
 import { api, postJson } from '../../lib/devApi';
+import { useLive } from './useLive';
 import { analyse, encodeMp3, sketchWaveform } from '../../lib/devAudio';
 import { useProjects } from './useProjects';
 import { Heatmap, NudgeStrip, useMomentum, useSound } from './Momentum';
@@ -30,6 +31,8 @@ type Status = 'inbox' | 'promoted' | 'binned';
 export type IssueStates = Record<string, { title: string; url: string; state: 'open' | 'closed'; stateReason: string | null }>;
 
 /** One linked issue: open (green), done (grey tick) or closed as not planned (struck out). Before GitHub answers, just the number. */
+const NO_STATES: IssueStates = {};
+
 function IssueChip({ issueRef, info }: { issueRef: string; info?: IssueStates[string]; key?: string }) {
   const [repo, n] = issueRef.split('#');
   const url = info?.url ?? `https://github.com/SpacekidLabs/${repo}/issues/${n}`;
@@ -486,14 +489,8 @@ export function LaunchpadTab({ onPost, onIssues, onShip, onMessages, onSamples, 
   const moveIdea = (id: string, project: string | null) =>
     postJson('idea-update', { id, project }).then(() => load()).catch(e => setError(errorText(e)));
   // Linked issues' open/closed state, fetched for the ideas on screen.
-  const [issueStates, setIssueStates] = useState<IssueStates>({});
   const refs = useMemo(() => [...new Set((data?.ideas ?? []).flatMap(i => i.issues))].sort().join(','), [data]);
-  useEffect(() => {
-    if (!refs) return;
-    let live = true;
-    api<{ issues: IssueStates }>(`issue-states?refs=${encodeURIComponent(refs)}`).then(r => live && setIssueStates(s => ({ ...s, ...r.issues }))).catch(() => {});
-    return () => { live = false; };
-  }, [refs, reload]);
+  const issueStates = useLive<{ issues: IssueStates }>(refs ? `issue-states?refs=${encodeURIComponent(refs)}` : null, reload).data?.issues ?? NO_STATES;
   const shown = data ? (tag ? data.ideas.filter(i => i.tags.includes(tag)) : data.ideas) : [];
   const knownTags = data?.tags.map(t => t.tag) ?? [];
 

@@ -1,7 +1,8 @@
 import { useEffect, useState, type FormEvent } from 'react';
 import { CircleCheck, CircleDot, Flag, Plus } from 'lucide-react';
 import { cn } from '../../lib/utils';
-import { api, postJson } from '../../lib/devApi';
+import { postJson } from '../../lib/devApi';
+import { useLive } from './useLive';
 import { errorText, ghostButton, input } from './ui';
 import { ago, Empty, ExtLink, Panel, Problem } from './RepoPanels';
 
@@ -17,18 +18,10 @@ export interface Milestone {
 interface MsIssue { number: number; title: string; state: 'open' | 'closed'; url: string; updated: string; labels: string[]; milestone: number | null }
 interface RepoRoadmap { milestones: Array<Milestone & { issues: MsIssue[] }>; unassigned: MsIssue[] }
 
-let overview: Promise<{ repos: Record<string, Milestone[]> }> | null = null;
-
 /** Open milestones of every project, loaded once per page and shared by the cards. */
 export function useMilestoneOverview(reload = 0) {
-  const [repos, setRepos] = useState<Record<string, Milestone[]> | null>(null);
-  const [error, setError] = useState('');
-  useEffect(() => {
-    if (reload || !overview) overview = api('milestones');
-    let live = true;
-    overview.then(r => { if (live) { setRepos(r.repos); setError(''); } }).catch(e => { overview = null; if (live) setError(errorText(e)); });
-    return () => { live = false; };
-  }, [reload]);
+  const { data, error } = useLive<{ repos: Record<string, Milestone[]> }>('milestones', reload);
+  const repos = data?.repos ?? null;
   return { repos, error };
 }
 
@@ -84,22 +77,18 @@ function IssueLine({ i, milestones, onMove }: { i: MsIssue; milestones?: Milesto
 
 /** The project page's roadmap: open milestones with their issues, issues without one, and a form for a new one. `refresh` going up reloads it quietly. */
 export function RoadmapPanel({ repo, repoUrl, refresh = 0, onChanged }: { repo: string; repoUrl: string; refresh?: number; onChanged?: () => void }) {
-  const [data, setData] = useState<RepoRoadmap | null>(null);
-  const [error, setError] = useState('');
   const [reload, setReload] = useState(0);
+  const { data, error: loadError } = useLive<RepoRoadmap>(`milestones?repo=${encodeURIComponent(repo)}`, reload + refresh);
+  const [saveError, setError] = useState('');
+  const error = saveError || loadError;
   const [showClosed, setShowClosed] = useState(false);
   const [title, setTitle] = useState('');
   const [due, setDue] = useState('');
   const [busy, setBusy] = useState(false);
 
-  useEffect(() => { setData(null); setError(''); }, [repo]);
-  useEffect(() => {
-    let live = true;
-    api<RepoRoadmap>(`milestones?repo=${encodeURIComponent(repo)}`).then(r => { if (live) { setData(r); setError(''); } }).catch(e => live && setError(errorText(e)));
-    return () => { live = false; };
-  }, [repo, reload, refresh]);
+  useEffect(() => { setError(''); }, [repo]);
 
-  const changed = () => { setReload(n => n + 1); onChanged?.(); };
+  const changed = () => { setError(''); setReload(n => n + 1); onChanged?.(); };
   const move = (issue: number, to: number | null) =>
     postJson('milestone-assign', { repo, issues: [issue], milestone: to }).then(changed).catch(e => setError(errorText(e)));
   const create = (e: FormEvent) => {

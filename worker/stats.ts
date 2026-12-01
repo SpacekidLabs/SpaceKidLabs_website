@@ -57,7 +57,8 @@ export async function projects(get: Get, owner: string) {
   // /user/repos lists private repositories too, if the token includes them; the public list is the fallback.
   let list = await get<GhRepoListItem[]>('/user/repos?affiliation=owner&sort=pushed&per_page=100');
   let limited = false;
-  if (!list.data) {
+  // Only when the token may not list them. When GitHub itself fails, that isn't an answer: private ones would go missing.
+  if (!list.data && [401, 403, 404].includes(list.status)) {
     list = await get<GhRepoListItem[]>(`/users/${owner}/repos?sort=pushed&per_page=100`);
     limited = true;
   }

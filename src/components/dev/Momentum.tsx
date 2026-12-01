@@ -2,7 +2,8 @@ import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } fro
 import { AlertTriangle, ArrowUpRight, Flame, Volume2, VolumeX } from 'lucide-react';
 import { KEEP_UP, useOnReturn } from './useOnReturn';
 import { cn } from '../../lib/utils';
-import { api } from '../../lib/devApi';
+import { api, keepAnswer, lastAnswer } from '../../lib/devApi';
+import { useRetry } from './useLive';
 import { SAMPLES } from '../../data/samples';
 
 /**
@@ -102,26 +103,30 @@ export function useSound() {
  * `onStreak` fires with the new streak length (for the sound and the cheer).
  */
 export function useMomentum(onStreak: (streak: number) => void) {
-  const [data, setData] = useState<MomentumData | null>(null);
+  const [data, setData] = useState<MomentumData | null>(() => lastAnswer<MomentumData>('momentum'));
   const [error, setError] = useState('');
   const todayBefore = useRef<number | null>(null);
   const cb = useRef(onStreak);
   cb.current = onStreak;
 
-  const complete = useRef(false);
+  // Only complete numbers are kept, so the ones shown first are.
+  const complete = useRef(Boolean(data));
 
-  const reload = useCallback(() => api<MomentumData>('momentum').then(d => {
+  const ask = useCallback(() => api<MomentumData>('momentum').then(d => {
     // Part of it failed (GitHub down, say): keep the complete numbers already on screen rather than show fewer.
-    if (d.errors.length && complete.current) { setError(d.errors.join(' · ')); return; }
+    if (d.errors.length && complete.current) throw new Error(d.errors.join(' · '));
     complete.current = !d.errors.length;
-    setData(d); setError('');
+    setData(d); setError(d.errors.join(' · '));
+    if (complete.current) keepAnswer('momentum', d);
     const s = stats(d.events);
     if (todayBefore.current === 0 && s.today > 0) cb.current(s.streak);
     todayBefore.current = s.today;
-  }).catch(e => setError(e instanceof Error ? e.message : String(e))), []);
+    if (d.errors.length) throw new Error(d.errors.join(' · '));
+  }).catch(e => { setError(e instanceof Error ? e.message : String(e)); throw e; }), []);
+  const reload = useRetry(ask);
 
   useEffect(() => { reload(); }, [reload]);
-  useOnReturn(reload, KEEP_UP);
+  useOnReturn(() => reload(), KEEP_UP);
   return { data, error, reload, stats: useMemo(() => (data ? stats(data.events) : null), [data]) };
 }
 

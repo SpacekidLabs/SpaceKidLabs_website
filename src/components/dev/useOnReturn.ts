@@ -1,7 +1,7 @@
 import { useEffect, useRef } from 'react';
 
-/** Coming back fires both `visibilitychange` and `focus`; one reload is enough. */
-const MIN_GAP = 5_000;
+/** Coming back fires both `visibilitychange` and `focus`; one reload is enough. Not shorter: GitHub allows 30 searches a minute. */
+const MIN_GAP = 15_000;
 /** For a panel that should keep up while it stays on screen (the Launchpad next to a Claude window). */
 export const KEEP_UP = 2 * 60_000;
 
