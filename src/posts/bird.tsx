@@ -13,7 +13,7 @@ export const meta: PostMeta = {
   tags: ["SYNTHESIS", "PHYSICAL MODELING", "WAVEGUIDE", "RESONANCE", "MICROTONAL", "TOOLS"],
   index: 31,
   accentColor: "#d71aff",
-  description: "How BIRD 0.4.0 makes sound: eight exciters, two coupled bodies, and partials that can move to an MTS-ESP scale.",
+  description: "How BIRD 0.5.0 makes sound: eight exciters, two coupled bodies, and partials that can move to an MTS-ESP scale.",
 };
 
 const DEMOS = [
@@ -26,7 +26,7 @@ export default function Post() {
   return (
     <div className="space-y-5 text-zinc-300 font-sans font-light leading-relaxed">
       <p>
-        BIRD is a free synthesizer plugin for macOS (VST3 and CLAP) that feeds an exciter, such as a pluck, a bow or a burst of grains, into two resonating bodies that are coupled to each other. The exciter supplies the energy and the bodies decide most of the pitch and timbre, as in other physical modelling instruments. Version 0.4.0 is out, and <TextLink to="/tools/bird">its page</TextLink> has the download and the install steps. This post is about how it works.
+        BIRD is a free synthesizer plugin for macOS (VST3 and CLAP) that feeds an exciter, such as a pluck, a bow or a burst of grains, into two resonating bodies that are coupled to each other. The exciter supplies the energy and the bodies decide most of the pitch and timbre, as in other physical modelling instruments. Version 0.5.0 is out, and <TextLink to="/tools/bird">its page</TextLink> has the download and the install steps. This post is about how it works.
       </p>
 
       <figure className="space-y-3">
@@ -39,7 +39,7 @@ export default function Post() {
           ))}
         </ul>
         <figcaption className="text-xs text-zinc-500">
-          Three factory sounds, rendered from the 0.4.0 engine: C4 at velocity 0.8, held for 5 of the 7 seconds. Each clip
+          Three factory sounds, rendered from the 0.5.0 engine: C4 at velocity 0.8, held for 5 of the 7 seconds. Each clip
           is set to peak near −1.7 dBFS, so start with the volume down.
         </figcaption>
       </figure>
@@ -47,7 +47,7 @@ export default function Post() {
       <h3 className="text-white font-display font-medium text-lg pt-2">The exciter</h3>
 
       <p>
-        There are eight exciters: Pluck, Bow, Blow, Hit, FM, Grains, Dust and Reed. Pluck and Hit are short. Bow, Blow and Reed keep driving the body for as long as the note is held. Grains and Dust are streams of small events, windowed bursts for Grains and random impulses for Dust, with a density from 0.5 to 80 Hz. The Energy control sets how much excitation continues after the attack for the exciters that don't sustain by themselves.
+        There are eight exciters: Pluck, Bow, Blow, Hit, FM, Grains, Dust and Reed. Pluck and Hit are short. Bow, Blow and Reed keep driving the body for as long as the note is held. Grains and Dust are streams of small events, windowed bursts for Grains and random impulses for Dust, with a density from 0.5 to 80 Hz. The Energy control sets how much excitation continues after the attack. Bow, Blow and Reed listen to both bodies: a bow sticks to the moving body and slips, an air jet answers half a period later, and a reed shuts under pressure. How strongly they react depends on the material, and Energy, velocity and pressure change their tone.
       </p>
 
       <p>
@@ -57,17 +57,17 @@ export default function Post() {
       <h3 className="text-white font-display font-medium text-lg pt-2">The bodies</h3>
 
       <p>
-        String and Tube are waveguides: a delay line whose length sets the pitch, with a low-pass filter and an all-pass filter in the loop. The low-pass makes high partials die away sooner. The all-pass delays frequencies by different amounts (dispersion), which moves the partials away from whole multiples of the fundamental. Both filters add phase of their own, which would pull the note out of tune, so the delay length is calculated to bring the phase around the whole loop to exactly one cycle at the fundamental.
+        String and Tube are waveguides: a delay line whose length sets the pitch, with a low-pass filter and an all-pass filter in the loop. The low-pass makes high partials die away sooner. The all-pass delays frequencies by different amounts (dispersion), which moves the partials away from whole multiples of the fundamental. The tube also inverts the wave on each trip, which leaves the odd harmonics of a pipe closed at one end. Both filters add phase of their own, which would pull the note out of tune, so the delay length is calculated to bring the phase around the whole loop to exactly one cycle at the fundamental.
       </p>
 
       <p>
-        Plate, Membrane, Bell and Crystal are banks of twelve resonators, each with its own frequency and decay. They differ mainly in the frequency ratios of those twelve modes. The first four are:
+        Plate, Membrane, Bell and Crystal are banks of resonators, each with its own frequency and decay: 32 for Plate and Membrane, 24 for Bell and twelve for Crystal. They differ in the frequency ratios of those modes and in how fast the high ones die away. A struck membrane also starts up to two semitones high and drops to its pitch. The first four ratios are:
       </p>
 
       <ul className="list-disc pl-6 space-y-1.5 text-zinc-400 marker:text-[var(--post-accent)]/60">
-        <li><span className="text-zinc-200">Plate:</span> 1, 1.47, 2.09, 2.56</li>
+        <li><span className="text-zinc-200">Plate:</span> 1, 1.47, 2.25, 3.35</li>
         <li><span className="text-zinc-200">Membrane:</span> 1, 1.59, 2.14, 2.30</li>
-        <li><span className="text-zinc-200">Bell:</span> 1, 2.00, 2.41, 3.02</li>
+        <li><span className="text-zinc-200">Bell:</span> 1, 2.00, 2.01, 2.41 (the upper modes mostly come in close pairs, which beat)</li>
         <li><span className="text-zinc-200">Crystal:</span> 1, 1.414, 1.732, 2.236 (the square roots of 1, 2, 3 and 5)</li>
       </ul>
 
@@ -101,7 +101,7 @@ export default function Post() {
       </ul>
 
       <p>
-        Everything else is on the Advanced page. There are 70 automatable parameters, and eight modulation routes per voice, each with a choice of nine sources and fifteen destinations. There are twelve voices and twelve factory sounds. Dice makes a random sound within set ranges, with locks for the exciter, bodies, motion and output.
+        Everything else is on the Advanced page. There are 70 automatable parameters, and eight modulation routes per voice, each with a choice of nine sources and fifteen destinations. There are twelve voices and 21 factory sounds: textures, struck and plucked sounds, and three for microtonal tunings. Dice makes a random sound within set ranges, with locks for the exciter, bodies, motion and output.
       </p>
 
       <p>
@@ -121,15 +121,15 @@ export default function Post() {
       <h3 className="text-white font-display font-medium text-lg pt-2">Levels and limits</h3>
 
       <p>
-        The factory sounds are matched to about −14 LUFS for single notes at velocity 0.8, averaged over three octaves. A peak limiter starts working at −6 dBFS and holds the output below −1 dBFS, with a release of 0.2 s. Chords can drive it hard: of the four-note chords I measured, the loudest would have peaked at +7.3 dBFS without it (Dust Cathedral). Turn Level down if you don't want it to act. Dust is quieter than the other exciters because its impulses are sparse.
+        The factory sounds are matched to about −14 LUFS for single notes at velocity 0.8, averaged over three octaves. A peak limiter starts working at −3 dBFS and holds the output below −1 dBFS, with a release of 0.2 s. It hears 1.5 ms ahead, so that it can turn down smoothly before a peak arrives. BIRD reports that delay to the host as latency. Chords can drive it hard: of the four-note chords I measured, the loudest would have peaked at +7.7 dBFS without it (Bright Wire). Turn Level down if you don't want it to act. Dust is quieter than the other exciters because its impulses are sparse.
       </p>
 
       <p>
-        Projects made with 0.3.1 load with their settings, but they sound different, and some change a lot in level. Turn the volume down before opening one.
+        Projects made with 0.4.0 or 0.3.1 load with their settings, but they sound different and can change in level, those from 0.3.1 by a lot. Turn the volume down before opening one.
       </p>
 
       <p>
-        Strike or sustain does less on Bow, Blow and Reed, because Energy doesn't affect them. The FM and wavefolding stages aren't fully band-limited, so high notes with a lot of either can alias. The formant and output filters are shared by all voices and follow the average of their modulation. There is no Audio Unit, so it doesn't load in Logic Pro or GarageBand, and there is no MPE or tempo sync. I tested 0.3.1 in Ableton Live as a VST3, and played a build of the 0.4.0 code there briefly. The CLAP has passed an automated check but hasn't been tried in a host.
+        Low Membrane notes with Bow, Blow or Reed, a short decay and low Energy can be flat and very quiet. The FM and wavefolding stages aren't fully band-limited, so high notes with a lot of either can alias. The formant and output filters are shared by all voices and follow the average of their modulation. There is no Audio Unit, so it doesn't load in Logic Pro or GarageBand, and there is no MPE or tempo sync. I tested 0.3.1 in Ableton Live as a VST3, and played a build of the 0.4.0 code there briefly. 0.5.0 hasn't been tried in a DAW yet. The CLAP has passed an automated check but hasn't been tried in a host.
       </p>
 
       <h3 className="text-white font-display font-medium text-lg pt-2">Sources</h3>

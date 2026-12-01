@@ -99,10 +99,10 @@ export const TOOLS: Tool[] = [
     tags: ['VST3', 'CLAP', 'macOS', 'Microtonal'],
     hook: 'Strike, bow or blow two bodies that answer each other.',
     description: "BIRD excites two coupled bodies and lets them ring into each other. There are eight exciters, from plucks and bows to grains and dust, and six bodies: string, tube, plate, membrane, bell and crystal. Three macros shape most of the sound: Strike or sustain goes from a short hit to a held note, Material goes through all six bodies, and Movement sets how much the sound changes by itself. Every other control is on the Advanced page.",
-    features: ['Two bodies in parallel, in series or in feedback', 'Morphing between neighbouring bodies and exciters', 'Eight modulation routes per voice', 'MTS-ESP tuning, and partials that snap to the scale', 'Dice with lockable sections, and a way back', 'Twelve factory sounds, and your own saved as files'],
-    release: { version: '0.4.0', date: '2026-12-01', url: 'https://github.com/SpacekidLabs/bird-synth/releases/tag/v0.4.0' },
+    features: ['Two bodies in parallel, in series or in feedback', 'Morphing between neighbouring bodies and exciters', 'Eight modulation routes per voice', 'MTS-ESP tuning, and partials that snap to the scale', 'Dice with lockable sections, and a way back', '21 factory sounds, and your own saved as files'],
+    release: { version: '0.5.0', date: '2026-12-01', url: 'https://github.com/SpacekidLabs/bird-synth/releases/tag/v0.5.0' },
     download: {
-      url: 'https://github.com/SpacekidLabs/bird-synth/releases/download/v0.4.0/BIRD-0.4.0-universal.pkg',
+      url: 'https://github.com/SpacekidLabs/bird-synth/releases/download/v0.5.0/BIRD-0.5.0-universal.pkg',
       label: 'Download for macOS · 8 MB',
       requirements: ['macOS 11 Big Sur or later, Apple Silicon or Intel', 'A DAW that hosts VST3 or CLAP instruments', "No Audio Unit, so it won't load in Logic Pro or GarageBand"],
       install: [
