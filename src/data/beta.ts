@@ -113,7 +113,7 @@ export const BETA_TOOLS: BetaTool[] = [
       { id: 's-start', text: 'Squigs.exe starts with no black console window behind it', hint: 'SmartScreen may say "Windows protected your PC": press More info, then Run anyway.' },
       { id: 's-audio', text: 'Sound comes out of your normal speakers or audio interface' },
       { id: 's-draw', text: 'Drawing modules and cables works with a mouse, and with a pen or touchscreen if you have one' },
-      { id: 's-files', text: 'Saving a board and opening it again works' },
+      { id: 's-files', text: 'Saving a board and opening it again works', hint: "Known: speech modules don't speak on Windows yet. No need to report it." },
       { id: 's-window', text: 'Resizing, maximising and closing the window work' },
     ],
   },
