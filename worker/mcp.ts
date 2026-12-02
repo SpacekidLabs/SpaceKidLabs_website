@@ -25,6 +25,10 @@ import { closeIssues, ensureLabels, focusLabels, FocusError, latestReview, saveR
 import { POST_TYPES } from '../src/lib/postTypes';
 import { morningData, suggestToday } from './morning';
 import { DriveError, listReleases } from './drive';
+import { DRAFT_GROUPS, listDraftVideos, startDraftUpload } from './videodrafts';
+import {
+  closeVideoIssue, commentVideoIssue, createVideoIssue, getVideoIssue, LINK_KINDS, listVideoIssues, openIssuesByDraft, updateVideoIssue, VIDEO_LABELS, VideoIssueError,
+} from './videoissues';
 import {
   allLinks, channelNumbers, linkVideo, listComments, listVideos, publishVideo, startThumbnail, startUpload, updateVideo, uploadStatus, videoStats,
   weeklyNumbers, YouTubeError,
@@ -53,7 +57,7 @@ async function run(fn: () => Promise<unknown>): Promise<Result> {
   } catch (err) {
     const known = err instanceof HttpError || err instanceof IssueError || err instanceof IdeaError || err instanceof DriveError
       || err instanceof MessageError || err instanceof ShipError || err instanceof FocusError || err instanceof MilestoneError || err instanceof YouTubeError || err instanceof InstagramError
-      || err instanceof DecisionError || err instanceof PromoError;
+      || err instanceof DecisionError || err instanceof PromoError || err instanceof VideoIssueError;
     const message = err instanceof Error ? err.message : String(err);
     if (!known) console.error('MCP tool:', message);
     return { content: [{ type: 'text', text: message.slice(0, 500) }], isError: true };
@@ -104,7 +108,10 @@ export function buildServer(rawEnv: DevEnv): McpServer {
         'Project decisions: before releasing, publishing, promoting or changing a project or its page, call list_decisions for that ' +
         'project (it includes the rules for every project) and follow them. When the user decides a lasting rule in chat, offer to ' +
         'save it with save_decision, and save it only after they agree to the wording. ' +
-        'Promo for a release (Story, Reel, carousel): use make_promo_set and publish_promo_set, so the set is approved once.',
+        'Promo for a release (Story, Reel, carousel): use make_promo_set and publish_promo_set, so the set is approved once. ' +
+        'Video and promo work (draft videos, edits, Reels, Stories, thumbnails) has its own issue tracker, numbered V-1, V-2…: use ' +
+        'list_video_issues, create_video_issue, update_video_issue, comment_on_video_issue and close_video_issue for it, never the GitHub ' +
+        'issue tools, and never mix the two (a V- number is not a GitHub issue). Draft videos are on Drive: list_draft_videos, start_draft_video_upload.',
     },
   );
 
@@ -162,7 +169,7 @@ export function buildServer(rawEnv: DevEnv): McpServer {
 
   server.registerTool('create_issue', {
     title: 'Create an issue',
-    description: 'Opens a new issue in a project. Labels that don\'t exist yet are created. Set size and priority when you can tell (they become the labels size:<size> and now/later, the same in every project).',
+    description: 'Opens a new GitHub (dev) issue in a project. For video or promo work use create_video_issue instead. Labels that don\'t exist yet are created. Set size and priority when you can tell (they become the labels size:<size> and now/later, the same in every project).',
     inputSchema: {
       repo: z.string(),
       title: z.string().min(1).max(256),
@@ -1449,6 +1456,126 @@ export function buildServer(rawEnv: DevEnv): McpServer {
     inputSchema: { markdown: z.string().min(1).max(20_000) },
     annotations: WRITE,
   }, ({ markdown }) => run(async () => ({ ...(await saveReview(env, markdown)), shown: `${SITE}/dev#launchpad` })));
+
+  // ---------- Draft videos and video/promo issues (V-1…), apart from the GitHub issues ----------
+
+  const VLINK = z.object({
+    kind: z.enum(LINK_KINDS).describe('draft: a draft video (Drive file id from list_draft_videos); promo_set: get_promo_set id; youtube: video id or link; ' +
+      'instagram: media id; ig_draft: list_ig_drafts id; url: any https link'),
+    id: z.string().describe('The id (or the https link for url)'),
+    label: z.string().max(200).optional().describe('What to call it, e.g. the file name or video title'),
+  });
+  const VNUM = z.union([z.string(), z.number()]).describe('The video issue, e.g. "V-3" or 3');
+
+  server.registerTool('list_draft_videos', {
+    title: 'List draft videos',
+    description: 'Draft videos (showcase takes, edits, Reels, Stories) in the private Drive folder "SpaceKidLabs draft videos", grouped by subfolder, ' +
+      'newest first, with the open video issues linked to each. The user watches them on /dev → Video drafts.',
+    inputSchema: { group: z.string().optional().describe(`Only this subfolder, e.g. ${DRAFT_GROUPS.join(', ')}`) },
+    annotations: READ,
+  }, ({ group }) => run(async () => {
+    const [list, issues] = await Promise.all([listDraftVideos(env), openIssuesByDraft(env)]);
+    return {
+      folder: list.folderUrl, groups: list.groups,
+      drafts: list.drafts.filter(d => group === undefined || d.group.toLowerCase() === group.toLowerCase()).map(d => ({
+        id: d.id, name: d.name, group: d.group || undefined, seconds: d.durationMs ? Math.round(d.durationMs / 100) / 10 : undefined,
+        size: `${Math.round(d.size / 1e5) / 10} MB`, width: d.width ?? undefined, height: d.height ?? undefined, modified: d.modified,
+        openIssues: issues[d.id], watch: `${SITE}/dev#videos/draft:${d.id}`,
+      })),
+    };
+  }));
+
+  server.registerTool('start_draft_video_upload', {
+    title: 'Upload a draft video',
+    description: 'Opens an upload of one video into the private draft videos folder on Drive (or a group subfolder in it, made if missing), for Claude Code ' +
+      'to send from the Mac with curl: curl -T <file> -H "Content-Type: <type>" "<uploadUrl>". Only after the user said yes to uploading that file. ' +
+      'The link is a secret: never show, log or save it. Then list_draft_videos shows it (Drive may take a minute to make the preview).',
+    inputSchema: {
+      name: z.string().min(1).max(200).describe('File name on Drive'), size: z.number().int().positive().describe('Bytes'),
+      type: z.string().optional().describe('video/mp4 (default) or video/quicktime'),
+      group: z.string().max(40).optional().describe(`Subfolder: ${DRAFT_GROUPS.join(', ')}, or another short name`),
+    },
+    annotations: WRITE,
+  }, input => run(async () => ({ ...(await startDraftUpload(env, input)), how: 'curl -T <file> -H "Content-Type: <type>" "<uploadUrl>"; the link is a secret.' })));
+
+  const shortVissue = (i: Awaited<ReturnType<typeof createVideoIssue>>) => ({
+    ref: i.ref, title: i.title, state: i.state, reason: i.reason ?? undefined, labels: i.labels, links: i.links.length ? i.links : undefined,
+    comments: i.comments || undefined, updated: new Date(i.updated).toISOString(), url: `${SITE}/dev#videos/${i.ref}`,
+  });
+
+  server.registerTool('list_video_issues', {
+    title: 'List video/promo issues',
+    description: 'The video and promo issue tracker (V-1, V-2…), separate from GitHub issues. Most recently changed first.',
+    inputSchema: {
+      state: z.enum(['open', 'closed', 'all']).optional().describe('Default open'),
+      label: z.string().optional().describe(`e.g. ${VIDEO_LABELS.join(', ')}`),
+      draft: z.string().optional().describe('Only issues linked to this draft video (Drive file id)'),
+    },
+    annotations: READ,
+  }, input => run(async () => {
+    const r = await listVideoIssues(env, input);
+    return { counts: r.counts, labels: r.labels, issues: r.issues.map(shortVissue) };
+  }));
+
+  server.registerTool('get_video_issue', {
+    title: 'Read a video/promo issue',
+    description: 'One video/promo issue (V-…) with its text, links and comments.',
+    inputSchema: { number: VNUM },
+    annotations: READ,
+  }, ({ number }) => run(async () => {
+    const r = await getVideoIssue(env, number);
+    return { ...shortVissue(r.issue), body: r.issue.body, links: r.issue.links, created: new Date(r.issue.created).toISOString(),
+      comments: r.comments.map(c => ({ by: c.source === 'dev' ? 'owner (/dev)' : 'Claude (chat)', at: new Date(c.created).toISOString(), body: c.body })) };
+  }));
+
+  server.registerTool('create_video_issue', {
+    title: 'Create a video/promo issue',
+    description: 'Opens a video/promo issue (numbered V-…), for work on videos, edits, Reels, Stories, thumbnails or promo. Never a GitHub issue. ' +
+      'Link the draft video it is about when there is one (kind "draft", id from list_draft_videos).',
+    inputSchema: {
+      title: z.string().min(1).max(200), body: z.string().max(20_000).optional().describe('Markdown'),
+      labels: z.array(z.string()).max(8).optional().describe(`Suggested: ${VIDEO_LABELS.join(', ')}`),
+      links: z.array(VLINK).max(20).optional(),
+    },
+    annotations: WRITE,
+  }, input => run(async () => shortVissue(await createVideoIssue(env, { ...input, source: 'chat' }))));
+
+  server.registerTool('update_video_issue', {
+    title: 'Change a video/promo issue',
+    description: 'Edits a video/promo issue: title, text, labels (replaces them), links (add_links / remove_links), or reopens it with state "open". ' +
+      'To close one, use close_video_issue.',
+    inputSchema: {
+      number: VNUM, title: z.string().min(1).max(200).optional(), body: z.string().max(20_000).optional(),
+      labels: z.array(z.string()).max(8).optional(), add_links: z.array(VLINK).max(20).optional(),
+      remove_links: z.array(z.object({ kind: z.enum(LINK_KINDS), id: z.string() })).optional(), state: z.enum(['open']).optional().describe('Reopen'),
+    },
+    annotations: { ...WRITE, idempotentHint: true },
+  }, ({ add_links, remove_links, ...input }) => run(async () => shortVissue(await updateVideoIssue(env, {
+    ...input, ...(add_links && { addLinks: add_links }), ...(remove_links && { removeLinks: remove_links }),
+  }))));
+
+  server.registerTool('comment_on_video_issue', {
+    title: 'Comment on a video/promo issue',
+    description: 'Adds a note to a video/promo issue (V-…), shown on /dev as from Claude.',
+    inputSchema: { number: VNUM, body: z.string().min(1).max(20_000).describe('Markdown') },
+    annotations: WRITE,
+  }, input => run(async () => {
+    const c = await commentVideoIssue(env, { ...input, source: 'chat' });
+    return { ref: `V-${c.number}`, comment: c.id };
+  }));
+
+  server.registerTool('close_video_issue', {
+    title: 'Close a video/promo issue',
+    description: 'Closes a video/promo issue (V-…), as done or as not planned, with an optional closing comment. Reopen with update_video_issue.',
+    inputSchema: {
+      number: VNUM, reason: z.enum(['completed', 'not_planned']).optional().describe('Default completed'),
+      comment: z.string().max(20_000).optional(),
+    },
+    annotations: { ...WRITE, idempotentHint: true },
+  }, input => run(async () => {
+    const r = await closeVideoIssue(env, { ...input, source: 'chat' });
+    return shortVissue(r.issue);
+  }));
 
   return server;
 }

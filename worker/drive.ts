@@ -22,7 +22,7 @@ const DRIVE: Service = {
   id: 'drive', name: 'Google Drive', scopes: ['https://www.googleapis.com/auth/drive'],
   callback: '/api/dev/google-callback', where: '/dev → Samples',
 };
-const API = 'https://www.googleapis.com/drive/v3';
+export const API = 'https://www.googleapis.com/drive/v3';
 
 export const connectUrl = (env: DriveEnv, origin: string) => googleConnect(env, DRIVE, origin);
 export const driveStatus = (env: DriveEnv) => connection(env, DRIVE);
@@ -39,8 +39,10 @@ export async function callback(env: DriveEnv, url: URL): Promise<Response> {
 // ---------- Calls ----------
 
 const accessToken = (env: DriveEnv) => googleToken(env, DRIVE);
+/** The Drive access token, for streaming a file with the browser's Range header (worker/videodrafts.ts). */
+export const driveToken = accessToken;
 
-async function call<T>(env: DriveEnv, path: string, init: RequestInit = {}): Promise<T> {
+export async function call<T>(env: DriveEnv, path: string, init: RequestInit = {}): Promise<T> {
   const res = await fetch(googleUrl(env, path.startsWith('https://') ? path : `${API}${path}`), {
     ...init, headers: { Authorization: `Bearer ${await accessToken(env)}`, ...(init.headers ?? {}) },
   });
@@ -66,7 +68,7 @@ export interface DriveFile {
   path: string;
 }
 
-const FOLDER = 'application/vnd.google-apps.folder';
+export const FOLDER = 'application/vnd.google-apps.folder';
 
 /**
  * Every file in a folder and its subfolders. Lists one level at a time, with up to 40 folders per query, so even a

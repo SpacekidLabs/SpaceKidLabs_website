@@ -42,6 +42,8 @@ import {
 import { createDraft, dropDraft, fileState, getDraft, listDrafts as igDrafts, publishDraft, unschedule, updateDraft } from './igdrafts';
 import { deleteMessage, listMessages, markMessage, MessageError } from './messages';
 import { dropFromSet, listRecipes, listSets, PromoError, publishSet, saveRecipe } from './promosets';
+import { draftThumbnail, getDraftVideo, listDraftVideos, startDraftUpload, streamDraft, trashDraft } from './videodrafts';
+import { commentVideoIssue, createVideoIssue, getVideoIssue, listVideoIssues, openIssuesByDraft, updateVideoIssue, VideoIssueError } from './videoissues';
 import { decisionsByRepo, DecisionError, listDecisions, replaceDecision, retireDecision, saveDecision } from './decisions';
 import { releaseNotes, releases, setChannels, ShipError, tickPromo } from './ship';
 import { addIdea, deleteIdea, getIdea, IdeaError, ideaFileResponse, issueLinks, linkIssue, listIdeas, mergeIdeas, readIdeaFile, updateIdea, type IdeasEnv } from './ideas';
@@ -911,6 +913,41 @@ export async function handleDev(request: Request, rawEnv: DevEnv, pathname: stri
       if (err instanceof DecisionError || err instanceof IdeaError) return json(err.status, { error: err.message });
       console.error('Decisions:', err instanceof Error ? err.message : String(err));
       return json(500, { error: 'Decisions failed. See the Worker logs.' });
+    }
+    return json(404, { error: 'Not found' });
+  }
+
+  // Draft videos on Drive and video/promo issues (V-1…): only D1 and Drive, never GitHub, and apart from dev issues.
+  if (action.startsWith('vdraft') || action.startsWith('vissue')) {
+    const url = new URL(request.url);
+    try {
+      if (method === 'GET') {
+        if (action === 'vdraft-list') {
+          const [list, issues] = await Promise.all([listDraftVideos(env), openIssuesByDraft(env)]);
+          return json(200, { ...list, issues });
+        }
+        if (action === 'vdraft') return json(200, { draft: await getDraftVideo(env, url.searchParams.get('id')) });
+        if (action === 'vdraft-file') return await streamDraft(env, url.searchParams.get('id'), request);
+        if (action === 'vdraft-thumb') return await draftThumbnail(env, url.searchParams.get('id'));
+        if (action === 'vissues') {
+          return json(200, await listVideoIssues(env, { state: url.searchParams.get('state'), label: url.searchParams.get('label'), draft: url.searchParams.get('draft') }));
+        }
+        if (action === 'vissue') return json(200, await getVideoIssue(env, url.searchParams.get('number')));
+      }
+      if (method === 'POST') {
+        const input = (await request.json().catch(() => ({}))) as Record<string, unknown>;
+        if (action === 'vdraft-upload') return json(200, await startDraftUpload(env, input, siteOrigin(env, url)));
+        if (action === 'vdraft-trash') return json(200, await trashDraft(env, input.id));
+        if (action === 'vissue-save') {
+          const { number, ...rest } = input;
+          return json(200, { issue: number === undefined || number === null ? await createVideoIssue(env, { ...rest, source: 'dev' }) : await updateVideoIssue(env, input) });
+        }
+        if (action === 'vissue-comment') return json(200, { comment: await commentVideoIssue(env, { ...input, source: 'dev' }) });
+      }
+    } catch (err) {
+      if (err instanceof VideoIssueError || err instanceof DriveError || err instanceof IdeaError) return json(err.status, { error: err.message });
+      console.error('Video drafts:', err instanceof Error ? err.message : String(err));
+      return json(500, { error: 'Video drafts failed. See the Worker logs.' });
     }
     return json(404, { error: 'Not found' });
   }

@@ -1,0 +1,542 @@
+import { useEffect, useRef, useState, type FormEvent } from 'react';
+import { CheckCircle2, CircleDot, CircleSlash, ExternalLink, Film, MessageSquare, Play, Plus, RefreshCw, Trash2, Upload, X } from 'lucide-react';
+import { cn } from '../../lib/utils';
+import { api, postJson } from '../../lib/devApi';
+import { button, errorText, Field, ghostButton, input } from './ui';
+import { ago } from './RepoPanels';
+
+/**
+ * Video drafts: draft videos from the private Drive folder "SpaceKidLabs draft videos" (worker/videodrafts.ts), played
+ * in place, and the video/promo issue tracker (V-1, V-2…; worker/videoissues.ts). These issues are their own thing:
+ * they never show up in the Issues tab or anything that counts GitHub issues.
+ *
+ * The address holds what's open: #videos/draft:<drive id> plays a draft, #videos/V-3 opens an issue.
+ */
+
+interface Draft {
+  id: string; name: string; group: string; size: number; type: string; durationMs: number | null; width: number | null; height: number | null;
+  created: string; modified: string; driveUrl: string; hasThumbnail: boolean;
+}
+interface DraftList { folderUrl: string; groups: string[]; drafts: Draft[]; issues: Record<string, Array<{ ref: string; title: string }>> }
+type LinkKind = 'draft' | 'promo_set' | 'youtube' | 'instagram' | 'ig_draft' | 'url';
+interface VLink { kind: LinkKind; id: string; label: string }
+interface VIssue {
+  number: number; ref: string; title: string; body: string; state: 'open' | 'closed'; reason: 'completed' | 'not_planned' | null;
+  labels: string[]; links: VLink[]; comments: number; source: string; created: number; updated: number; closed: number | null;
+}
+interface VComment { id: string; body: string; source: string; created: number }
+interface IssueList { issues: VIssue[]; counts: { open: number; closed: number }; labels: string[] }
+
+const iso = (t: number) => new Date(t).toISOString();
+const mb = (b: number) => `${(b / 1e6).toFixed(b < 1e7 ? 1 : 0)} MB`;
+const secs = (ms: number | null) => {
+  if (!ms) return '';
+  const s = Math.round(ms / 1000);
+  return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
+};
+const chip = 'inline-flex items-center gap-1 px-1.5 py-0.5 border font-mono text-[10px] uppercase tracking-widest';
+const toggle = (on: boolean) => cn('px-3 py-1.5 border font-mono text-[11px] uppercase tracking-widest transition-colors',
+  on ? 'border-brand-orange text-brand-orange bg-brand-orange/10' : 'border-zinc-800 text-zinc-400 hover:text-white');
+
+const LINK_NAMES: Record<LinkKind, string> = {
+  draft: 'Draft video', promo_set: 'Promo set', youtube: 'YouTube', instagram: 'Instagram post', ig_draft: 'Instagram draft', url: 'Link',
+};
+function linkHref(l: VLink): string | null {
+  if (l.kind === 'draft') return `#videos/draft:${l.id}`;
+  if (l.kind === 'youtube') return `https://youtu.be/${l.id}`;
+  if (l.kind === 'url') return l.id;
+  if (l.kind === 'promo_set' || l.kind === 'ig_draft' || l.kind === 'instagram') return '#instagram';
+  return null;
+}
+
+/** Sends one file straight to Google; the Worker only opens the upload. */
+async function uploadDraft(file: File, group: string, onProgress: (f: number) => void) {
+  const type = file.type || (/\.mov$/i.test(file.name) ? 'video/quicktime' : 'video/mp4');
+  const { uploadUrl } = await postJson<{ uploadUrl: string }>('vdraft-upload', { name: file.name, size: file.size, type, group });
+  await new Promise<void>((resolve, reject) => {
+    const xhr = new XMLHttpRequest();
+    xhr.open('PUT', uploadUrl);
+    xhr.setRequestHeader('Content-Type', type);
+    xhr.upload.onprogress = e => { if (e.lengthComputable) onProgress(e.loaded / e.total); };
+    xhr.onload = () => (xhr.status >= 200 && xhr.status < 300 ? resolve() : reject(new Error(`Drive upload of ${file.name} failed (${xhr.status})`)));
+    xhr.onerror = () => reject(new Error(`Drive upload of ${file.name} failed (network)`));
+    xhr.send(file);
+  });
+}
+
+// ---------- Drafts ----------
+
+function Player({ draft, issues, onClose, onNewIssue, onIssue, onTrashed }: {
+  draft: Draft; issues: Array<{ ref: string; title: string }>; onClose: () => void; onNewIssue: () => void; onIssue: (ref: string) => void; onTrashed: () => void;
+}) {
+  const [error, setError] = useState('');
+  async function trash() {
+    if (!confirm(`Move "${draft.name}" to the Drive trash? Drive keeps it there for 30 days.`)) return;
+    try { await postJson('vdraft-trash', { id: draft.id }); onTrashed(); } catch (e) { setError(errorText(e)); }
+  }
+  const tall = (draft.height ?? 0) > (draft.width ?? 0);
+  return (
+    <div className="border border-zinc-800 bg-zinc-950/60 p-4 mb-6">
+      <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1 mb-3">
+        <h3 className="text-zinc-100 font-medium break-all">{draft.name}</h3>
+        {draft.group && <span className={cn(chip, 'border-zinc-800 text-zinc-400')}>{draft.group}</span>}
+        <span className="font-mono text-[11px] text-zinc-500">
+          {[secs(draft.durationMs), draft.width && `${draft.width}×${draft.height}`, mb(draft.size), `changed ${ago(draft.modified)}`].filter(Boolean).join(' · ')}
+        </span>
+        <span className="flex-grow" />
+        <button type="button" onClick={onClose} aria-label="Close the player" className="p-1 text-zinc-500 hover:text-white"><X className="w-4 h-4" aria-hidden /></button>
+      </div>
+      <video key={draft.id} controls autoPlay playsInline preload="metadata" src={`/api/dev/vdraft-file?id=${encodeURIComponent(draft.id)}`}
+        poster={draft.hasThumbnail ? `/api/dev/vdraft-thumb?id=${encodeURIComponent(draft.id)}` : undefined}
+        className={cn('bg-black mx-auto block', tall ? 'max-h-[75vh] w-auto' : 'w-full max-h-[75vh]')} />
+      <div className="flex flex-wrap items-center gap-2 mt-3">
+        <button type="button" onClick={onNewIssue} className={cn(ghostButton, 'py-1.5 inline-flex items-center gap-1.5')}><Plus className="w-3.5 h-3.5" aria-hidden /> Issue for this draft</button>
+        <a href={draft.driveUrl} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 font-mono text-[11px] uppercase tracking-widest text-zinc-400 hover:text-white">
+          Open in Drive <ExternalLink className="w-3 h-3" aria-hidden />
+        </a>
+        {issues.map(i => (
+          <button key={i.ref} type="button" onClick={() => onIssue(i.ref)} className={cn(chip, 'border-emerald-900 text-emerald-400 hover:bg-emerald-950/40 normal-case tracking-normal')}>
+            <CircleDot className="w-3 h-3" aria-hidden /> {i.ref} {i.title}
+          </button>
+        ))}
+        <span className="flex-grow" />
+        <button type="button" onClick={trash} aria-label={`Move ${draft.name} to the Drive trash`} className="p-2 text-zinc-500 hover:text-red-400"><Trash2 className="w-4 h-4" aria-hidden /></button>
+      </div>
+      {error && <p className="mt-2 font-mono text-xs text-red-400">{error}</p>}
+    </div>
+  );
+}
+
+function Uploader({ groups, onDone }: { groups: string[]; onDone: () => void }) {
+  const [group, setGroup] = useState(groups[0] ?? '');
+  const [status, setStatus] = useState('');
+  const [error, setError] = useState('');
+  const ref = useRef<HTMLInputElement>(null);
+  async function send(files: FileList | null) {
+    if (!files?.length) return;
+    setError('');
+    try {
+      for (const [i, f] of [...files].entries()) {
+        await uploadDraft(f, group, p => setStatus(`Uploading ${f.name}${files.length > 1 ? ` (${i + 1}/${files.length})` : ''}: ${Math.round(p * 100)}%`));
+      }
+      setStatus('Uploaded. Drive takes a minute or two to make the preview.');
+      onDone();
+    } catch (e) { setError(errorText(e)); setStatus(''); }
+    if (ref.current) ref.current.value = '';
+  }
+  return (
+    <div className="flex flex-wrap items-center gap-2">
+      <select value={group} onChange={e => setGroup(e.target.value)} aria-label="Upload into" className={cn(input, 'w-auto py-1.5')}>
+        {groups.map(g => <option key={g} value={g}>{g}</option>)}
+        <option value="">(top of the folder)</option>
+      </select>
+      <input ref={ref} type="file" accept="video/*,.mov,.mp4,.m4v,.webm" multiple className="hidden" onChange={e => send(e.target.files)} />
+      <button type="button" disabled={Boolean(status) && !status.startsWith('Uploaded')} onClick={() => ref.current?.click()}
+        className={cn(button, 'py-1.5 inline-flex items-center gap-1.5')}><Upload className="w-3.5 h-3.5" aria-hidden /> Upload</button>
+      {status && <span className="font-mono text-[11px] text-zinc-400">{status}</span>}
+      {error && <span className="font-mono text-[11px] text-red-400">{error}</span>}
+    </div>
+  );
+}
+
+function Drafts({ data, error, reload, playing, onPlay, onNewIssue, onIssue }: {
+  data: DraftList | null; error: string; reload: () => void; playing: string; onPlay: (id: string) => void;
+  onNewIssue: (d: Draft) => void; onIssue: (ref: string) => void;
+}) {
+  const [group, setGroup] = useState('*');
+  const shown = data?.drafts.filter(d => group === '*' || d.group === group) ?? [];
+  const usedGroups = data ? [...new Set(data.drafts.map(d => d.group))].sort() : [];
+  const current = data?.drafts.find(d => d.id === playing);
+  return (
+    <section className="mb-12">
+      <div className="flex flex-wrap items-end justify-between gap-4 mb-4">
+        <div>
+          <h2 className="font-display font-bold text-xl text-white tracking-wide flex items-center gap-2">
+            <Film className="w-5 h-5 text-brand-orange" aria-hidden /> Draft videos{data && <span className="text-zinc-500 font-normal"> · {data.drafts.length}</span>}
+          </h2>
+          <p className="mt-1 text-xs text-zinc-500">
+            From the private Drive folder{data && <> <a href={data.folderUrl} target="_blank" rel="noreferrer" className="text-zinc-300 hover:text-white underline">SpaceKidLabs draft videos</a></>}.
+            {' '}Subfolders are groups. Nothing here is public.
+          </p>
+        </div>
+        <div className="flex flex-wrap items-center gap-2">
+          {data && <Uploader groups={data.groups} onDone={reload} />}
+          <button type="button" onClick={reload} aria-label="Reload the drafts" className="p-2 text-zinc-500 hover:text-white"><RefreshCw className="w-4 h-4" aria-hidden /></button>
+        </div>
+      </div>
+      {current && data && (
+        <Player draft={current} issues={data.issues[current.id] ?? []} onClose={() => onPlay('')} onNewIssue={() => onNewIssue(current)} onIssue={onIssue}
+          onTrashed={() => { onPlay(''); reload(); }} />
+      )}
+      {playing && data && !current && <p className="mb-4 font-mono text-xs text-amber-400">That draft is not in the folder any more.</p>}
+      {usedGroups.length > 1 && (
+        <div role="group" aria-label="Group" className="flex flex-wrap gap-1 mb-4">
+          {['*', ...usedGroups].map(g => (
+            <button key={g || 'top'} type="button" aria-pressed={group === g} onClick={() => setGroup(g)} className={toggle(group === g)}>
+              {g === '*' ? 'All' : g || 'Top'}
+            </button>
+          ))}
+        </div>
+      )}
+      {error ? <p className="font-mono text-xs text-red-400">{error}</p>
+        : !data ? <p className="text-sm text-zinc-500">Loading…</p>
+        : !shown.length ? (
+          <p className="text-sm text-zinc-500 border border-dashed border-zinc-800 px-4 py-8 text-center">
+            No draft videos yet. Upload one here, or ask Claude to upload one from the Mac.
+          </p>
+        ) : (
+          <ul className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3">
+            {shown.map(d => {
+              const open = data.issues[d.id] ?? [];
+              return (
+                <li key={d.id}>
+                  <button type="button" onClick={() => onPlay(d.id)} aria-label={`Play ${d.name}`}
+                    className={cn('group block w-full text-left border transition-colors', playing === d.id ? 'border-brand-orange' : 'border-zinc-800 hover:border-zinc-600')}>
+                    <span className="relative block aspect-video bg-zinc-900 overflow-hidden">
+                      {d.hasThumbnail
+                        ? <img src={`/api/dev/vdraft-thumb?id=${encodeURIComponent(d.id)}`} alt="" loading="lazy" className="w-full h-full object-contain" />
+                        : <span className="absolute inset-0 flex items-center justify-center font-mono text-[10px] text-zinc-600">Drive is making the preview…</span>}
+                      <Play className="absolute inset-0 m-auto w-8 h-8 text-white/80 opacity-0 group-hover:opacity-100 transition-opacity" aria-hidden />
+                      {d.durationMs && <span className="absolute bottom-1 right-1 px-1 bg-black/80 font-mono text-[10px] text-zinc-200">{secs(d.durationMs)}</span>}
+                    </span>
+                    <span className="block px-2 py-2">
+                      <span className="block text-xs text-zinc-200 truncate" title={d.name}>{d.name}</span>
+                      <span className="flex items-center gap-2 mt-1 font-mono text-[10px] text-zinc-500">
+                        {d.group && <span>{d.group}</span>}<span>{ago(d.modified)}</span>
+                        {open.length > 0 && <span className="ml-auto text-emerald-400">{open.map(i => i.ref).join(' ')}</span>}
+                      </span>
+                    </span>
+                  </button>
+                </li>
+              );
+            })}
+          </ul>
+        )}
+    </section>
+  );
+}
+
+// ---------- Issues ----------
+
+function LabelPicker({ all, value, onChange }: { all: string[]; value: string[]; onChange: (v: string[]) => void }) {
+  const [extra, setExtra] = useState('');
+  const options = [...new Set([...all, ...value])];
+  return (
+    <div className="flex flex-wrap items-center gap-1">
+      {options.map(l => (
+        <button key={l} type="button" aria-pressed={value.includes(l)} onClick={() => onChange(value.includes(l) ? value.filter(x => x !== l) : [...value, l])}
+          className={cn(chip, value.includes(l) ? 'border-brand-orange text-brand-orange bg-brand-orange/10' : 'border-zinc-800 text-zinc-500 hover:text-white')}>{l}</button>
+      ))}
+      <input value={extra} onChange={e => setExtra(e.target.value)} placeholder="+ label" aria-label="Another label"
+        onKeyDown={e => {
+          if (e.key !== 'Enter') return;
+          e.preventDefault();
+          const l = extra.trim().toLowerCase();
+          if (l && !value.includes(l)) onChange([...value, l]);
+          setExtra('');
+        }}
+        className="w-24 bg-transparent border-b border-zinc-800 px-1 py-0.5 font-mono text-[11px] text-zinc-300 focus:outline-none focus:border-zinc-500" />
+    </div>
+  );
+}
+
+function LinkAdder({ drafts, onAdd }: { drafts: Draft[]; onAdd: (l: VLink) => void }) {
+  const [kind, setKind] = useState<LinkKind>('draft');
+  const [id, setId] = useState('');
+  const [text, setText] = useState('');
+  function add() {
+    const draft = kind === 'draft' ? drafts.find(d => d.id === id) : null;
+    if (!id.trim()) return;
+    onAdd({ kind, id: id.trim(), label: text.trim() || draft?.name || '' });
+    setId(''); setText('');
+  }
+  return (
+    <div className="flex flex-wrap items-center gap-2">
+      <select value={kind} onChange={e => { setKind(e.target.value as LinkKind); setId(''); }} aria-label="Link to" className={cn(input, 'w-auto py-1.5')}>
+        {(Object.keys(LINK_NAMES) as LinkKind[]).map(k => <option key={k} value={k}>{LINK_NAMES[k]}</option>)}
+      </select>
+      {kind === 'draft' ? (
+        <select value={id} onChange={e => setId(e.target.value)} aria-label="Draft video" className={cn(input, 'w-auto max-w-xs py-1.5')}>
+          <option value="">Pick a draft…</option>
+          {drafts.map(d => <option key={d.id} value={d.id}>{d.group ? `${d.group} / ` : ''}{d.name}</option>)}
+        </select>
+      ) : (
+        <input value={id} onChange={e => setId(e.target.value)} aria-label="Id or link"
+          placeholder={kind === 'url' ? 'https://…' : kind === 'youtube' ? 'Video id or link' : 'Id'} className={cn(input, 'w-48 py-1.5')} />
+      )}
+      {kind !== 'draft' && <input value={text} onChange={e => setText(e.target.value)} aria-label="Name" placeholder="Name (optional)" className={cn(input, 'w-40 py-1.5')} />}
+      <button type="button" onClick={add} disabled={!id.trim()} className={cn(ghostButton, 'py-1.5')}>Add link</button>
+    </div>
+  );
+}
+
+function LinkChips({ links, onRemove }: { links: VLink[]; onRemove?: (l: VLink) => void }) {
+  if (!links.length) return null;
+  return (
+    <div className="flex flex-wrap gap-1.5">
+      {links.map(l => {
+        const href = linkHref(l);
+        const name = `${LINK_NAMES[l.kind]}: ${l.label || l.id}`;
+        return (
+          <span key={`${l.kind}:${l.id}`} className={cn(chip, 'border-zinc-800 text-zinc-300 normal-case tracking-normal')}>
+            {href ? <a href={href} target={href.startsWith('#') ? undefined : '_blank'} rel="noreferrer" className="hover:text-white">{name}</a> : name}
+            {onRemove && <button type="button" onClick={() => onRemove(l)} aria-label={`Remove the link ${name}`} className="text-zinc-600 hover:text-red-400"><X className="w-3 h-3" aria-hidden /></button>}
+          </span>
+        );
+      })}
+    </div>
+  );
+}
+
+function NewIssue({ labels, drafts, preset, onDone, onCancel }: {
+  labels: string[]; drafts: Draft[]; preset: Draft | null; onDone: (ref: string) => void; onCancel: () => void;
+}) {
+  const [title, setTitle] = useState(preset ? `Review ${preset.name}` : '');
+  const [body, setBody] = useState('');
+  const [picked, setPicked] = useState<string[]>(preset ? ['video'] : []);
+  const [links, setLinks] = useState<VLink[]>(preset ? [{ kind: 'draft', id: preset.id, label: preset.name }] : []);
+  const [error, setError] = useState('');
+  const [busy, setBusy] = useState(false);
+  async function submit(e: FormEvent) {
+    e.preventDefault();
+    setBusy(true); setError('');
+    try {
+      const { issue } = await postJson<{ issue: VIssue }>('vissue-save', { title, body, labels: picked, links });
+      onDone(issue.ref);
+    } catch (err) { setError(errorText(err)); setBusy(false); }
+  }
+  return (
+    <form onSubmit={submit} className="border border-zinc-800 bg-zinc-950/40 p-4 space-y-3 mb-4">
+      <Field name="Title"><input value={title} onChange={e => setTitle(e.target.value)} required maxLength={200} className={input} autoFocus /></Field>
+      <Field name="Text"><textarea value={body} onChange={e => setBody(e.target.value)} rows={4} className={input} /></Field>
+      <LabelPicker all={labels} value={picked} onChange={setPicked} />
+      <LinkChips links={links} onRemove={l => setLinks(links.filter(x => x !== l))} />
+      <LinkAdder drafts={drafts} onAdd={l => setLinks([...links.filter(x => !(x.kind === l.kind && x.id === l.id)), l])} />
+      <div className="flex items-center gap-2">
+        <button type="submit" disabled={busy || !title.trim()} className={cn(button, 'py-2')}>Open issue</button>
+        <button type="button" onClick={onCancel} className={cn(ghostButton, 'py-2')}>Cancel</button>
+        {error && <span className="font-mono text-xs text-red-400">{error}</span>}
+      </div>
+    </form>
+  );
+}
+
+function IssueDetail({ ref_, labels, drafts, onBack, onChanged }: {
+  ref_: string; labels: string[]; drafts: Draft[]; onBack: () => void; onChanged: () => void;
+}) {
+  const [data, setData] = useState<{ issue: VIssue; comments: VComment[] } | null>(null);
+  const [error, setError] = useState('');
+  const [editing, setEditing] = useState(false);
+  const [title, setTitle] = useState('');
+  const [body, setBody] = useState('');
+  const [comment, setComment] = useState('');
+  const [busy, setBusy] = useState(false);
+  const load = () => api<{ issue: VIssue; comments: VComment[] }>(`vissue?number=${encodeURIComponent(ref_)}`)
+    .then(r => { setData(r); setError(''); }).catch(e => setError(errorText(e)));
+  useEffect(() => { setData(null); setEditing(false); load(); }, [ref_]);
+
+  async function save(patch: Record<string, unknown>) {
+    if (!data) return;
+    setBusy(true); setError('');
+    try {
+      const { issue } = await postJson<{ issue: VIssue }>('vissue-save', { number: data.issue.number, ...patch });
+      setData({ ...data, issue });
+      setEditing(false);
+      onChanged();
+    } catch (e) { setError(errorText(e)); }
+    setBusy(false);
+  }
+  async function addComment(close?: 'completed' | 'not_planned') {
+    if (!data) return;
+    setBusy(true); setError('');
+    try {
+      if (comment.trim()) await postJson('vissue-comment', { number: data.issue.number, body: comment });
+      setComment('');
+      if (close) await postJson('vissue-save', { number: data.issue.number, state: 'closed', reason: close });
+      await load();
+      onChanged();
+    } catch (e) { setError(errorText(e)); }
+    setBusy(false);
+  }
+
+  if (error && !data) return <div><button type="button" onClick={onBack} className="mb-3 font-mono text-[11px] uppercase tracking-widest text-zinc-500 hover:text-white">← All video issues</button><p className="font-mono text-xs text-red-400">{error}</p></div>;
+  if (!data) return <p className="text-sm text-zinc-500">Loading…</p>;
+  const i = data.issue;
+  return (
+    <div>
+      <button type="button" onClick={onBack} className="mb-3 font-mono text-[11px] uppercase tracking-widest text-zinc-500 hover:text-white">← All video issues</button>
+      <div className="border border-zinc-800 bg-zinc-950/40 p-4 md:p-5">
+        {editing ? (
+          <div className="space-y-3">
+            <Field name="Title"><input value={title} onChange={e => setTitle(e.target.value)} maxLength={200} className={input} /></Field>
+            <Field name="Text"><textarea value={body} onChange={e => setBody(e.target.value)} rows={8} className={input} /></Field>
+            <div className="flex gap-2">
+              <button type="button" disabled={busy || !title.trim()} onClick={() => save({ title, body })} className={cn(button, 'py-2')}>Save</button>
+              <button type="button" onClick={() => setEditing(false)} className={cn(ghostButton, 'py-2')}>Cancel</button>
+            </div>
+          </div>
+        ) : (
+          <>
+            <div className="flex flex-wrap items-start gap-3">
+              <h3 className="text-lg text-zinc-100 font-medium break-words flex-1 min-w-0">
+                <span className="font-mono text-zinc-500 mr-2">{i.ref}</span>{i.title}
+              </h3>
+              <span className={cn(chip, i.state === 'open' ? 'border-emerald-800 text-emerald-400' : i.reason === 'not_planned' ? 'border-zinc-700 text-zinc-400' : 'border-violet-800 text-violet-300')}>
+                {i.state === 'open' ? <CircleDot className="w-3 h-3" aria-hidden /> : i.reason === 'not_planned' ? <CircleSlash className="w-3 h-3" aria-hidden /> : <CheckCircle2 className="w-3 h-3" aria-hidden />}
+                {i.state === 'open' ? 'Open' : i.reason === 'not_planned' ? 'Not planned' : 'Done'}
+              </span>
+              <button type="button" onClick={() => { setTitle(i.title); setBody(i.body); setEditing(true); }} className="font-mono text-[11px] uppercase tracking-widest text-zinc-500 hover:text-white">Edit</button>
+            </div>
+            <p className="mt-1 font-mono text-[11px] text-zinc-500">
+              Opened {ago(iso(i.created))} {i.source === 'chat' ? 'by Claude' : 'on /dev'}{i.closed ? ` · closed ${ago(iso(i.closed))}` : ''}
+            </p>
+            {i.body ? <p className="mt-4 text-sm text-zinc-200 whitespace-pre-wrap break-words leading-relaxed">{i.body}</p>
+              : <p className="mt-4 text-sm text-zinc-600">No text.</p>}
+          </>
+        )}
+        <div className="mt-5 space-y-3 border-t border-zinc-900 pt-4">
+          <LabelPicker all={labels} value={i.labels} onChange={v => save({ labels: v })} />
+          <LinkChips links={i.links} onRemove={l => save({ links: i.links.filter(x => x !== l) })} />
+          <LinkAdder drafts={drafts} onAdd={l => save({ addLinks: [l] })} />
+        </div>
+      </div>
+
+      <ul className="mt-4 space-y-3">
+        {data.comments.map(c => (
+          <li key={c.id} className="border border-zinc-800">
+            <p className="px-4 py-2 border-b border-zinc-900 font-mono text-[11px] text-zinc-500">
+              {c.source === 'chat' ? 'Claude' : 'You'} · <span title={new Date(c.created).toLocaleString()}>{ago(iso(c.created))}</span>
+            </p>
+            <p className="px-4 py-3 text-sm text-zinc-300 whitespace-pre-wrap break-words">{c.body}</p>
+          </li>
+        ))}
+      </ul>
+      <div className="mt-4 space-y-2">
+        <textarea value={comment} onChange={e => setComment(e.target.value)} rows={3} placeholder="Add a comment…" aria-label="Comment" className={input} />
+        <div className="flex flex-wrap items-center gap-2">
+          <button type="button" disabled={busy || !comment.trim()} onClick={() => addComment()} className={cn(button, 'py-2 inline-flex items-center gap-1.5')}>
+            <MessageSquare className="w-3.5 h-3.5" aria-hidden /> Comment
+          </button>
+          {i.state === 'open' ? (
+            <>
+              <button type="button" disabled={busy} onClick={() => addComment('completed')} className={cn(ghostButton, 'py-2 inline-flex items-center gap-1.5')}>
+                <CheckCircle2 className="w-3.5 h-3.5" aria-hidden /> Close{comment.trim() ? ' with comment' : ' as done'}
+              </button>
+              <button type="button" disabled={busy} onClick={() => addComment('not_planned')} className={cn(ghostButton, 'py-2')}>Not planned</button>
+            </>
+          ) : (
+            <button type="button" disabled={busy} onClick={() => save({ state: 'open' })} className={cn(ghostButton, 'py-2')}>Reopen</button>
+          )}
+          {error && <span className="font-mono text-xs text-red-400">{error}</span>}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function Issues({ open, drafts, newFor, onOpen, onNew, onClearNew, onChanged }: {
+  open: string; drafts: Draft[]; newFor: Draft | null | 'blank'; onOpen: (ref: string) => void; onNew: () => void; onClearNew: () => void; onChanged: () => void;
+}) {
+  const [state, setState] = useState<'open' | 'closed'>('open');
+  const [labelFilter, setLabelFilter] = useState('');
+  const [data, setData] = useState<IssueList | null>(null);
+  const [error, setError] = useState('');
+  const load = () => api<IssueList>(`vissues?state=${state}`).then(r => { setData(r); setError(''); }).catch(e => setError(errorText(e)));
+  useEffect(() => { load(); }, [state]);
+  const changed = () => { load(); onChanged(); };
+  const labels = data?.labels ?? ['video', 'promo', 'reel', 'story'];
+  const shown = data?.issues.filter(i => !labelFilter || i.labels.includes(labelFilter)) ?? [];
+  const byId = new Map(drafts.map(d => [d.id, d]));
+
+  return (
+    <section>
+      <div className="flex flex-wrap items-end justify-between gap-4 mb-4">
+        <div>
+          <h2 className="font-display font-bold text-xl text-white tracking-wide">
+            Video &amp; promo issues{data && data.counts.open > 0 && <span className="text-zinc-500 font-normal"> · {data.counts.open} open</span>}
+          </h2>
+          <p className="mt-1 text-xs text-zinc-500">Numbered V-1, V-2…, kept apart from the GitHub issues in the Issues tab. Claude has its own tools for them.</p>
+        </div>
+        {!open && !newFor && <button type="button" onClick={onNew} className={cn(button, 'py-2 inline-flex items-center gap-1.5')}><Plus className="w-3.5 h-3.5" aria-hidden /> New issue</button>}
+      </div>
+      {open ? <IssueDetail ref_={open} labels={labels} drafts={drafts} onBack={() => onOpen('')} onChanged={changed} /> : (
+        <>
+          {newFor && <NewIssue labels={labels} drafts={drafts} preset={newFor === 'blank' ? null : newFor} onCancel={onClearNew}
+            onDone={ref => { onClearNew(); changed(); onOpen(ref); }} />}
+          <div className="flex flex-wrap items-center gap-1 mb-3">
+            {(['open', 'closed'] as const).map(s => (
+              <button key={s} type="button" aria-pressed={state === s} onClick={() => setState(s)} className={toggle(state === s)}>
+                {s} {data ? `(${data.counts[s]})` : ''}
+              </button>
+            ))}
+            <span className="w-3" />
+            {labels.map(l => (
+              <button key={l} type="button" aria-pressed={labelFilter === l} onClick={() => setLabelFilter(labelFilter === l ? '' : l)}
+                className={cn(chip, labelFilter === l ? 'border-brand-orange text-brand-orange' : 'border-zinc-800 text-zinc-500 hover:text-white')}>{l}</button>
+            ))}
+          </div>
+          {error ? <p className="font-mono text-xs text-red-400">{error}</p>
+            : !data ? <p className="text-sm text-zinc-500">Loading…</p>
+            : !shown.length ? (
+              <p className="text-sm text-zinc-500 border border-dashed border-zinc-800 px-4 py-8 text-center">
+                {state === 'open' ? 'No open video or promo issues.' : 'Nothing closed yet.'}
+              </p>
+            ) : (
+              <ul className="border border-zinc-800 divide-y divide-zinc-900">
+                {shown.map(i => (
+                  <li key={i.number}>
+                    <button type="button" onClick={() => onOpen(i.ref)} className="w-full text-left px-4 py-3 hover:bg-zinc-950/60 flex items-start gap-3">
+                      {i.state === 'open' ? <CircleDot className="w-4 h-4 mt-0.5 text-emerald-400 shrink-0" aria-hidden />
+                        : i.reason === 'not_planned' ? <CircleSlash className="w-4 h-4 mt-0.5 text-zinc-500 shrink-0" aria-hidden />
+                        : <CheckCircle2 className="w-4 h-4 mt-0.5 text-violet-400 shrink-0" aria-hidden />}
+                      <span className="flex-1 min-w-0">
+                        <span className="text-sm text-zinc-100 break-words"><span className="font-mono text-zinc-500 mr-2">{i.ref}</span>{i.title}</span>
+                        <span className="flex flex-wrap items-center gap-1.5 mt-1">
+                          {i.labels.map(l => <span key={l} className={cn(chip, 'border-zinc-800 text-zinc-400')}>{l}</span>)}
+                          {i.links.filter(l => l.kind === 'draft').map(l => (
+                            <span key={l.id} className="inline-flex items-center gap-1 font-mono text-[10px] text-zinc-500"><Film className="w-3 h-3" aria-hidden />{byId.get(l.id)?.name ?? l.label ?? 'draft'}</span>
+                          ))}
+                          <span className="font-mono text-[10px] text-zinc-600">updated {ago(iso(i.updated))}</span>
+                        </span>
+                      </span>
+                      {i.comments > 0 && <span className="inline-flex items-center gap-1 font-mono text-[11px] text-zinc-500"><MessageSquare className="w-3.5 h-3.5" aria-hidden />{i.comments}</span>}
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            )}
+        </>
+      )}
+    </section>
+  );
+}
+
+// ---------- Tab ----------
+
+export function VideosTab({ sub, onSub }: { sub: string; onSub: (sub: string) => void }) {
+  const [drafts, setDrafts] = useState<DraftList | null>(null);
+  const [error, setError] = useState('');
+  const [newFor, setNewFor] = useState<Draft | null | 'blank'>(null);
+  const load = () => api<DraftList>('vdraft-list').then(r => { setDrafts(r); setError(''); }).catch(e => setError(errorText(e)));
+  useEffect(() => { load(); }, []);
+  const playing = sub.startsWith('draft:') ? sub.slice(6) : '';
+  const issue = /^V-\d+$/i.test(sub) ? sub.toUpperCase() : '';
+  // Opening an issue goes to the top of the page (the address changes); the issues are below the drafts.
+  useEffect(() => {
+    if (!issue && !newFor) return;
+    const t = setTimeout(() => document.getElementById('video-issues')?.scrollIntoView({ behavior: 'smooth' }), 50);
+    return () => clearTimeout(t);
+  }, [issue, newFor]);
+
+  return (
+    <div>
+      <Drafts data={drafts} error={error} reload={load} playing={playing} onPlay={id => onSub(id ? `draft:${id}` : '')}
+        onNewIssue={d => setNewFor(d)}
+        onIssue={onSub} />
+      <div id="video-issues">
+        <Issues open={issue} drafts={drafts?.drafts ?? []} newFor={newFor} onOpen={onSub} onNew={() => setNewFor('blank')} onClearNew={() => setNewFor(null)}
+          onChanged={load} />
+      </div>
+    </div>
+  );
+}
