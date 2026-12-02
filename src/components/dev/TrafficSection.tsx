@@ -6,7 +6,7 @@ import { BarChart } from './BarChart';
 /** Cloudflare traffic for the /dev Overview tab (worker/analytics.ts). */
 
 type Section<T> = ({ ok: true } & T) | { ok: false; error: string };
-type Top = Array<{ name: string; count: number; from?: string }>;
+type Top = Array<{ name: string; count: number }>;
 type Analytics =
   | { configured: false }
   | {
@@ -58,12 +58,11 @@ function TopList({ title, items, note, empty = 'No data yet.' }: { title: string
       {!items.length ? <p className="text-sm text-zinc-500">{empty}</p> : (
         <ul className="space-y-2">
           {items.map(it => (
-            <li key={`${it.name}\n${it.from ?? ''}`} className="text-sm">
+            <li key={it.name} className="text-sm">
               <div className="flex justify-between gap-4">
                 <span className="text-zinc-300 truncate font-mono text-xs">{it.name || '(unknown)'}</span>
                 <span className="text-zinc-400 tabular-nums text-xs">{nf.format(it.count)}</span>
               </div>
-              {it.from !== undefined && <p className="text-[11px] text-zinc-500 truncate">{it.from ? `from ${it.from}` : 'no referrer'}</p>}
               <div className="mt-1 h-1 bg-zinc-800 rounded-full overflow-hidden" aria-hidden>
                 <div className="h-full bg-brand-orange/70 rounded-full" style={{ width: `${(it.count / max) * 100}%` }} />
               </div>
@@ -208,7 +207,7 @@ export function TrafficSection() {
             <TopList title="Status codes" items={t.statuses} note={t.totals.threats ? `${nf.format(t.totals.threats)} threats blocked.` : undefined} />
           </div>
           {data.notFound && (data.notFound.ok
-            ? <TopList title="Not found · 24 h" items={data.notFound.items} empty="No 404s." note="Every request that got a 404, bots included. A link from this site means a broken link here." />
+            ? <TopList title="Not found · 24 h" items={data.notFound.items} empty="No 404s." note="Every request that got a 404, bots included." />
             : <section className={card}><h2 className={heading}>Not found · 24 h</h2><Problem text={data.notFound.error} /></section>)}
         </>
       )}

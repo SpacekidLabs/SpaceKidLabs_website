@@ -349,7 +349,7 @@ export function buildServer(rawEnv: DevEnv): McpServer {
 
   server.registerTool('site_traffic', {
     title: 'Website traffic',
-    description: `Cloudflare analytics for ${SITE}: visitors, page views, cache rate, bytes, daily page views, top pages and URLs that got a 404 with their referrer (last 24 h), countries, browsers, status codes, /api Worker calls, and \`events\`: counts for the last 7 and 30 days of sample plays and downloads (by sample id), full-pack downloads (by pack), DATABEND downloads (by file), labs started (by lab) and contact messages sent.`,
+    description: `Cloudflare analytics for ${SITE}: visitors, page views, cache rate, bytes, daily page views, top pages and URLs that got a 404 (last 24 h), countries, browsers, status codes, /api Worker calls, and \`events\`: counts for the last 7 and 30 days of sample plays and downloads (by sample id), full-pack downloads (by pack), DATABEND downloads (by file), labs started (by lab) and contact messages sent.`,
     inputSchema: { days: z.union([z.literal(7), z.literal(30)]).optional().describe('Default: 7') },
     annotations: READ,
   }, ({ days }) => run(async () => {
