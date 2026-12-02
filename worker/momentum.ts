@@ -12,6 +12,7 @@ import { promoEvents, promoQueue } from './ship';
 import { messageCounts } from './messages';
 import { listReleases } from './drive';
 import { knownVideos, publicRefs } from './youtube';
+import { knownPosts, postRefs as igRefs } from './instagram';
 
 export type MomentumKind = 'idea' | 'sketch' | 'samples' | 'post' | 'release' | 'video' | 'issue' | 'promo';
 export interface MomentumEvent { t: number; kind: MomentumKind; label: string; url?: string }
@@ -82,6 +83,7 @@ export async function momentum(env: GoogleEnv, graphql: GraphQL | null, owner: s
   const since = now - YEAR;
   const events: MomentumEvent[] = [];
   let videoRefs = new Map<string, number>();
+  let postRefs = new Map<string, number>();
   const errors: string[] = [];
   let stale: StaleIssue[] = [];
   let staleCount = 0;
@@ -97,7 +99,10 @@ export async function momentum(env: GoogleEnv, graphql: GraphQL | null, owner: s
       const t = Date.parse(v.published);
       if (v.privacy === 'public' && t >= since) events.push({ t, kind: 'video', label: v.title.slice(0, 80), url: v.url });
     }
-    events.push(...(await promoEvents(env, since, videoRefs)));
+    // A post linked to a ship counts once, as that ship's Instagram promo.
+    postRefs = await igRefs(env, await knownPosts(env));
+    for (const [, t] of postRefs) if (t >= since) events.push({ t, kind: 'promo', label: 'Instagram post' });
+    events.push(...(await promoEvents(env, since, videoRefs, postRefs)));
   } catch (err) {
     errors.push(`Ideas: ${err instanceof Error ? err.message : String(err)}`);
   }
@@ -154,7 +159,7 @@ export async function momentum(env: GoogleEnv, graphql: GraphQL | null, owner: s
   events.sort((a, b) => a.t - b.t);
   let promo: Awaited<ReturnType<typeof promoQueue>> | null = null;
   try {
-    promo = await promoQueue(env, events, videoRefs);
+    promo = await promoQueue(env, events, videoRefs, postRefs);
   } catch (err) {
     errors.push(`Promo: ${err instanceof Error ? err.message : String(err)}`);
   }

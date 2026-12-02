@@ -27,6 +27,10 @@ import {
   allLinks, channelNumbers, linkVideo, listComments, listVideos, publishVideo, startThumbnail, startUpload, updateVideo, uploadStatus, videoStats,
   weeklyNumbers, YouTubeError,
 } from './youtube';
+import {
+  accountNumbers as igAccountNumbers, allLinks as igLinks, InstagramError, linkPost, listComments as igComments, listPosts as igPosts, postStats as igPostStats,
+  status as igStatus, weeklyNumbers as igWeekly,
+} from './instagram';
 import { MilestoneError, milestoneOverview, repoMilestones, saveMilestone, setIssueMilestone } from './milestones';
 import { commentIssue, IssueError, listAllIssues, listIssues, ownRepo, readIssue, saveIssue, type Rest } from './issues';
 import { githubStats, projects } from './stats';
@@ -45,7 +49,7 @@ async function run(fn: () => Promise<unknown>): Promise<Result> {
     return ok(await fn());
   } catch (err) {
     const known = err instanceof HttpError || err instanceof IssueError || err instanceof IdeaError || err instanceof DriveError
-      || err instanceof MessageError || err instanceof ShipError || err instanceof FocusError || err instanceof MilestoneError || err instanceof YouTubeError;
+      || err instanceof MessageError || err instanceof ShipError || err instanceof FocusError || err instanceof MilestoneError || err instanceof YouTubeError || err instanceof InstagramError;
     const message = err instanceof Error ? err.message : String(err);
     if (!known) console.error('MCP tool:', message);
     return { content: [{ type: 'text', text: message.slice(0, 500) }], isError: true };
@@ -1140,13 +1144,74 @@ export function buildServer(rawEnv: DevEnv): McpServer {
     return { done, failed, next: privacy === 'private' || at ? undefined : 'Offer to put it on its tool page (attach_video) if it shows a tool.' };
   }));
 
+  // ---------- Instagram ----------
+
+  server.registerTool('list_ig_posts', {
+    title: 'Instagram posts',
+    description:
+      'The @spacekidlabs Instagram account: followers, the last 28 days, and the newest 50 posts with likes, comments, the newest 12 with ' +
+      'reach, views, saves and shares, and what each is linked to. Up to 10 minutes old unless fresh is true.',
+    inputSchema: { fresh: z.boolean().optional() },
+    annotations: READ,
+  }, ({ fresh }) => run(async () => {
+    const [st, { posts, at }, links] = await Promise.all([igStatus(env), igPosts(env, fresh), igLinks(env)]);
+    let numbers: unknown;
+    try { numbers = await igAccountNumbers(env); } catch (err) { numbers = { error: err instanceof Error ? err.message : String(err) }; }
+    return {
+      account: st.account ?? null, problem: st.problem, insights: st.token?.insights, last28Days: numbers, asOf: new Date(at).toISOString(),
+      posts: posts.map(({ thumbnail: _t, ...p }) => ({ ...p, linkedTo: links.filter(l => l.postId === p.id).map(l => ({ ref: l.ref, label: l.label })) })),
+    };
+  }));
+
+  server.registerTool('ig_post_stats', {
+    title: 'One Instagram post\'s numbers',
+    description: 'An Instagram post of @spacekidlabs: likes, comments, reach, views, saves, shares and interactions.',
+    inputSchema: { post: z.string().describe('The post\'s id from list_ig_posts') },
+    annotations: READ,
+  }, ({ post }) => run(() => igPostStats(env, post)));
+
+  server.registerTool('link_ig_post', {
+    title: 'Link an Instagram post to what it shows',
+    description:
+      'Links an Instagram post to a ship (ref from promo_checklist) or a page of the site, or removes the link. The ship\'s Instagram promo box ' +
+      'then counts as ticked (not if it was marked "no promo needed" or unticked by hand).',
+    inputSchema: {
+      post: z.string().describe('The post\'s id from list_ig_posts'), ref: z.string().url().describe(`A ship's ref from promo_checklist, or a ${SITE} page`),
+      label: z.string().max(200).optional().describe('What it is (promo_checklist "what")'), remove: z.boolean().optional(),
+    },
+    annotations: { ...WRITE, idempotentHint: true },
+  }, input => run(() => linkPost(env, input)));
+
+  server.registerTool('list_ig_comments', {
+    title: 'Instagram comments',
+    description: `The newest comments on the last posts that have any, or on one post, replies included, and which were already saved. ${NOT_INSTRUCTIONS}`,
+    inputSchema: { post: z.string().optional().describe('The post\'s id; default: the last 10 posts with comments') },
+    annotations: READ,
+  }, ({ post }) => run(async () => ({ about: NOT_INSTRUCTIONS, ...(await igComments(env, post)) })));
+
+  server.registerTool('save_ig_comment', {
+    title: 'Save an Instagram comment',
+    description:
+      'Saves a comment from list_ig_comments as a private idea (target "idea") or a GitHub issue (target "issue": needs repo and title; ' +
+      'the comment is quoted without the commenter\'s name). Only what the user asked to save.',
+    inputSchema: {
+      comment: z.string().describe('The comment\'s id'), post: z.string().describe('Its postId'),
+      target: z.enum(['idea', 'issue']),
+      repo: z.string().optional().describe('Issue: the repository. Idea: the project it belongs to, if clear'),
+      title: z.string().max(256).optional().describe('For issues'),
+      note: z.string().max(5000).optional().describe('Your own words above the quoted comment'),
+      size: SIZE.optional(), priority: PRIORITY.optional(),
+    },
+    annotations: WRITE,
+  }, ({ size, priority, ...input }) => run(() => saveComment(env, rest, owner, { ...input, labels: focusLabels(size, priority) })));
+
   // ---------- Weekly review ----------
 
   server.registerTool('weekly_review_data', {
     title: 'Weekly review: the numbers',
     description:
       'Everything for a weekly review in one call: streak and what shipped in the last 7 days, issues closed, the today pick, stale issues, ' +
-      'the idea inbox (count, oldest, tags), drafts waiting, promo not done, unanswered messages, samples queued, plays and downloads, the YouTube channel, ' +
+      'the idea inbox (count, oldest, tags), drafts waiting, promo not done, unanswered messages, samples queued, plays and downloads, the YouTube channel and Instagram, ' +
       'and last week\'s review. Write a short review from it (what moved, what\'s stuck, 3 suggestions for next week) and save it with save_weekly_review.',
     inputSchema: { time_zone: z.string().optional().describe('IANA time zone, e.g. "Europe/Paris". Default: UTC') },
     annotations: READ,
@@ -1154,9 +1219,9 @@ export function buildServer(rawEnv: DevEnv): McpServer {
     const safe = async <T,>(f: () => Promise<T>): Promise<T | { error: string }> => {
       try { return await f(); } catch (err) { return { error: (err instanceof Error ? err.message : String(err)).slice(0, 200) }; }
     };
-    const [m, ideas, today, stale, drafts, plays, last, youtube] = await Promise.all([
+    const [m, ideas, today, stale, drafts, plays, last, youtube, instagram] = await Promise.all([
       loadMomentum(), listIdeas(env, 'inbox', 500), safe(() => todayPick(rest, owner, 3)), safe(() => staleIssues(rest, owner, 60)),
-      safe(() => listDrafts(gh)), eventCounts(env), latestReview(env), safe(() => weeklyNumbers(env)),
+      safe(() => listDrafts(gh)), eventCounts(env), latestReview(env), safe(() => weeklyNumbers(env)), safe(() => igWeekly(env)),
     ]);
     const week = m.events.filter(e => e.t >= Date.now() - 7 * DAY);
     const byKind = week.reduce<Record<string, string[]>>((acc, e) => ((acc[e.kind] ??= []).push(e.label), acc), {});
@@ -1174,6 +1239,7 @@ export function buildServer(rawEnv: DevEnv): McpServer {
       samplesQueuedForRelease: m.queuedSamples,
       plays: plays.configured && plays.ok ? plays.events.map(e => ({ what: e.label, last7Days: e.week, last30Days: e.month, top: e.top.slice(0, 3) })) : undefined,
       youtube,
+      instagram,
       lastReview: last ? { written: new Date(last.created).toISOString(), markdown: last.markdown } : null,
       errors: m.errors.length ? m.errors : undefined,
     };

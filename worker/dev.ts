@@ -35,7 +35,10 @@ import {
   callback as youtubeCallback, commentToSave, connectUrl as youtubeConnect, disconnect as youtubeDisconnect, embeddable, linkVideo, listComments,
   markCommentSaved, overview, publishVideo, quoteComment, setThumbnail, startUpload as startVideo, updateVideo, uploadStatus, videoStats, youtubeStatus,
 } from './youtube';
-import { status as instagramStatus, InstagramError, type InstagramEnv } from './instagram';
+import {
+  commentToSave as igCommentToSave, InstagramError, linkPost, listComments as igComments, markCommentSaved as igMarkSaved, overview as igOverview,
+  postStats, quoteComment as igQuote, status as instagramStatus, type InstagramEnv,
+} from './instagram';
 import { deleteMessage, listMessages, markMessage, MessageError } from './messages';
 import { releaseNotes, releases, setChannels, ShipError, tickPromo } from './ship';
 import { addIdea, deleteIdea, getIdea, IdeaError, ideaFileResponse, issueLinks, linkIssue, listIdeas, mergeIdeas, readIdeaFile, updateIdea, type IdeasEnv } from './ideas';
@@ -768,17 +771,21 @@ export async function attachVideo(env: DevEnv, gh: GitHub, input: { tool?: unkno
   return { sha, tool: slug, video: v?.id ?? null, url: `/tools/${slug}` };
 }
 
-/** Saves a YouTube comment as a private idea, or as an issue (without the commenter's name). */
+/** Saves a YouTube comment (or an Instagram one, with `post` instead of `video`) as a private idea, or as an issue (without the commenter's name). */
 export async function saveComment(
   env: DevEnv, rest: <T>(m: string, p: string, b?: object) => Promise<T>, owner: string,
-  input: { comment?: unknown; video?: unknown; target?: unknown; repo?: unknown; title?: unknown; labels?: string[]; note?: unknown },
+  input: { comment?: unknown; video?: unknown; post?: unknown; target?: unknown; repo?: unknown; title?: unknown; labels?: string[]; note?: unknown },
 ) {
-  const c = await commentToSave(env, input.comment, input.video);
+  const ig = input.post !== undefined;
+  const c = ig ? await igCommentToSave(env, input.comment, input.post) : await commentToSave(env, input.comment, input.video);
+  const mark = ig ? igMarkSaved : markCommentSaved;
+  const quote = ig ? igQuote : quoteComment;
+  const where = ig ? 'Instagram' : 'YouTube';
   const note = String(input.note ?? '').trim();
   if (input.target === 'idea') {
     const project = input.repo ? ownRepo(input.repo, owner).split('/')[1] : undefined;
-    const idea = await addIdea(env, { text: `${note ? `${note}\n\n` : ''}${c.text}\n\nYouTube comment on "${c.title}": ${c.url}`, project, tags: ['youtube'], source: 'youtube' });
-    await markCommentSaved(env, c.id, 'idea', 'idea', '/dev#launchpad');
+    const idea = await addIdea(env, { text: `${note ? `${note}\n\n` : ''}${c.text}\n\n${where} comment on "${c.title}": ${c.url}`, project, tags: [where.toLowerCase()], source: where.toLowerCase() });
+    await mark(env, c.id, 'idea', 'idea', '/dev#launchpad');
     return { saved: 'idea', id: idea.id };
   }
   if (input.target === 'issue') {
@@ -787,9 +794,9 @@ export async function saveComment(
     if (!title) throw new HttpError(400, 'Give the issue a title');
     const labels = input.labels ?? [];
     await ensureLabels(rest, repo, labels);
-    const { issue } = await saveIssue(rest, repo, { title, body: `${note ? `${note}\n\n` : ''}${quoteComment(c)}`, ...(labels.length && { labels }) });
+    const { issue } = await saveIssue(rest, repo, { title, body: `${note ? `${note}\n\n` : ''}${quote(c)}`, ...(labels.length && { labels }) });
     const label = `${issue.repo}#${issue.number}`;
-    await markCommentSaved(env, c.id, 'issue', label, issue.url);
+    await mark(env, c.id, 'issue', label, issue.url);
     return { saved: 'issue', issue: label, url: issue.url };
   }
   throw new HttpError(400, 'Save it as an "idea" or an "issue"');
@@ -974,11 +981,28 @@ export async function handleDev(request: Request, rawEnv: DevEnv, pathname: stri
     return json(404, { error: 'Not found' });
   }
 
-  if (action === 'instagram-status' && method === 'GET') {
+  if (action.startsWith('instagram-')) {
+    const url = new URL(request.url);
     try {
-      return json(200, await instagramStatus(env));
+      if (method === 'GET') {
+        if (action === 'instagram-status') return json(200, await instagramStatus(env));
+        if (action === 'instagram-overview') return json(200, await igOverview(env, url.searchParams.get('fresh') === '1'));
+        if (action === 'instagram-stats') return json(200, await postStats(env, url.searchParams.get('post')));
+        if (action === 'instagram-comments') return json(200, await igComments(env, url.searchParams.get('post') || undefined));
+      }
+      if (method === 'POST') {
+        const input = (await request.json().catch(() => ({}))) as Record<string, unknown>;
+        if (action === 'instagram-link') return json(200, await linkPost(env, input));
+        if (action === 'instagram-comment') {
+          if (!env.GITHUB_TOKEN || !env.GITHUB_REPO) return json(503, { error: 'GITHUB_TOKEN or GITHUB_REPO is not set (see docs/HOSTING.md)' });
+          const pg = new GitHub({ GITHUB_TOKEN: env.GITHUB_PROJECTS_TOKEN || env.GITHUB_TOKEN, GITHUB_REPO: env.GITHUB_REPO, GITHUB_API: env.GITHUB_API });
+          const { comment, post, target, repo, title } = input;
+          return json(200, await saveComment(env, (m, p, b) => pg.rest(m, p, b), env.GITHUB_REPO.split('/')[0], { comment, post: post ?? '', target, repo, title }));
+        }
+      }
+      return json(404, { error: 'Not found' });
     } catch (err) {
-      if (err instanceof InstagramError) return json(err.status, { error: err.message });
+      if (err instanceof InstagramError || err instanceof HttpError || err instanceof IdeaError || err instanceof IssueError || err instanceof FocusError) return json(err.status, { error: err.message });
       console.error('Instagram:', err instanceof Error ? err.message : String(err));
       return json(500, { error: 'Instagram failed. See the Worker logs.' });
     }

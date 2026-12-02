@@ -76,6 +76,9 @@ const SCHEMA = [
   'CREATE TABLE IF NOT EXISTS promo_off (ref TEXT NOT NULL, channel TEXT NOT NULL, PRIMARY KEY (ref, channel))',
   `CREATE TABLE IF NOT EXISTS saved_comments (
     comment_id TEXT PRIMARY KEY, kind TEXT NOT NULL, label TEXT NOT NULL, url TEXT NOT NULL, created INTEGER NOT NULL)`,
+  // Instagram (worker/instagram.ts): what each post shows (a ship's ref or a site page). Saved comments share saved_comments.
+  `CREATE TABLE IF NOT EXISTS ig_links (
+    media_id TEXT NOT NULL, ref TEXT NOT NULL, label TEXT NOT NULL, created INTEGER NOT NULL, PRIMARY KEY (media_id, ref))`,
   `CREATE TABLE IF NOT EXISTS video_uploads (
     id TEXT PRIMARY KEY, name TEXT NOT NULL, size INTEGER NOT NULL, type TEXT NOT NULL, title TEXT NOT NULL,
     session TEXT, video_id TEXT, origin TEXT NOT NULL, created INTEGER NOT NULL)`,
