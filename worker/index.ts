@@ -153,7 +153,7 @@ async function handleContact(request: Request, env: Env): Promise<Response> {
 /**
  * A URL with no file. Built files under /assets get a plain 404 that is never cached: during a deploy a browser can ask
  * for a file that isn't there yet, and the year-long cache rule in public/_headers must not apply to that answer.
- * Every other URL gets the empty app (404.html), which shows the 404 page, or /dev.
+ * Every other URL gets the empty app (404.html), which shows the 404 page, or /dev (answered with 200).
  */
 async function notFound(request: Request, env: Env, pathname: string): Promise<Response> {
   if (pathname.startsWith('/assets/')) {
@@ -161,6 +161,12 @@ async function notFound(request: Request, env: Env, pathname: string): Promise<R
   }
   if (request.method !== 'GET' && request.method !== 'HEAD') return json(404, { error: 'Not found' });
   const page = await env.ASSETS.fetch(new Request(new URL('/404', request.url), { method: request.method }));
+  // /dev is a real page with no file of its own: the app shows it, so it answers 200 and stays out of the 404 counts.
+  if (pathname === '/dev' || pathname === '/dev/') {
+    const headers = new Headers(page.headers);
+    headers.set('X-Robots-Tag', 'noindex');
+    return new Response(page.body, { status: 200, headers });
+  }
   return new Response(page.body, { status: 404, headers: page.headers });
 }
 

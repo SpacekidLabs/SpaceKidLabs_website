@@ -38,7 +38,7 @@ How URLs are served (`assets` in `wrangler.jsonc`):
 
 - `/tools/databend` serves `dist/tools/databend.html`, `/archive/wavesets` serves `dist/archive/wavesets.html`.
 - Any other URL gets `dist/404.html` with a real **404** status, from the Worker (`notFound` in `worker/index.ts`). The
-  React app then shows the 404 page (or `/dev`, which has no file). These visits, bots included, count toward the free
+  React app then shows the 404 page. `/dev` has no file either: it gets the same page with a 200 status (and `noindex`), so it doesn't show up as a 404 in Traffic. These visits, bots included, count toward the free
   plan's 100,000 Worker requests a day; real pages and files don't.
 - A missing file under `/assets/` gets a plain 404 with `Cache-Control: no-store`. Cloudflare's own 404
   (`not_found_handling: "404-page"`) carried the one-year `immutable` header from `_headers`, so a browser that asked
