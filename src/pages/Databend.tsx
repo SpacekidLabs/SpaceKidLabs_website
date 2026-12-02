@@ -11,6 +11,7 @@ import { ToolPreview } from '../components/ToolPreview';
 import { ButtonLink } from '../components/ui/Button';
 import { YoutubeFacade } from '../components/YoutubeFacade';
 import { TOOLS } from '../data/tools';
+import { WindowsComingSoon } from '../components/WindowsComingSoon';
 import {
   ARCH_LABEL,
   DATABEND_RELEASE as RELEASE,
@@ -175,6 +176,7 @@ export function DatabendPage() {
                   </div>
                 );
               })}
+              <WindowsComingSoon block />
               <p className="font-mono text-xs text-zinc-500">
                 {fromGitHub ? (
                   <a href={RELEASE.pageUrl ?? DATABEND_RELEASES_URL} target="_blank" rel="noreferrer" className="hover:text-brand-orange underline underline-offset-2">
@@ -197,7 +199,7 @@ export function DatabendPage() {
                 <span>Open in browser</span>
                 <ExternalLink className="w-4 h-4" />
               </ButtonLink>
-              <p className="font-mono text-xs text-zinc-500">Use this on Windows or Linux, or to try it before installing.</p>
+              <p className="font-mono text-xs text-zinc-500">Use this on Linux, on Windows until the Windows app is out, or to try it before installing.</p>
             </div>
           </div>
 
@@ -211,7 +213,7 @@ export function DatabendPage() {
               <li>{MIN_MACOS}</li>
               <li>{macTypes}</li>
               <li>Opens WAV, MP3, FLAC, OGG, AAC and M4A; saves WAV</li>
-              <li>No Windows or Linux app yet; use the web app instead</li>
+              <li>Windows app coming soon; until then, and on Linux, use the web app</li>
             </ul>
           </ScrollReveal>
 

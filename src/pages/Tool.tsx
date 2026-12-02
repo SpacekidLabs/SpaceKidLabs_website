@@ -6,6 +6,7 @@ import { BackToTools, ToolPosts } from '../components/ToolPosts';
 import { ToolPreview } from '../components/ToolPreview';
 import { YoutubeFacade } from '../components/YoutubeFacade';
 import { accentVar, ButtonLink } from '../components/ui/Button';
+import { WindowsComingSoon } from '../components/WindowsComingSoon';
 import { CardTitle, Eyebrow, PageTitle } from '../components/ui/Heading';
 import { Page } from '../components/ui/Page';
 import { TOOLS, type Tool } from '../data/tools';
@@ -52,6 +53,7 @@ function ToolDetails({ tool }: { key?: string; tool: Tool }) {
 
         <div className="mt-10 flex flex-wrap items-center gap-x-6 gap-y-4">
           {tool.download && <ButtonLink href={tool.download.url}>{tool.download.label} <Download className="w-4 h-4" aria-hidden="true" /></ButtonLink>}
+          {tool.download?.windows === 'coming-soon' && <WindowsComingSoon />}
           {tool.appUrl && <ButtonLink href={tool.appUrl}>Open {tool.title} <ExternalLink className="w-4 h-4" aria-hidden="true" /></ButtonLink>}
           {release && <ButtonLink href={release.url} variant="quiet">Release notes on GitHub</ButtonLink>}
         </div>

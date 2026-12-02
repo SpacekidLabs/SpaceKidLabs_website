@@ -21,8 +21,8 @@ export interface Tool extends ToolBase {
   hook: string;
   /** `date`: YYYY-MM-DD, puts the release in the home page's feed. */
   release?: { version: string; date: string | null; url: string };
-  /** The installer, for plugins and apps. `install`: steps after downloading. */
-  download?: { url: string; label: string; requirements: string[]; install: string[]; notes?: string[] };
+  /** The installer, for plugins and apps. `install`: steps after downloading. `windows`: shows Windows as coming soon. */
+  download?: { url: string; label: string; requirements: string[]; install: string[]; notes?: string[]; windows?: 'coming-soon' };
   /** A YouTube video of it, shown on its page. */
   video?: { id: string; title: string };
   /** Where it runs in the browser. */
@@ -61,6 +61,7 @@ export const TOOLS: Tool[] = [
     download: {
       url: 'https://github.com/SpacekidLabs/granular-drums/releases/download/v0.2.0/Granular-Drums-0.2.0-universal.pkg',
       label: 'Download for macOS · 155 MB',
+      windows: 'coming-soon',
       requirements: ['macOS 11 Big Sur or later, Apple Silicon or Intel', 'A DAW that hosts VST3 or CLAP instruments', "No Audio Unit, so it won't load in Logic Pro or GarageBand"],
       install: [
         'Open the downloaded .pkg.',
@@ -85,6 +86,7 @@ export const TOOLS: Tool[] = [
     download: {
       url: 'https://github.com/SpacekidLabs/squigs/releases/download/v0.11.0/Squigs-0.11.0-universal.dmg',
       label: 'Download for macOS · 14 MB',
+      windows: 'coming-soon',
       requirements: ['macOS 11 Big Sur or later, Apple Silicon or Intel', "A standalone app: no plugin version, and it doesn't host plugins"],
       install: [
         'Open the downloaded .dmg and drag Squigs into Applications.',
@@ -109,6 +111,7 @@ export const TOOLS: Tool[] = [
     download: {
       url: 'https://github.com/SpacekidLabs/bird-synth/releases/download/v0.5.0/BIRD-0.5.0-universal.pkg',
       label: 'Download for macOS · 8 MB',
+      windows: 'coming-soon',
       requirements: ['macOS 11 Big Sur or later, Apple Silicon or Intel', 'A DAW that hosts VST3 or CLAP instruments', "No Audio Unit, so it won't load in Logic Pro or GarageBand"],
       install: [
         'Open the downloaded .pkg.',
@@ -133,6 +136,7 @@ export const TOOLS: Tool[] = [
     download: {
       url: 'https://github.com/SpacekidLabs/gendy/releases/download/v1.0.0/GENDY-1.0.0-universal.pkg',
       label: 'Download for macOS · 8 MB',
+      windows: 'coming-soon',
       requirements: ['macOS 11 Big Sur or later, Apple Silicon or Intel', 'A DAW that hosts VST3 or CLAP instruments', "No Audio Unit, so it won't load in Logic Pro or GarageBand"],
       install: [
         'Open the downloaded .pkg.',
