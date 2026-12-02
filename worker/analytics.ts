@@ -42,6 +42,16 @@ async function query<T>(env: Required<Pick<AnalyticsEnv, 'CF_API_TOKEN'>> & Anal
   return { ok: true, data: body.data };
 }
 
+/** "https://example.com/page?x=1" → "example.com/page"; "" when there was none. */
+function referer(url: string): string {
+  try {
+    const u = new URL(url);
+    return (u.host + u.pathname).replace(/\/$/, '');
+  } catch {
+    return '';
+  }
+}
+
 const iso = (d: Date) => d.toISOString().slice(0, 10);
 
 interface DayGroup {
@@ -71,7 +81,7 @@ export async function cloudflareAnalytics(env: AnalyticsEnv, days: number) {
   const from = new Date(now.getTime() - (days - 1) * 86_400_000);
   const dayBefore = new Date(now.getTime() - 86_400_000);
 
-  const [zone, paths, worker] = await Promise.all([
+  const [zone, paths, worker, missing] = await Promise.all([
     query<{ viewer: { zones: Array<{ httpRequests1dGroups: DayGroup[] }> } }>(authed, `
       query ($zone: String!, $from: Date!, $to: Date!) {
         viewer { zones(filter: { zoneTag: $zone }) {
@@ -106,6 +116,15 @@ export async function cloudflareAnalytics(env: AnalyticsEnv, days: number) {
           }
         } }
       }`, { account: env.CF_ACCOUNT_ID, from: iso(from), to: iso(now), script: WORKER_NAME }),
+    // URLs that answered 404 in the last 24 hours, with where the visit came from, to find broken links and bots.
+    query<{ viewer: { zones: Array<{ httpRequestsAdaptiveGroups: Array<{ count: number; dimensions: { clientRequestPath: string; clientRequestReferer: string } }> }> } }>(authed, `
+      query ($zone: String!, $from: Time!, $to: Time!) {
+        viewer { zones(filter: { zoneTag: $zone }) {
+          httpRequestsAdaptiveGroups(limit: 25, orderBy: [count_DESC], filter: {
+            datetime_geq: $from, datetime_leq: $to, edgeResponseStatus: 404
+          }) { count dimensions { clientRequestPath clientRequestReferer } }
+        } }
+      }`, { zone: env.CF_ZONE_ID, from: dayBefore.toISOString(), to: now.toISOString() }),
   ]);
 
   let traffic: Section<{
@@ -151,6 +170,17 @@ export async function cloudflareAnalytics(env: AnalyticsEnv, days: number) {
     topPages: paths.ok
       ? { ok: true as const, items: (paths.data.viewer.zones[0]?.httpRequestsAdaptiveGroups ?? []).map(p => ({ name: p.dimensions.clientRequestPath, count: p.count })) }
       : paths,
+    notFound: missing.ok
+      ? {
+          ok: true as const,
+          items: (missing.data.viewer.zones[0]?.httpRequestsAdaptiveGroups ?? []).map(p => ({
+            name: p.dimensions.clientRequestPath,
+            count: p.count,
+            // Only the referring site and path, never its query string.
+            from: referer(p.dimensions.clientRequestReferer),
+          })),
+        }
+      : missing,
     worker: worker.ok
       ? {
           ok: true as const,
