@@ -521,6 +521,13 @@ export function VideosTab({ sub, onSub }: { sub: string; onSub: (sub: string) =>
   useEffect(() => { load(); }, []);
   const playing = sub.startsWith('draft:') ? sub.slice(6) : '';
   const issue = /^V-\d+$/i.test(sub) ? sub.toUpperCase() : '';
+  // A draft opened from a link (e.g. Claude's) may be newer than the list: ask once more.
+  const asked = useRef('');
+  useEffect(() => {
+    if (!playing || !drafts || drafts.drafts.some(d => d.id === playing) || asked.current === playing) return;
+    asked.current = playing;
+    load();
+  }, [playing, drafts]);
   // Opening an issue goes to the top of the page (the address changes); the issues are below the drafts.
   useEffect(() => {
     if (!issue && !newFor) return;
