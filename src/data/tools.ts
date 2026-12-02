@@ -115,6 +115,7 @@ export const TOOLS: Tool[] = [
       ],
       notes: ['Open source, GPL-3.0-or-later. The code is on GitHub.'],
     },
+    video: { id: 'eVLXl1VvUfA', title: "BIRD: a physical modelling synth (free plugin)" },
     posts: ['bird'],
   },
   {
