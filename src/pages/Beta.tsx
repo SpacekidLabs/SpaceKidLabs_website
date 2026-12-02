@@ -76,7 +76,7 @@ export function BetaPage() {
         <Eyebrow className="mb-4">// Windows beta · testers only</Eyebrow>
         <PageTitle className="mb-6">Windows beta</PageTitle>
         <p className="font-sans font-light text-zinc-300 text-lg leading-relaxed">
-          Thanks for helping. These are the first Windows (64-bit) builds of six free SpaceKidLabs tools. They already work on
+          Thanks for helping. These are the first Windows (64-bit) builds of five free SpaceKidLabs tools. They already work on
           Mac, so the goal is to find what's different on Windows: installing, the window, sound, saving and files.
         </p>
         {ready && (tester ? <Tested tester={tester} onForget={() => { try { localStorage.removeItem(TESTER_KEY); } catch { /* ignore */ } setTester(null); }} /> : <SignUp onDone={t => { write(TESTER_KEY, t); setTester(t); }} />)}

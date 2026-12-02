@@ -104,18 +104,6 @@ export const BETA_TOOLS: BetaTool[] = [
     ],
   },
   {
-    slug: 'pv-synth',
-    title: 'PV Synth',
-    kind: 'Phase vocoder · VST3, CLAP',
-    zip: zip('pv-synth', 'PV-Synth'),
-    checks: [
-      { id: 'pv-load', text: 'Loading a sample works, both from the file picker and by dragging from File Explorer' },
-      { id: 'pv-formats', text: 'WAV works, and note which other formats you tried (MP3, FLAC, AIFF)' },
-      { id: 'pv-scrub', text: 'Scrub, freeze and smear respond while notes play' },
-      { id: 'pv-reopen', text: 'The loaded sample is still there after saving and reopening the project' },
-    ],
-  },
-  {
     slug: 'squigs',
     title: 'Squigs',
     kind: 'Standalone app',
