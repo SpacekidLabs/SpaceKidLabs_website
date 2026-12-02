@@ -31,6 +31,7 @@ import {
   accountNumbers as igAccountNumbers, allLinks as igLinks, InstagramError, linkPost, listComments as igComments, listPosts as igPosts, postStats as igPostStats,
   status as igStatus, weeklyNumbers as igWeekly,
 } from './instagram';
+import { createDraft as igCreateDraft, dropDraft as igDropDraft, listDrafts as igDraftList, publishDraft as igPublish, unschedule as igUnschedule, updateDraft as igUpdateDraft } from './igdrafts';
 import { MilestoneError, milestoneOverview, repoMilestones, saveMilestone, setIssueMilestone } from './milestones';
 import { commentIssue, IssueError, listAllIssues, listIssues, ownRepo, readIssue, saveIssue, type Rest } from './issues';
 import { githubStats, projects } from './stats';
@@ -1204,6 +1205,57 @@ export function buildServer(rawEnv: DevEnv): McpServer {
     },
     annotations: WRITE,
   }, ({ size, priority, ...input }) => run(() => saveComment(env, rest, owner, { ...input, labels: focusLabels(size, priority) })));
+
+  const IG_FILE = z.object({ name: z.string().max(200), type: z.enum(['video/mp4', 'video/quicktime', 'image/jpeg']), size: z.number().int().positive() });
+
+  server.registerTool('list_ig_drafts', {
+    title: 'Instagram drafts',
+    description: 'Instagram posts waiting in /dev (Instagram has no private drafts): drafts, scheduled ones, ones being published or that failed, and the last week\'s published ones.',
+    inputSchema: {},
+    annotations: READ,
+  }, () => run(async () => ({ drafts: await igDraftList(env) })));
+
+  server.registerTool('start_ig_draft', {
+    title: 'Start an Instagram draft',
+    description:
+      'Makes a draft in /dev for a Reel (one MP4/MOV, 9:16), an image (one JPEG) or a carousel (2–10 JPEGs/videos), up to 95 MB a file. Nothing goes ' +
+      'to Instagram. Returns an upload link for Claude Code to send the files from the Mac in pieces with curl (see `how`), after the user said yes ' +
+      'in the chat to uploading those files. The link is a secret: never show it, log it or save it.',
+    inputSchema: {
+      kind: z.enum(['reel', 'image', 'carousel']), caption: z.string().max(2200), files: z.array(IG_FILE).min(1).max(10),
+      shareToFeed: z.boolean().optional().describe('Reels: also show it in the feed (default true)'),
+      coverMs: z.number().int().nonnegative().optional().describe('Reels: the cover frame, in ms from the start'),
+      ref: z.string().url().optional().describe('The ship it promotes (promo_checklist ref): linked once it is out'), label: z.string().max(200).optional(),
+    },
+    annotations: WRITE,
+  }, input => run(() => igCreateDraft(env, input, SITE)));
+
+  server.registerTool('update_ig_draft', {
+    title: 'Change an Instagram draft',
+    description: 'Changes a draft\'s caption, share-to-feed, cover frame or ship before it is published. Use unschedule: true to turn a scheduled one back into a draft.',
+    inputSchema: {
+      id: z.string(), caption: z.string().max(2200).optional(), shareToFeed: z.boolean().optional(), coverMs: z.number().int().nonnegative().nullable().optional(),
+      ref: z.string().url().nullable().optional(), label: z.string().max(200).optional(), unschedule: z.boolean().optional(),
+    },
+    annotations: { ...WRITE, idempotentHint: true },
+  }, ({ unschedule, ...input }) => run(() => (unschedule ? igUnschedule(env, input.id) : igUpdateDraft(env, input))));
+
+  server.registerTool('publish_ig_draft', {
+    title: 'Publish an Instagram draft',
+    description:
+      'Publishes a draft on @spacekidlabs now, or at `at`. It is public at once and can\'t be made private again. Call it only after the user said ' +
+      'yes in this chat to this exact draft (show its caption and files first), and ask in the same question which ship it promotes, if any ' +
+      '(set it with update_ig_draft first; its Instagram promo box is then ticked). A Reel takes a few minutes; check with list_ig_drafts.',
+    inputSchema: { id: z.string(), at: z.string().optional().describe('ISO time with a time zone, 5 minutes to 75 days ahead; default now') },
+    annotations: { readOnlyHint: false, destructiveHint: false, openWorldHint: true },
+  }, input => run(() => igPublish(env, input, SITE)));
+
+  server.registerTool('drop_ig_draft', {
+    title: 'Drop an Instagram draft',
+    description: 'Deletes a draft that isn\'t published, with its files. Nothing asks again: confirm with the user first.',
+    inputSchema: { id: z.string() },
+    annotations: { readOnlyHint: false, destructiveHint: true, openWorldHint: false },
+  }, ({ id }) => run(() => igDropDraft(env, id)));
 
   // ---------- Weekly review ----------
 

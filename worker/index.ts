@@ -11,6 +11,7 @@
  *   - event counts: POST /api/event (worker/events.ts) counts plays, downloads and labs started;
  *   - the MCP connector at /mcp (worker/mcp.ts), behind OAuth (worker/oauth.ts and Cloudflare's OAuthProvider,
  *     which serves /token, /register and the /.well-known metadata);
+ *   - Instagram drafts: /api/ig-media and /api/ig-upload, and the Cron Trigger that publishes (worker/igdrafts.ts);
  *   - 404s: every URL that has no file (notFound below).
  * See docs/HOSTING.md.
  */
@@ -23,6 +24,8 @@ import { handleEvent, record, type EventsEnv } from './events';
 import { saveMessage } from './messages';
 import { handleCapture } from './capture';
 import { handleToday } from './today';
+import { putChunk, runSchedule, serveMedia } from './igdrafts';
+import { InstagramError } from './instagram';
 
 interface Env extends DevEnv, EventsEnv {
   /** The static files in dist/. */
@@ -174,6 +177,22 @@ const site: ExportedHandler<Env> = {
     if (pathname === '/api/capture') return handleCapture(request, env);
     if (pathname === '/api/today') return handleToday(request, env);
     if (pathname.startsWith('/api/dev/')) return handleDev(request, env, pathname);
+    // Instagram drafts (worker/igdrafts.ts): files for Instagram to fetch while publishing, and the upload link for
+    // Claude Code. Both are reached only with a random key that one draft holds for a short time.
+    const media = pathname.match(/^\/api\/ig-media\/([0-9a-f]+)\/([0-9a-f]+)$/);
+    if (media && (request.method === 'GET' || request.method === 'HEAD')) return serveMedia(env, media[1], media[2]);
+    const upload = pathname.match(/^\/api\/ig-upload\/([0-9a-f]+)$/);
+    if (upload && request.method === 'PUT') {
+      const q = new URL(request.url).searchParams;
+      if (Number(request.headers.get('Content-Length') ?? 0) > 2_000_000) return json(413, { error: 'Send pieces of at most 1,900,000 bytes' });
+      try {
+        return json(200, await putChunk(env, { key: upload[1] }, q.get('file'), q.get('n'), await request.arrayBuffer()));
+      } catch (err) {
+        if (err instanceof InstagramError) return json(err.status, { error: err.message });
+        console.error('Instagram upload:', err instanceof Error ? err.message : String(err));
+        return json(500, { error: 'Saving the piece failed' });
+      }
+    }
     if (pathname === '/authorize') return handleAuthorize(request, env);
     if (pathname.startsWith('/api/')) return json(404, { error: 'Not found' });
     return notFound(request, env, pathname);
@@ -215,5 +234,9 @@ function provider(origin: string): OAuthProvider<Env> {
 export default {
   fetch(request: Request, env: Env, ctx: ExecutionContext) {
     return provider(env.SITE_ORIGIN || 'https://spacekidlabs.com').fetch(request, env, ctx);
+  },
+  /** Every 5 minutes (triggers in wrangler.jsonc): Instagram posts scheduled or being processed (worker/igdrafts.ts). */
+  async scheduled(_controller: ScheduledController, env: Env, ctx: ExecutionContext) {
+    ctx.waitUntil(runSchedule(env, env.SITE_ORIGIN || 'https://spacekidlabs.com').catch(err => console.error('Instagram schedule:', err instanceof Error ? err.message : String(err))));
   },
 } satisfies ExportedHandler<Env>;

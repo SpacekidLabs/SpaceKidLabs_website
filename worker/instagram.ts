@@ -148,6 +148,27 @@ async function get<T>(env: InstagramEnv, path: string): Promise<T> {
   throw new InstagramError(r.status === 404 || r.status === 400 ? r.status : 502, `Meta said: ${r.message}`);
 }
 
+/** A POST to the Graph API with form fields (publishing). Errors as for get. */
+export async function send<T>(env: InstagramEnv, path: string, fields: Record<string, string>): Promise<T> {
+  const { token, host } = await ready(env);
+  let res: Response;
+  try {
+    res = await fetch(`${HOSTS[host]}${path}`, { method: 'POST', headers: { Authorization: `Bearer ${token}` }, body: new URLSearchParams(fields) });
+  } catch (err) {
+    throw new InstagramError(502, `Could not reach Meta: ${err instanceof Error ? err.message : String(err)}`);
+  }
+  const body = (await res.json().catch(() => ({}))) as T & GraphError & { error?: { error_user_msg?: string } };
+  if (res.ok && !body.error) return body;
+  const message = clean(body.error?.error_user_msg || body.error?.message || `HTTP ${res.status}`);
+  console.error(`Instagram POST ${path}: ${res.status} ${body.error?.code ?? ''} ${message}`);
+  if (body.error?.code === 190) { knownHost = null; throw new InstagramError(401, 'Meta says the token is not valid any more. See /dev → Instagram.'); }
+  if (body.error?.code === 10 || body.error?.code === 200) throw new InstagramError(403, `The token doesn't have the permission for that: ${message}`);
+  throw new InstagramError(res.status === 400 ? 400 : 502, `Meta said: ${message}`);
+}
+
+/** A GET for the other Instagram modules. */
+export const read = get;
+
 const db = async (env: InstagramEnv) => {
   const d = ideasDb(env);
   await dbReady();

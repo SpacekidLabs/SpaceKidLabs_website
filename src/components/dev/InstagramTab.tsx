@@ -1,15 +1,16 @@
-import { useEffect, useState } from 'react';
-import { ArrowUpRight, ChevronDown, Heart, Instagram, Link2, MessageSquare, RefreshCw } from 'lucide-react';
+import { useEffect, useState, type FormEvent } from 'react';
+import { ArrowUpRight, CalendarClock, ChevronDown, Heart, Instagram, Link2, MessageSquare, RefreshCw, Upload } from 'lucide-react';
 import { cn } from '../../lib/utils';
 import { api, postJson } from '../../lib/devApi';
 import { useProjects } from './useProjects';
 import { useMomentum, type PromoItem } from './Momentum';
-import { button, errorText, ghostButton, input, label } from './ui';
+import { button, errorText, Field, ghostButton, input, label } from './ui';
 
 /**
  * Instagram: @spacekidlabs (worker/instagram.ts). The token is the INSTAGRAM_TOKEN secret, made on the Meta app's
  * dashboard, so there is no Connect button here. The account and its numbers, every post with what it shows (which
- * ticks the ship's Instagram promo box), and comments saved as ideas or issues.
+ * ticks the ship's Instagram promo box), comments saved as ideas or issues, and drafts: Instagram has none of its own, so
+ * a post waits here (files in D1) until Publish or Schedule.
  */
 
 interface Status {
@@ -257,6 +258,197 @@ function Comments() {
   );
 }
 
+// ---------- Drafts ----------
+
+interface DraftFile { id: string; name: string; type: string; size: number; received: number }
+interface Draft {
+  id: string; kind: 'reel' | 'image' | 'carousel'; caption: string; shareToFeed: boolean; coverMs: number | null; ref: string | null; label: string | null;
+  files: DraftFile[]; ready: boolean; state: 'draft' | 'scheduled' | 'publishing' | 'published' | 'failed'; publishAt: number | null;
+  mediaId: string | null; permalink: string | null; error: string | null; created: number;
+}
+const CHUNK = 1_900_000;
+const MAX_FILE = 95 * 1024 * 1024;
+const ACCEPT = { reel: 'video/mp4,video/quicktime', image: 'image/jpeg', carousel: 'image/jpeg,video/mp4,video/quicktime' } as const;
+
+function withZone(local: string): string {
+  const off = -new Date(local).getTimezoneOffset();
+  const p = (n: number) => String(Math.floor(Math.abs(n))).padStart(2, '0');
+  return `${local}:00${off < 0 ? '-' : '+'}${p(off / 60)}:${p(off % 60)}`;
+}
+
+/** Sends a draft's files in pieces, going on from what already arrived. */
+async function sendFiles(draft: Draft, files: File[], onProgress: (f: number) => void) {
+  const total = draft.files.reduce((n, f) => n + f.size, 0);
+  let done = draft.files.reduce((n, f) => n + f.received, 0);
+  for (const [i, f] of draft.files.entries()) {
+    const file = files[i];
+    for (let n = Math.floor(f.received / CHUNK); n * CHUNK < f.size; n++) {
+      const piece = file.slice(n * CHUNK, Math.min(f.size, (n + 1) * CHUNK));
+      for (let attempt = 0; ; attempt++) {
+        try {
+          await api(`instagram-chunk?draft=${draft.id}&file=${f.id}&n=${n}`, { method: 'POST', headers: { 'Content-Type': 'application/octet-stream' }, body: piece });
+          break;
+        } catch (err) {
+          if (attempt >= 4) throw err;
+          await new Promise(r => setTimeout(r, 1500 * 2 ** attempt));
+        }
+      }
+      done += piece.size;
+      onProgress(done / total);
+    }
+  }
+}
+
+function NewDraft({ promo, onDone }: { promo: PromoItem[]; onDone: () => void }) {
+  const [open, setOpen] = useState(false);
+  const [kind, setKind] = useState<Draft['kind']>('reel');
+  const [files, setFiles] = useState<File[]>([]);
+  const [caption, setCaption] = useState('');
+  const [shareToFeed, setShareToFeed] = useState(true);
+  const [cover, setCover] = useState('');
+  const [ref, setRef] = useState('');
+  const [progress, setProgress] = useState<number | null>(null);
+  const [error, setError] = useState('');
+
+  async function submit(e: FormEvent) {
+    e.preventDefault();
+    setError('');
+    const big = files.find(f => f.size > MAX_FILE);
+    if (big) { setError(`${big.name} is over 95 MB. Export a smaller one.`); return; }
+    const ship = promo.find(p => p.ref === ref);
+    try {
+      setProgress(0);
+      const { draft } = await postJson<{ draft: Draft }>('instagram-draft', {
+        kind, caption, shareToFeed, coverMs: cover ? Math.round(Number(cover) * 1000) : null, ref: ref || undefined, label: ship?.label,
+        files: files.map(f => ({ name: f.name, type: f.type || (f.name.toLowerCase().endsWith('.mov') ? 'video/quicktime' : ''), size: f.size })),
+      });
+      await sendFiles(draft, files, setProgress);
+      setFiles([]); setCaption(''); setCover(''); setRef(''); setOpen(false);
+      onDone();
+    } catch (err) {
+      setError(`${errorText(err)}. The draft keeps what arrived; drop it or try again.`);
+      onDone();
+    } finally {
+      setProgress(null);
+    }
+  }
+
+  if (!open) return <button type="button" className={cn(button, 'py-2 inline-flex items-center gap-2')} onClick={() => setOpen(true)}><Upload className="w-4 h-4" aria-hidden /> New draft</button>;
+  return (
+    <form onSubmit={submit} className="border border-zinc-800 p-4 space-y-4">
+      <p className="font-mono text-[11px] text-zinc-500">Nothing goes to Instagram until you press Publish or Schedule on the draft. Files up to 95 MB each.</p>
+      <div className="flex flex-wrap gap-4">
+        {(['reel', 'image', 'carousel'] as const).map(k => (
+          <label key={k} className="inline-flex items-center gap-2 text-sm text-zinc-300">
+            <input type="radio" name="kind" checked={kind === k} onChange={() => { setKind(k); setFiles([]); }} /> {k === 'reel' ? 'Reel (MP4/MOV, 9:16)' : k === 'image' ? 'Image (JPEG)' : 'Carousel (2–10)'}
+          </label>
+        ))}
+      </div>
+      <Field name="Files">
+        <input type="file" accept={ACCEPT[kind]} multiple={kind === 'carousel'} required onChange={e => setFiles([...(e.target.files ?? [])])}
+          className="block w-full text-sm text-zinc-400 file:mr-4 file:px-4 file:py-2 file:border-0 file:bg-zinc-800 file:text-zinc-200 file:font-mono file:text-xs file:uppercase" />
+      </Field>
+      <Field name="Caption" hint="Up to 2,200 characters, 30 hashtags, 20 @mentions">
+        <textarea className={cn(input, 'min-h-32')} value={caption} onChange={e => setCaption(e.target.value)} maxLength={2200} />
+      </Field>
+      {kind === 'reel' && (
+        <div className="flex flex-wrap gap-6 items-end">
+          <label className="inline-flex items-center gap-2 text-sm text-zinc-300"><input type="checkbox" checked={shareToFeed} onChange={e => setShareToFeed(e.target.checked)} /> Also in the feed</label>
+          <Field name="Cover frame (seconds in)"><input className={cn(input, 'w-32')} type="number" min="0" step="0.1" value={cover} onChange={e => setCover(e.target.value)} /></Field>
+        </div>
+      )}
+      <Field name="Promotes (its Instagram promo box is ticked once it's out)">
+        <select className={input} value={ref} onChange={e => setRef(e.target.value)}>
+          <option value="">Nothing</option>{promo.map(p => <option key={p.ref} value={p.ref}>{p.label}</option>)}
+        </select>
+      </Field>
+      <div className="flex flex-wrap items-center gap-3">
+        <button className={cn(button, 'py-2')} disabled={progress !== null || !files.length || (kind === 'carousel' ? files.length < 2 || files.length > 10 : files.length !== 1)}>
+          {progress === null ? 'Save draft' : `Uploading ${Math.round(progress * 100)}%`}
+        </button>
+        <button type="button" className={small} onClick={() => setOpen(false)} disabled={progress !== null}>Cancel</button>
+      </div>
+      {error && <p role="status" className="font-mono text-xs text-red-400">{error}</p>}
+    </form>
+  );
+}
+
+function DraftCard({ draft, onChange }: { key?: string; draft: Draft; onChange: () => void }) {
+  const [caption, setCaption] = useState(draft.caption);
+  const [at, setAt] = useState('');
+  const [busy, setBusy] = useState(false);
+  const [message, setMessage] = useState<{ ok: boolean; text: string } | null>(null);
+  useEffect(() => setCaption(draft.caption), [draft.caption]);
+  const zone = Intl.DateTimeFormat().resolvedOptions().timeZone;
+  const editable = draft.state === 'draft' || draft.state === 'failed';
+  const first = draft.caption.split('\n')[0].slice(0, 60) || `this ${draft.kind}`;
+
+  async function run(path: string, data: object, ok: string) {
+    setBusy(true); setMessage(null);
+    try { await postJson(path, data); setMessage({ ok: true, text: ok }); onChange(); } catch (err) { setMessage({ ok: false, text: errorText(err) }); } finally { setBusy(false); }
+  }
+  const tone = { draft: 'border-amber-700/70 text-amber-300', scheduled: 'border-sky-800 text-sky-300', publishing: 'border-sky-800 text-sky-300', published: 'border-emerald-800 text-emerald-400', failed: 'border-red-800 text-red-400' }[draft.state];
+
+  return (
+    <li className="border border-zinc-900 p-4 space-y-3">
+      <p className="flex flex-wrap items-center gap-x-4 gap-y-1 font-mono text-[11px] text-zinc-500">
+        <span className={cn('px-1.5 py-0.5 border uppercase tracking-widest text-[9px]', tone)}>{draft.state}</span>
+        <span className="uppercase">{draft.kind}</span>
+        <span>{draft.files.map(f => `${f.name} (${f.received < f.size ? `${Math.round((f.received / f.size) * 100)}%` : `${(f.size / 1048576).toFixed(1)} MB`})`).join(', ')}</span>
+        {draft.label && <span className="inline-flex items-center gap-1 text-zinc-400"><Link2 className="w-3 h-3" aria-hidden /> {draft.label}</span>}
+        {draft.publishAt && draft.state === 'scheduled' && <span className="text-sky-300">{new Date(draft.publishAt).toLocaleString()}</span>}
+      </p>
+      {draft.state === 'published' && draft.permalink ? (
+        <a href={draft.permalink} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 text-sm text-zinc-200 hover:text-white">Out on Instagram <ArrowUpRight className="w-3 h-3" aria-hidden /></a>
+      ) : editable ? (
+        <textarea className={cn(input, 'min-h-24')} value={caption} onChange={e => setCaption(e.target.value)} maxLength={2200} aria-label="Caption" />
+      ) : <p className="text-sm text-zinc-300 whitespace-pre-wrap break-words">{draft.caption}</p>}
+      {draft.error && <p className="font-mono text-[11px] text-red-400">{draft.error}</p>}
+      {draft.state === 'publishing' && <p className="font-mono text-[11px] text-zinc-500">Instagram is processing it; the Worker publishes it when it's ready (checks every 5 minutes).</p>}
+      <fieldset disabled={busy} className="flex flex-wrap items-end gap-2">
+        {editable && caption !== draft.caption && <button type="button" className={small} onClick={() => run('instagram-draft-update', { id: draft.id, caption }, 'Saved.')}>Save caption</button>}
+        {editable && draft.ready && (
+          <>
+            <button type="button" className={cn(button, 'py-1.5')} onClick={() => confirm(`Publish "${first}" on @spacekidlabs now? It is public at once.`) && run('instagram-publish', { id: draft.id }, 'Publishing.')}>Publish now</button>
+            <input type="datetime-local" className={cn(input, 'w-auto')} value={at} onChange={e => setAt(e.target.value)} aria-label={`Schedule (${zone})`} />
+            <button type="button" className={small} disabled={!at}
+              onClick={() => confirm(`Publish "${first}" on ${new Date(at).toLocaleString()} (${zone})?`) && run('instagram-publish', { id: draft.id, at: withZone(at) }, 'Scheduled.')}>
+              <CalendarClock className="w-3.5 h-3.5" aria-hidden /> Schedule
+            </button>
+          </>
+        )}
+        {editable && !draft.ready && <span className="font-mono text-[11px] text-amber-400">Files missing: start a new draft with them, or drop this one.</span>}
+        {draft.state === 'scheduled' && <button type="button" className={small} onClick={() => run('instagram-unschedule', { id: draft.id }, 'Back to a draft.')}>Cancel schedule</button>}
+        {draft.state !== 'published' && draft.state !== 'publishing' && (
+          <button type="button" className="font-mono text-[11px] text-zinc-500 hover:text-red-400" onClick={() => confirm('Drop this draft and its files?') && run('instagram-draft-drop', { id: draft.id }, 'Dropped.')}>drop</button>
+        )}
+      </fieldset>
+      {message && <p role="status" className={cn('font-mono text-xs', message.ok ? 'text-emerald-400' : 'text-red-400')}>{message.text}</p>}
+    </li>
+  );
+}
+
+function Drafts({ promo, onPublished }: { promo: PromoItem[]; onPublished: () => void }) {
+  const [drafts, setDrafts] = useState<Draft[] | null>(null);
+  const [error, setError] = useState('');
+  const load = () => api<{ drafts: Draft[] }>('instagram-drafts').then(r => { setDrafts(r.drafts); setError(''); }).catch(e => setError(errorText(e)));
+  useEffect(() => { load(); }, []);
+  // While something is being published, look again every half minute.
+  useEffect(() => {
+    if (!drafts?.some(d => d.state === 'publishing')) return;
+    const t = setInterval(() => { load(); onPublished(); }, 30_000);
+    return () => clearInterval(t);
+  }, [drafts]);
+  return (
+    <section className="space-y-4">
+      <h2 className="font-display font-bold text-xl text-white tracking-wide">Drafts</h2>
+      <NewDraft promo={promo} onDone={load} />
+      {error && <p className="font-mono text-xs text-red-400">{error}</p>}
+      {drafts && drafts.length > 0 && <ul className="space-y-3">{drafts.map(d => <DraftCard key={d.id} draft={d} onChange={() => { load(); onPublished(); }} />)}</ul>}
+    </section>
+  );
+}
+
 // ---------- Tab ----------
 
 export function InstagramTab() {
@@ -290,6 +482,7 @@ export function InstagramTab() {
       {status?.connected && data && (
         <>
           <AccountNumbers data={data} />
+          <Drafts promo={m.data?.promo?.items ?? []} onPublished={() => { load(true); m.reload(); }} />
           <section>
             <div className="flex flex-wrap items-end justify-between gap-4 mb-4">
               <h2 className="font-display font-bold text-xl text-white tracking-wide">Posts <span className="text-zinc-500 font-normal">· {data.posts.length}</span></h2>

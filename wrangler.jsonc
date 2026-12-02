@@ -60,6 +60,9 @@
 
   "analytics_engine_datasets": [{ "binding": "EVENTS", "dataset": "spacekidlabs_events" }],
 
+  // Every 5 minutes: Instagram posts scheduled or still processing (worker/igdrafts.ts). Free plan: up to 5 crons.
+  "triggers": { "crons": ["*/5 * * * *"] },
+
   "routes": [{ "pattern": "spacekidlabs.com", "custom_domain": true }],
   "workers_dev": true,
   "observability": { "enabled": true }

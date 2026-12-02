@@ -39,6 +39,7 @@ import {
   commentToSave as igCommentToSave, InstagramError, linkPost, listComments as igComments, markCommentSaved as igMarkSaved, overview as igOverview,
   postStats, quoteComment as igQuote, status as instagramStatus, type InstagramEnv,
 } from './instagram';
+import { createDraft, dropDraft, getDraft, listDrafts as igDrafts, publishDraft, putChunk, unschedule, updateDraft } from './igdrafts';
 import { deleteMessage, listMessages, markMessage, MessageError } from './messages';
 import { releaseNotes, releases, setChannels, ShipError, tickPromo } from './ship';
 import { addIdea, deleteIdea, getIdea, IdeaError, ideaFileResponse, issueLinks, linkIssue, listIdeas, mergeIdeas, readIdeaFile, updateIdea, type IdeasEnv } from './ideas';
@@ -990,9 +991,23 @@ export async function handleDev(request: Request, rawEnv: DevEnv, pathname: stri
         if (action === 'instagram-stats') return json(200, await postStats(env, url.searchParams.get('post')));
         if (action === 'instagram-comments') return json(200, await igComments(env, url.searchParams.get('post') || undefined));
       }
+      if (method === 'GET' && action === 'instagram-drafts') return json(200, { drafts: await igDrafts(env) });
+      if (method === 'GET' && action === 'instagram-draft') return json(200, await getDraft(env, url.searchParams.get('id')));
+      if (method === 'POST' && action === 'instagram-chunk') {
+        if (Number(request.headers.get('Content-Length') ?? 0) > 2_000_000) return json(413, { error: 'Pieces are at most 1,900,000 bytes' });
+        return json(200, await putChunk(env, { id: url.searchParams.get('draft') }, url.searchParams.get('file'), url.searchParams.get('n'), await request.arrayBuffer()));
+      }
       if (method === 'POST') {
         const input = (await request.json().catch(() => ({}))) as Record<string, unknown>;
         if (action === 'instagram-link') return json(200, await linkPost(env, input));
+        if (action === 'instagram-draft') {
+          const { upload: _u, ...made } = await createDraft(env, input, siteOrigin(env, url));
+          return json(200, made);
+        }
+        if (action === 'instagram-draft-update') return json(200, await updateDraft(env, input));
+        if (action === 'instagram-draft-drop') return json(200, await dropDraft(env, input.id));
+        if (action === 'instagram-publish') return json(200, await publishDraft(env, input, siteOrigin(env, url)));
+        if (action === 'instagram-unschedule') return json(200, await unschedule(env, input.id));
         if (action === 'instagram-comment') {
           if (!env.GITHUB_TOKEN || !env.GITHUB_REPO) return json(503, { error: 'GITHUB_TOKEN or GITHUB_REPO is not set (see docs/HOSTING.md)' });
           const pg = new GitHub({ GITHUB_TOKEN: env.GITHUB_PROJECTS_TOKEN || env.GITHUB_TOKEN, GITHUB_REPO: env.GITHUB_REPO, GITHUB_API: env.GITHUB_API });
