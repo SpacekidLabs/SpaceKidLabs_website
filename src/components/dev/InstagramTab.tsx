@@ -5,6 +5,7 @@ import { api, postJson } from '../../lib/devApi';
 import { useProjects } from './useProjects';
 import { useMomentum, type PromoItem } from './Momentum';
 import { button, errorText, Field, ghostButton, input, label } from './ui';
+import { PromoSets } from './PromoSets';
 
 /**
  * Instagram: @spacekidlabs (worker/instagram.ts). The token is the INSTAGRAM_TOKEN secret, made on the Meta app's
@@ -442,6 +443,8 @@ function DraftCard({ draft, onChange }: { key?: string; draft: Draft; onChange: 
 function Drafts({ promo, onPublished }: { promo: PromoItem[]; onPublished: () => void }) {
   const [drafts, setDrafts] = useState<Draft[] | null>(null);
   const [error, setError] = useState('');
+  const [inSets, setInSets] = useState<Set<string>>(new Set());
+  const [setsReload, setSetsReload] = useState(0);
   const load = () => api<{ drafts: Draft[] }>('instagram-drafts').then(r => { setDrafts(r.drafts); setError(''); }).catch(e => setError(errorText(e)));
   useEffect(() => { load(); }, []);
   // While something is being published, look again every half minute.
@@ -455,7 +458,10 @@ function Drafts({ promo, onPublished }: { promo: PromoItem[]; onPublished: () =>
       <h2 className="font-display font-bold text-xl text-white tracking-wide">Drafts</h2>
       <NewDraft promo={promo} onDone={load} />
       {error && <p className="font-mono text-xs text-red-400">{error}</p>}
-      {drafts && drafts.length > 0 && <ul className="space-y-3">{drafts.map(d => <DraftCard key={d.id} draft={d} onChange={() => { load(); onPublished(); }} />)}</ul>}
+      <PromoSets reload={setsReload} onChange={() => { load(); onPublished(); }} onLoaded={setInSets} />
+      {drafts && drafts.some(d => !inSets.has(d.id)) && (
+        <ul className="space-y-3">{drafts.filter(d => !inSets.has(d.id)).map(d => <DraftCard key={d.id} draft={d} onChange={() => { load(); setSetsReload(n => n + 1); onPublished(); }} />)}</ul>
+      )}
     </section>
   );
 }

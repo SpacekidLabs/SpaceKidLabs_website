@@ -5,6 +5,7 @@ import { api, postJson } from '../../lib/devApi';
 import { useLive } from './useLive';
 import { KIND_LABEL, useMomentum, useSound, type PromoItem } from './Momentum';
 import { button, errorText, ghostButton, input, label } from './ui';
+import { PromoRecipes } from './PromoSets';
 
 /**
  * Ship: tell people about what you shipped (a promo checklist per ship, made automatically; every tick counts toward
@@ -273,6 +274,7 @@ export function ShipTab() {
   return (
     <div className="space-y-14">
       <Promo />
+      <PromoRecipes />
       <Releases />
     </div>
   );

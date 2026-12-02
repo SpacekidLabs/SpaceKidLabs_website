@@ -41,6 +41,7 @@ import {
 } from './instagram';
 import { createDraft, dropDraft, fileState, getDraft, listDrafts as igDrafts, publishDraft, unschedule, updateDraft } from './igdrafts';
 import { deleteMessage, listMessages, markMessage, MessageError } from './messages';
+import { dropFromSet, listRecipes, listSets, PromoError, publishSet, saveRecipe } from './promosets';
 import { decisionsByRepo, DecisionError, listDecisions, replaceDecision, retireDecision, saveDecision } from './decisions';
 import { releaseNotes, releases, setChannels, ShipError, tickPromo } from './ship';
 import { addIdea, deleteIdea, getIdea, IdeaError, ideaFileResponse, issueLinks, linkIssue, listIdeas, mergeIdeas, readIdeaFile, updateIdea, type IdeasEnv } from './ideas';
@@ -1012,6 +1013,8 @@ export async function handleDev(request: Request, rawEnv: DevEnv, pathname: stri
         if (action === 'instagram-comments') return json(200, await igComments(env, url.searchParams.get('post') || undefined));
       }
       if (method === 'GET' && action === 'instagram-drafts') return json(200, { drafts: await igDrafts(env) });
+      if (method === 'GET' && action === 'instagram-sets') return json(200, { sets: await listSets(env) });
+      if (method === 'GET' && action === 'instagram-recipes') return json(200, { recipes: await listRecipes(env) });
       if (method === 'GET' && action === 'instagram-draft') return json(200, await getDraft(env, url.searchParams.get('id')));
       if (method === 'GET' && action === 'instagram-upload') return json(200, await fileState(env, url.searchParams.get('draft'), url.searchParams.get('file')));
       if (method === 'POST') {
@@ -1025,6 +1028,9 @@ export async function handleDev(request: Request, rawEnv: DevEnv, pathname: stri
         if (action === 'instagram-draft-drop') return json(200, await dropDraft(env, input.id));
         if (action === 'instagram-publish') return json(200, await publishDraft(env, input, siteOrigin(env, url)));
         if (action === 'instagram-unschedule') return json(200, await unschedule(env, input.id));
+        if (action === 'instagram-set-publish') return json(200, await publishSet(env, { id: input.id, at: input.at }, siteOrigin(env, url)));
+        if (action === 'instagram-set-drop') return json(200, await dropFromSet(env, input.id, input.part));
+        if (action === 'instagram-recipe-save') return json(200, await saveRecipe(env, input.repo, input.recipe));
         if (action === 'instagram-comment') {
           if (!env.GITHUB_TOKEN || !env.GITHUB_REPO) return json(503, { error: 'GITHUB_TOKEN or GITHUB_REPO is not set (see docs/HOSTING.md)' });
           const pg = new GitHub({ GITHUB_TOKEN: env.GITHUB_PROJECTS_TOKEN || env.GITHUB_TOKEN, GITHUB_REPO: env.GITHUB_REPO, GITHUB_API: env.GITHUB_API });
@@ -1034,7 +1040,7 @@ export async function handleDev(request: Request, rawEnv: DevEnv, pathname: stri
       }
       return json(404, { error: 'Not found' });
     } catch (err) {
-      if (err instanceof InstagramError || err instanceof HttpError || err instanceof IdeaError || err instanceof IssueError || err instanceof FocusError) return json(err.status, { error: err.message });
+      if (err instanceof InstagramError || err instanceof PromoError || err instanceof HttpError || err instanceof IdeaError || err instanceof IssueError || err instanceof FocusError) return json(err.status, { error: err.message });
       console.error('Instagram:', err instanceof Error ? err.message : String(err));
       return json(500, { error: 'Instagram failed. See the Worker logs.' });
     }

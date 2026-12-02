@@ -17,6 +17,7 @@ import {
 } from './dev';
 import { addIdea, getIdea, IdeaError, linkIssue, listIdeas, mergeIdeas, readIdeaFile, updateIdea, type Idea } from './ideas';
 import { listMessages, markMessage, MessageError } from './messages';
+import { dropFromSet, getRecipe, getSet, listRecipes, listSets, makeSet, PromoError, publishSet, saveRecipe } from './promosets';
 import { DecisionError, EVERY, listDecisions, replaceDecision, retireDecision, saveDecision, type Decision } from './decisions';
 import { dayIn, momentum, streakOf, type MomentumEvent } from './momentum';
 import { releaseNotes, releases, SKIP, ShipError, tickPromo } from './ship';
@@ -52,7 +53,7 @@ async function run(fn: () => Promise<unknown>): Promise<Result> {
   } catch (err) {
     const known = err instanceof HttpError || err instanceof IssueError || err instanceof IdeaError || err instanceof DriveError
       || err instanceof MessageError || err instanceof ShipError || err instanceof FocusError || err instanceof MilestoneError || err instanceof YouTubeError || err instanceof InstagramError
-      || err instanceof DecisionError;
+      || err instanceof DecisionError || err instanceof PromoError;
     const message = err instanceof Error ? err.message : String(err);
     if (!known) console.error('MCP tool:', message);
     return { content: [{ type: 'text', text: message.slice(0, 500) }], isError: true };
@@ -102,7 +103,8 @@ export function buildServer(rawEnv: DevEnv): McpServer {
         'Deleting asks for nothing more, so confirm with the user before delete_post, delete_sketch or delete_samples. ' +
         'Project decisions: before releasing, publishing, promoting or changing a project or its page, call list_decisions for that ' +
         'project (it includes the rules for every project) and follow them. When the user decides a lasting rule in chat, offer to ' +
-        'save it with save_decision, and save it only after they agree to the wording.',
+        'save it with save_decision, and save it only after they agree to the wording. ' +
+        'Promo for a release (Story, Reel, carousel): use make_promo_set and publish_promo_set, so the set is approved once.',
     },
   );
 
@@ -1327,6 +1329,79 @@ export function buildServer(rawEnv: DevEnv): McpServer {
     inputSchema: { id: z.string() },
     annotations: { readOnlyHint: false, destructiveHint: true, openWorldHint: false },
   }, ({ id }) => run(() => igDropDraft(env, id)));
+
+  // ---------- Promo sets ----------
+
+  const CLIP = z.object({ start: z.number().nonnegative(), end: z.number().positive() });
+  const RECIPE = z.object({
+    video: z.string().describe('Absolute path of the showcase video on the Mac'),
+    story: CLIP.describe('Seconds; at most 60'),
+    reel: CLIP.extend({ coverMs: z.number().int().nonnegative().optional().describe('Cover frame, ms from the clip start') }).describe('Seconds; at most 90'),
+    frames: z.array(z.number().nonnegative()).min(2).max(10).describe('Carousel frame times in seconds'),
+    crop: z.string().describe('ffmpeg crop "w:h:x:y" for the carousel frames, or ""'),
+    verticalCrop: z.string().optional().describe('Crop for the Story and Reel (centred on black at 1080x1920); default: crop'),
+    width: z.number().int().min(320).max(1440).optional().describe('Carousel width; default 1440'),
+    captionNotes: z.string().max(2000).describe('Credits or wording every caption must have, or ""'),
+  });
+
+  server.registerTool('get_promo_recipe', {
+    title: 'Promo recipe',
+    description: 'How to cut a project\'s showcase video into its promo set (Story, Reel, carousel): file, clip times, frames, crops, caption notes. Without repo: every saved recipe.',
+    inputSchema: { repo: z.string().optional() },
+    annotations: READ,
+  }, ({ repo }) => run(async () => (repo ? getRecipe(env, repo) : { recipes: await listRecipes(env) })));
+
+  server.registerTool('save_promo_recipe', {
+    title: 'Save a promo recipe',
+    description: 'Saves (replaces) a project\'s promo recipe. Only with times and crops the user agreed to, or ones from sets they already approved.',
+    inputSchema: { repo: z.string(), recipe: RECIPE },
+    annotations: { ...WRITE, idempotentHint: true },
+  }, ({ repo, recipe }) => run(() => saveRecipe(env, repo, recipe)));
+
+  const SET_FILE = z.object({ name: z.string().max(200), type: z.enum(['video/mp4', 'video/quicktime', 'image/jpeg']), size: z.number().int().positive() });
+
+  server.registerTool('make_promo_set', {
+    title: 'Make a promo set',
+    description:
+      'Makes a release\'s Instagram Story, Reel and carousel as drafts in one set, all linked to the release (its Instagram promo box is ticked when they are out). ' +
+      'Nothing goes to Instagram. First: list_decisions for the project, get_promo_recipe, then on the Mac `node scripts/promo-set.mjs cut <recipe.json> <dir>` ' +
+      'and look at the frames; pass its manifest here with captions you wrote from the release notes and the recipe\'s captionNotes. Returns upload links ' +
+      '(secrets: save them only to a scratchpad file for `promo-set.mjs upload <dir> <links.json>`, then delete it; never show them). ' +
+      'Refused for a release marked no promo.',
+    inputSchema: {
+      repo: z.string(), ref: z.string().url().describe('The release\'s ref from promo_checklist'), label: z.string().max(200).describe('e.g. "BIRD 0.5.0"'),
+      reel_caption: z.string().max(2200), carousel_caption: z.string().max(2200),
+      story: SET_FILE, reel: SET_FILE, carousel: z.array(SET_FILE).min(2).max(10),
+      cover_ms: z.number().int().nonnegative().optional().describe('Reel cover; default: the recipe\'s'),
+    },
+    annotations: WRITE,
+  }, i => run(() => makeSet(env, {
+    repo: i.repo, ref: i.ref, label: i.label, reelCaption: i.reel_caption, carouselCaption: i.carousel_caption,
+    story: i.story, reel: i.reel, carousel: i.carousel, coverMs: i.cover_ms,
+  })));
+
+  server.registerTool('get_promo_set', {
+    title: 'Promo sets',
+    description: 'One promo set (with id) or the last 30 days\' sets: each part\'s draft (caption, files uploaded or not, state), linked YouTube videos, and whether it is ready to publish.',
+    inputSchema: { id: z.string().optional() },
+    annotations: READ,
+  }, ({ id }) => run(async () => (id ? getSet(env, id) : { sets: await listSets(env) })));
+
+  server.registerTool('publish_promo_set', {
+    title: 'Publish a promo set',
+    description:
+      'Publishes every part of a set not out yet on @spacekidlabs now, or schedules them at `at`. Public at once; can\'t be undone. Call it only after the user said yes ' +
+      'in this chat to this exact set: show the captions and the frames first. Reels take a few minutes; check with get_promo_set.',
+    inputSchema: { id: z.string(), at: z.string().optional().describe('ISO time with a time zone, 5 minutes to 75 days ahead; default now') },
+    annotations: { readOnlyHint: false, destructiveHint: false, openWorldHint: true },
+  }, ({ id, at }) => run(() => publishSet(env, { id, at }, SITE)));
+
+  server.registerTool('drop_from_promo_set', {
+    title: 'Drop from a promo set',
+    description: 'Deletes one part ("story", "reel" or "carousel") of a set, or every part not yet out, with its files. Nothing asks again: confirm with the user first.',
+    inputSchema: { id: z.string(), part: z.enum(['story', 'reel', 'carousel']).optional() },
+    annotations: { readOnlyHint: false, destructiveHint: true, openWorldHint: false },
+  }, ({ id, part }) => run(() => dropFromSet(env, id, part)));
 
   // ---------- Weekly review ----------
 
