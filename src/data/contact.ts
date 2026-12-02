@@ -1,6 +1,6 @@
 /**
  * Contact settings. The form (src/components/ContactForm.tsx) posts to the Cloudflare Worker in worker/index.ts,
- * which emails the message. Keep SERVICES in step with the list in the Worker.
+ * which emails the message. Keep SERVICES in step with the list in the Worker (which also has the /beta forms' two).
  */
 export const CONTACT_FORM_ACTION = '/api/contact';
 

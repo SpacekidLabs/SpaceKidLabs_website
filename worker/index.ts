@@ -49,6 +49,9 @@ const SERVICES: Record<string, string> = {
   'sound-design': 'Sound design / samples',
   software: 'Audio software',
   other: 'Something else',
+  // Only from /beta (src/pages/Beta.tsx), not offered on the public contact form.
+  'beta-signup': 'Windows beta sign-up',
+  'beta-report': 'Windows beta report',
 };
 
 const LIMITS = { name: 200, email: 254, message: 10_000, links: 2_000, page: 200 };
@@ -161,8 +164,9 @@ async function notFound(request: Request, env: Env, pathname: string): Promise<R
   }
   if (request.method !== 'GET' && request.method !== 'HEAD') return json(404, { error: 'Not found' });
   const page = await env.ASSETS.fetch(new Request(new URL('/404', request.url), { method: request.method }));
-  // /dev is a real page with no file of its own: the app shows it, so it answers 200 and stays out of the 404 counts.
-  if (pathname === '/dev' || pathname === '/dev/') {
+  // /dev and /beta are real pages with no file of their own: the app shows them, so they answer 200 and stay out of
+  // the 404 counts. Neither is for search engines.
+  if (['/dev', '/dev/', '/beta', '/beta/'].includes(pathname)) {
     const headers = new Headers(page.headers);
     headers.set('X-Robots-Tag', 'noindex');
     return new Response(page.body, { status: 200, headers });

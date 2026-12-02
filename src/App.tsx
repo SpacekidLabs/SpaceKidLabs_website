@@ -14,6 +14,7 @@ const SamplesPage = lazyNamed(() => import('./pages/Samples'), 'SamplesPage');
 const SketchesPage = lazyNamed(() => import('./pages/Sketches'), 'SketchesPage');
 const PrivacyPage = lazyNamed(() => import('./pages/Privacy'), 'PrivacyPage');
 const DevPage = lazyNamed(() => import('./pages/Dev'), 'DevPage');
+const BetaPage = lazyNamed(() => import('./pages/Beta'), 'BetaPage');
 const NotFoundPage = lazyNamed(() => import('./pages/NotFound'), 'NotFoundPage');
 
 /** Page loaders by route, so the browser can fetch the current page's code before hydrating pre-rendered HTML. */
@@ -29,6 +30,7 @@ export const ROUTE_PRELOADERS: Array<[RegExp, () => Promise<unknown>]> = [
   [/^\/sketches$/, () => import('./pages/Sketches')],
   [/^\/privacy$/, () => import('./pages/Privacy')],
   [/^\/dev$/, () => import('./pages/Dev')],
+  [/^\/beta$/, () => import('./pages/Beta')],
 ];
 
 function ScrollToTop() {
@@ -66,6 +68,7 @@ export function AppRoutes() {
           <Route path="/sketches" element={<SketchesPage />} />
           <Route path="/privacy" element={<PrivacyPage />} />
           <Route path="/dev" element={<DevPage />} />
+          <Route path="/beta" element={<BetaPage />} />
           <Route path="*" element={<NotFoundPage />} />
         </Routes>
       </Suspense>
