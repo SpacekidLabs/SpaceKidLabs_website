@@ -94,7 +94,10 @@ async function handleContact(request: Request, env: Env): Promise<Response> {
   const links = field('links').trim().slice(0, LIMITS.links);
   const page = oneLine(field('page'), LIMITS.page);
 
-  if (!name || !message || !service || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+  // Beta testers (/beta) don't give an email; everyone else must.
+  const beta = service.startsWith('Windows beta');
+  const emailOk = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || (beta && !email);
+  if (!name || !message || !service || !emailOk) {
     return json(400, { error: 'Missing or invalid fields' });
   }
 
@@ -116,7 +119,7 @@ async function handleContact(request: Request, env: Env): Promise<Response> {
   const subject = `[spacekidlabs.com] ${service}: ${name}`;
   const text = [
     `Name: ${name}`,
-    `Email: ${email}`,
+    `Email: ${email || '(none)'}`,
     `About: ${service}`,
     ...(links ? [`Links: ${links}`] : []),
     ...(page ? [`Sent from: https://spacekidlabs.com${page}`] : []),
@@ -124,14 +127,14 @@ async function handleContact(request: Request, env: Env): Promise<Response> {
     message.replace(/\r?\n/g, '\r\n'),
     '',
     '--',
-    'Reply to this email to answer them directly.',
+    email ? 'Reply to this email to answer them directly.' : 'No email given (Windows beta tester).',
   ].join('\r\n');
 
   const domain = env.CONTACT_FROM.split('@')[1];
   const raw = [
     `From: ${encodeHeader('SPACEKID LABS contact form')} <${env.CONTACT_FROM}>`,
     `To: <${env.CONTACT_TO}>`,
-    `Reply-To: ${encodeHeader(name.replace(/["<>]/g, ''))} <${email}>`,
+    ...(email ? [`Reply-To: ${encodeHeader(name.replace(/["<>]/g, ''))} <${email}>`] : []),
     `Subject: ${encodeHeader(subject)}`,
     `Date: ${new Date().toUTCString()}`,
     `Message-ID: <${crypto.randomUUID()}@${domain}>`,

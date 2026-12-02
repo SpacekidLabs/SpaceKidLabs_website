@@ -13,7 +13,7 @@ import { usePageTitle } from '../lib/usePageTitle';
  * /beta: the hidden page for Windows testers. Not linked from anywhere, not in the sitemap, and served with noindex
  * (worker/index.ts). A tester signs up once (the form goes through /api/contact, so it lands in the email inbox and
  * /dev Messages); the browser remembers it and shows the downloads and the checklist from then on. Ticks are kept
- * in the browser too, and the report form sends them with the tester's notes.
+ * in the browser too, and the report form sends them with the tester's notes. No email asked: zero friction.
  */
 
 const TESTER_KEY = 'skl-beta-tester-v1';
@@ -21,11 +21,9 @@ const TICKS_KEY = 'skl-beta-ticks-v1';
 
 interface Tester {
   name: string;
-  email: string;
   windows: string;
   cpu: string;
   daws: string;
-  scaling: string;
 }
 
 const read = <T,>(key: string): T | null => {
@@ -53,7 +51,6 @@ async function send(fields: Record<string, string>) {
 const systemLines = (t: Tester) => [
   `Windows: ${t.windows || '-'}`,
   `Processor: ${t.cpu || '-'}`,
-  `Display scaling: ${t.scaling || '-'}`,
   `DAWs: ${t.daws || '-'}`,
 ];
 
@@ -90,28 +87,25 @@ export function BetaPage() {
 
 function SignUp({ onDone }: { onDone: (t: Tester) => void }) {
   const id = useId();
-  const [status, setStatus] = useState<'idle' | 'sending' | 'error'>('idle');
+  const [status, setStatus] = useState<'idle' | 'sending'>('idle');
 
   async function submit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
     const data = new FormData(e.currentTarget);
     const get = (k: string) => String(data.get(k) ?? '').trim();
     if (get('bot-field')) return;
-    const t: Tester = { name: get('name'), email: get('email'), windows: get('windows'), cpu: get('cpu'), daws: get('daws'), scaling: get('scaling') };
+    const t: Tester = { name: get('name'), windows: get('windows'), cpu: get('cpu'), daws: get('daws') };
     setStatus('sending');
-    try {
-      await send({ service: 'beta-signup', name: t.name, email: t.email, message: ['Signed up for the Windows beta.', '', ...systemLines(t)].join('\n') });
-      onDone(t);
-    } catch {
-      setStatus('error');
-    }
+    // The downloads open even if the sign-up doesn't reach me: never block a tester on it.
+    await send({ service: 'beta-signup', name: t.name, email: '', message: ['Signed up for the Windows beta.', '', ...systemLines(t)].join('\n') }).catch(() => {});
+    onDone(t);
   }
 
   return (
     <section className="mt-12">
-      <SectionTitle className="mb-3">Sign up once</SectionTitle>
+      <SectionTitle className="mb-3">Before you download</SectionTitle>
       <p className="font-sans font-light text-zinc-400 leading-relaxed mb-8">
-        Tell me what you're testing on, and the downloads open. This browser remembers you, so you only do this once.
+        Your name and what you're testing on, so I can match reports to machines. No email, and this browser remembers you.
       </p>
       <form onSubmit={submit} className="grid gap-5">
         <p className="hidden" aria-hidden>
@@ -123,13 +117,13 @@ function SignUp({ onDone }: { onDone: (t: Tester) => void }) {
             <input id={`${id}-name`} name="name" required autoComplete="name" className={fieldClass()} />
           </div>
           <div>
-            <label htmlFor={`${id}-email`} className={labelClass()}>Email</label>
-            <input id={`${id}-email`} name="email" type="email" required autoComplete="email" className={fieldClass()} />
+            <label htmlFor={`${id}-daws`} className={labelClass()}>DAW <span className="normal-case tracking-normal text-zinc-600">(optional)</span></label>
+            <input id={`${id}-daws`} name="daws" placeholder="Ableton Live, FL Studio…" className={fieldClass()} />
           </div>
           <div>
             <label htmlFor={`${id}-windows`} className={labelClass()}>Windows version</label>
-            <select id={`${id}-windows`} name="windows" required defaultValue="" className={fieldClass()}>
-              <option value="" disabled>Choose one…</option>
+            <select id={`${id}-windows`} name="windows" defaultValue="" className={fieldClass()}>
+              <option value="">Not sure</option>
               <option>Windows 11</option>
               <option>Windows 10</option>
               <option>Something else</option>
@@ -137,35 +131,18 @@ function SignUp({ onDone }: { onDone: (t: Tester) => void }) {
           </div>
           <div>
             <label htmlFor={`${id}-cpu`} className={labelClass()}>Processor</label>
-            <select id={`${id}-cpu`} name="cpu" required defaultValue="" className={fieldClass()}>
-              <option value="" disabled>Choose one…</option>
+            <select id={`${id}-cpu`} name="cpu" defaultValue="" className={fieldClass()}>
+              <option value="">Not sure</option>
               <option>Intel or AMD</option>
               <option>ARM (Snapdragon)</option>
               <option>Windows in a virtual machine on a Mac</option>
-              <option>Not sure</option>
             </select>
-          </div>
-          <div>
-            <label htmlFor={`${id}-scaling`} className={labelClass()}>Display scaling</label>
-            <select id={`${id}-scaling`} name="scaling" defaultValue="" className={fieldClass()}>
-              <option value="">Not sure</option>
-              <option>100%</option>
-              <option>125%</option>
-              <option>150%</option>
-              <option>175% or more</option>
-            </select>
-          </div>
-          <div>
-            <label htmlFor={`${id}-daws`} className={labelClass()}>DAWs you'll use</label>
-            <input id={`${id}-daws`} name="daws" required placeholder="Ableton Live 12, FL Studio…" className={fieldClass()} />
           </div>
         </div>
-        <p className="font-sans text-xs text-zinc-500">Display scaling is in Settings → System → Display → Scale. Your email is only used to talk about the beta.</p>
-        {status === 'error' && <SendError />}
         <div>
           <Button type="submit" size="lg" disabled={status === 'sending'} className="disabled:cursor-wait">
-            {status === 'sending' ? <Loader2 className="w-4 h-4 animate-spin" aria-hidden /> : <Send className="w-4 h-4" aria-hidden />}
-            Sign up and open the downloads
+            {status === 'sending' ? <Loader2 className="w-4 h-4 animate-spin" aria-hidden /> : <Download className="w-4 h-4" aria-hidden />}
+            Open the downloads
           </Button>
         </div>
       </form>
@@ -195,7 +172,7 @@ function Tested({ tester, onForget }: { tester: Tester; onForget: () => void }) 
   return (
     <>
       <p className="mt-8 font-mono text-xs text-zinc-500">
-        Signed up as {tester.name}.{' '}
+        Testing as {tester.name}.{' '}
         <button type="button" onClick={onForget} className="underline underline-offset-2 hover:text-brand-orange">Not you?</button>
       </p>
 
@@ -309,7 +286,7 @@ function Report({ tester, ticks }: { tester: Tester; ticks: Record<string, boole
     ].join('\n');
     setStatus('sending');
     try {
-      await send({ service: 'beta-report', name: tester.name, email: tester.email, message, links: get('links') });
+      await send({ service: 'beta-report', name: tester.name, email: '', message, links: get('links') });
       form.reset();
       setStatus('sent');
     } catch {
