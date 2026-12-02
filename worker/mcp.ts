@@ -25,9 +25,9 @@ import { closeIssues, ensureLabels, focusLabels, FocusError, latestReview, saveR
 import { POST_TYPES } from '../src/lib/postTypes';
 import { morningData, suggestToday } from './morning';
 import { DriveError, listReleases } from './drive';
-import { DRAFT_GROUPS, listDraftVideos, startDraftUpload } from './videodrafts';
+import { DRAFT_GROUPS, draftFile, listDraftVideos, startDraftUpload } from './videodrafts';
 import {
-  closeVideoIssue, commentVideoIssue, createVideoIssue, getVideoIssue, LINK_KINDS, listVideoIssues, openIssuesByDraft, updateVideoIssue, VIDEO_LABELS, VideoIssueError,
+  closeVideoIssue, commentVideoIssue, createVideoIssue, getVideoIssue, LINK_KINDS, listVideoIssues, openIssuesByDraft, readyDrafts, setDraftReady, updateVideoIssue, VIDEO_LABELS, VideoIssueError,
 } from './videoissues';
 import {
   allLinks, channelNumbers, linkVideo, listComments, listVideos, publishVideo, startThumbnail, startUpload, updateVideo, uploadStatus, videoStats,
@@ -111,7 +111,7 @@ export function buildServer(rawEnv: DevEnv): McpServer {
         'Promo for a release (Story, Reel, carousel): use make_promo_set and publish_promo_set, so the set is approved once. ' +
         'Video and promo work (draft videos, edits, Reels, Stories, thumbnails) has its own issue tracker, numbered V-1, V-2…: use ' +
         'list_video_issues, create_video_issue, update_video_issue, comment_on_video_issue and close_video_issue for it, never the GitHub ' +
-        'issue tools, and never mix the two (a V- number is not a GitHub issue). Draft videos are on Drive: list_draft_videos, start_draft_video_upload.',
+        'issue tools, and never mix the two (a V- number is not a GitHub issue). Draft videos are on Drive: list_draft_videos, start_draft_video_upload, mark_draft_ready.',
     },
   );
 
@@ -1470,19 +1470,34 @@ export function buildServer(rawEnv: DevEnv): McpServer {
   server.registerTool('list_draft_videos', {
     title: 'List draft videos',
     description: 'Draft videos (showcase takes, edits, Reels, Stories) in the private Drive folder "SpaceKidLabs draft videos", grouped by subfolder, ' +
-      'newest first, with the open video issues linked to each. The user watches them on /dev → Video drafts.',
-    inputSchema: { group: z.string().optional().describe(`Only this subfolder, e.g. ${DRAFT_GROUPS.join(', ')}`) },
+      'newest first, with the open video issues linked to each and whether the user marked it ready for posting. The user watches them on /dev → Video drafts.',
+    inputSchema: {
+      group: z.string().optional().describe(`Only this subfolder, e.g. ${DRAFT_GROUPS.join(', ')}`),
+      ready: z.boolean().optional().describe('true: only drafts marked ready for posting; false: only the others'),
+    },
     annotations: READ,
-  }, ({ group }) => run(async () => {
-    const [list, issues] = await Promise.all([listDraftVideos(env), openIssuesByDraft(env)]);
+  }, ({ group, ready }) => run(async () => {
+    const [list, issues, marks] = await Promise.all([listDraftVideos(env), openIssuesByDraft(env), readyDrafts(env)]);
     return {
       folder: list.folderUrl, groups: list.groups,
-      drafts: list.drafts.filter(d => group === undefined || d.group.toLowerCase() === group.toLowerCase()).map(d => ({
+      drafts: list.drafts.filter(d => group === undefined || d.group.toLowerCase() === group.toLowerCase())
+        .filter(d => ready === undefined || Boolean(marks[d.id]) === ready).map(d => ({
         id: d.id, name: d.name, group: d.group || undefined, seconds: d.durationMs ? Math.round(d.durationMs / 100) / 10 : undefined,
         size: `${Math.round(d.size / 1e5) / 10} MB`, width: d.width ?? undefined, height: d.height ?? undefined, modified: d.modified,
-        openIssues: issues[d.id], watch: `${SITE}/dev#videos/draft:${d.id}`,
+        openIssues: issues[d.id], readyForPosting: marks[d.id] ? new Date(marks[d.id]).toISOString() : undefined, watch: `${SITE}/dev#videos/draft:${d.id}`,
       })),
     };
+  }));
+
+  server.registerTool('mark_draft_ready', {
+    title: 'Mark a draft video ready for posting',
+    description: 'Marks a draft video (Drive file id from list_draft_videos) as ready for posting, or takes the mark off (ready: false). ' +
+      'The user sets this on /dev → Video drafts; only call it when the user said in this chat that the draft is (or is no longer) ready. It posts nothing.',
+    inputSchema: { id: z.string().describe('Drive file id of the draft'), ready: z.boolean().optional().describe('Default true') },
+    annotations: WRITE,
+  }, ({ id, ready }) => run(async () => {
+    if (ready !== false) await draftFile(env, id);
+    return setDraftReady(env, id, ready !== false);
   }));
 
   server.registerTool('start_draft_video_upload', {

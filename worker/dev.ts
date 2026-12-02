@@ -42,8 +42,8 @@ import {
 import { createDraft, dropDraft, fileState, getDraft, listDrafts as igDrafts, publishDraft, unschedule, updateDraft } from './igdrafts';
 import { deleteMessage, listMessages, markMessage, MessageError } from './messages';
 import { dropFromSet, listRecipes, listSets, PromoError, publishSet, saveRecipe } from './promosets';
-import { draftThumbnail, getDraftVideo, listDraftVideos, startDraftUpload, streamDraft, trashDraft } from './videodrafts';
-import { commentVideoIssue, createVideoIssue, getVideoIssue, listVideoIssues, openIssuesByDraft, updateVideoIssue, VideoIssueError } from './videoissues';
+import { draftFile, draftThumbnail, getDraftVideo, listDraftVideos, startDraftUpload, streamDraft, trashDraft } from './videodrafts';
+import { commentVideoIssue, createVideoIssue, getVideoIssue, listVideoIssues, openIssuesByDraft, readyDrafts, setDraftReady, updateVideoIssue, VideoIssueError } from './videoissues';
 import { decisionsByRepo, DecisionError, listDecisions, replaceDecision, retireDecision, saveDecision } from './decisions';
 import { releaseNotes, releases, setChannels, ShipError, tickPromo } from './ship';
 import { addIdea, deleteIdea, getIdea, IdeaError, ideaFileResponse, issueLinks, linkIssue, listIdeas, mergeIdeas, readIdeaFile, updateIdea, type IdeasEnv } from './ideas';
@@ -923,8 +923,8 @@ export async function handleDev(request: Request, rawEnv: DevEnv, pathname: stri
     try {
       if (method === 'GET') {
         if (action === 'vdraft-list') {
-          const [list, issues] = await Promise.all([listDraftVideos(env), openIssuesByDraft(env)]);
-          return json(200, { ...list, issues });
+          const [list, issues, ready] = await Promise.all([listDraftVideos(env), openIssuesByDraft(env), readyDrafts(env)]);
+          return json(200, { ...list, issues, ready });
         }
         if (action === 'vdraft') return json(200, { draft: await getDraftVideo(env, url.searchParams.get('id')) });
         if (action === 'vdraft-file') return await streamDraft(env, url.searchParams.get('id'), request);
@@ -937,7 +937,15 @@ export async function handleDev(request: Request, rawEnv: DevEnv, pathname: stri
       if (method === 'POST') {
         const input = (await request.json().catch(() => ({}))) as Record<string, unknown>;
         if (action === 'vdraft-upload') return json(200, await startDraftUpload(env, input, siteOrigin(env, url)));
-        if (action === 'vdraft-trash') return json(200, await trashDraft(env, input.id));
+        if (action === 'vdraft-trash') {
+          const trashed = await trashDraft(env, input.id);
+          await setDraftReady(env, trashed.trashed, false);
+          return json(200, trashed);
+        }
+        if (action === 'vdraft-ready') {
+          if (input.ready !== false) await draftFile(env, input.id);
+          return json(200, await setDraftReady(env, input.id, input.ready !== false));
+        }
         if (action === 'vissue-save') {
           const { number, ...rest } = input;
           return json(200, { issue: number === undefined || number === null ? await createVideoIssue(env, { ...rest, source: 'dev' }) : await updateVideoIssue(env, input) });

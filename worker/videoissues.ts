@@ -39,6 +39,8 @@ const SCHEMA = [
   `CREATE TABLE IF NOT EXISTS video_issue_comments (
     id TEXT PRIMARY KEY, number INTEGER NOT NULL, body TEXT NOT NULL, source TEXT NOT NULL, created INTEGER NOT NULL)`,
   'CREATE INDEX IF NOT EXISTS video_issue_comments_number ON video_issue_comments (number, created)',
+  // Draft videos marked ready for posting (Drive file id → when). Kept here, not on Drive, so any file in the folder can be marked.
+  'CREATE TABLE IF NOT EXISTS video_draft_ready (id TEXT PRIMARY KEY, at INTEGER NOT NULL)',
 ];
 let schemaReady: Promise<unknown> | null = null;
 
@@ -228,4 +230,30 @@ export async function closeVideoIssue(env: IdeasEnv, input: Record<string, unkno
   const comment = typeof input.comment === 'string' && input.comment.trim()
     ? await commentVideoIssue(env, { number: input.number, body: input.comment, source: input.source }) : null;
   return { issue: await updateVideoIssue(env, { number: input.number, state: 'closed', reason: input.reason }), comment };
+}
+
+// ---------- Ready for posting ----------
+
+const DRAFT_ID = /^[A-Za-z0-9_-]{10,100}$/;
+
+/** Draft videos marked ready for posting: Drive file id → when it was marked (ms). */
+export async function readyDrafts(env: IdeasEnv): Promise<Record<string, number>> {
+  const d = await db(env);
+  const rows = (await d.prepare('SELECT id, at FROM video_draft_ready').all<{ id: string; at: number }>()).results;
+  return Object.fromEntries(rows.map(r => [r.id, r.at]));
+}
+
+/** Marks a draft video ready for posting, or takes the mark off. The caller checks that the id is a draft. */
+export async function setDraftReady(env: IdeasEnv, idIn: unknown, ready: unknown) {
+  const id = String(idIn ?? '').trim();
+  if (!DRAFT_ID.test(id)) throw new VideoIssueError(400, 'Bad draft id');
+  const d = await db(env);
+  if (ready === false) {
+    await d.prepare('DELETE FROM video_draft_ready WHERE id = ?').bind(id).run();
+    return { id, ready: false as const, at: null };
+  }
+  const at = Date.now();
+  await d.prepare('INSERT INTO video_draft_ready (id, at) VALUES (?, ?) ON CONFLICT (id) DO NOTHING').bind(id, at).run();
+  const r = await d.prepare('SELECT at FROM video_draft_ready WHERE id = ?').bind(id).first<{ at: number }>();
+  return { id, ready: true as const, at: r?.at ?? at };
 }

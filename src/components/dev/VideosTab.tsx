@@ -17,7 +17,11 @@ interface Draft {
   id: string; name: string; group: string; size: number; type: string; durationMs: number | null; width: number | null; height: number | null;
   created: string; modified: string; driveUrl: string; hasThumbnail: boolean;
 }
-interface DraftList { folderUrl: string; groups: string[]; drafts: Draft[]; issues: Record<string, Array<{ ref: string; title: string }>> }
+interface DraftList {
+  folderUrl: string; groups: string[]; drafts: Draft[]; issues: Record<string, Array<{ ref: string; title: string }>>;
+  /** Drafts marked ready for posting: Drive file id → when (ms). */
+  ready: Record<string, number>;
+}
 type LinkKind = 'draft' | 'promo_set' | 'youtube' | 'instagram' | 'ig_draft' | 'url';
 interface VLink { kind: LinkKind; id: string; label: string }
 interface VIssue {
@@ -64,10 +68,23 @@ async function uploadDraft(file: File, group: string, onProgress: (f: number) =>
   });
 }
 
+/** Closes a V- issue as done, after asking. True when it closed. */
+async function closeAsDone(ref: string, title: string): Promise<boolean> {
+  if (!confirm(`Close ${ref} "${title}" as done?`)) return false;
+  await postJson('vissue-save', { number: ref, state: 'closed', reason: 'completed' });
+  return true;
+}
+
+const readyChip = cn(chip, 'border-emerald-700 text-emerald-300 bg-emerald-950/40');
+
 // ---------- Drafts ----------
 
-function Player({ draft, issues, onClose, onNewIssue, onIssue, onTrashed, onGone }: {
+function Player({ draft, issues, ready, onClose, onNewIssue, onIssue, onTrashed, onGone, onChanged }: {
   draft: Draft; issues: Array<{ ref: string; title: string }>; onClose: () => void; onNewIssue: () => void; onIssue: (ref: string) => void; onTrashed: () => void;
+  /** When it was marked ready for posting, if it was. */
+  ready: number | undefined;
+  /** Something about the draft or its issues changed: ask for the list again. */
+  onChanged: () => void;
   /** The file didn't play (trashed or moved since the list loaded): ask for the list again. */
   onGone: () => void;
 }) {
@@ -76,12 +93,23 @@ function Player({ draft, issues, onClose, onNewIssue, onIssue, onTrashed, onGone
     if (!confirm(`Move "${draft.name}" to the Drive trash? Drive keeps it there for 30 days.`)) return;
     try { await postJson('vdraft-trash', { id: draft.id }); onTrashed(); } catch (e) { setError(errorText(e)); }
   }
+  const [busy, setBusy] = useState(false);
+  async function mark(on: boolean) {
+    setBusy(true); setError('');
+    try { await postJson('vdraft-ready', { id: draft.id, ready: on }); onChanged(); } catch (e) { setError(errorText(e)); }
+    setBusy(false);
+  }
+  async function close(i: { ref: string; title: string }) {
+    setError('');
+    try { if (await closeAsDone(i.ref, i.title)) onChanged(); } catch (e) { setError(errorText(e)); }
+  }
   const tall = (draft.height ?? 0) > (draft.width ?? 0);
   return (
     <div className="border border-zinc-800 bg-zinc-950/60 p-4 mb-6">
       <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1 mb-3">
         <h3 className="text-zinc-100 font-medium break-all">{draft.name}</h3>
         {draft.group && <span className={cn(chip, 'border-zinc-800 text-zinc-400')}>{draft.group}</span>}
+        {ready && <span className={readyChip}><CheckCircle2 className="w-3 h-3" aria-hidden /> Ready to post</span>}
         <span className="font-mono text-[11px] text-zinc-500">
           {[secs(draft.durationMs), draft.width && `${draft.width}×${draft.height}`, mb(draft.size), `changed ${ago(draft.modified)}`].filter(Boolean).join(' · ')}
         </span>
@@ -94,14 +122,30 @@ function Player({ draft, issues, onClose, onNewIssue, onIssue, onTrashed, onGone
         poster={draft.hasThumbnail ? `/api/dev/vdraft-thumb?id=${encodeURIComponent(draft.id)}` : undefined}
         className={cn('bg-black mx-auto block', tall ? 'max-h-[75vh] w-auto' : 'w-full max-h-[75vh]')} />
       <div className="flex flex-wrap items-center gap-2 mt-3">
+        {ready ? (
+          <button type="button" disabled={busy} onClick={() => mark(false)} title={`Marked ready ${ago(iso(ready))}`}
+            className={cn(ghostButton, 'py-1.5 inline-flex items-center gap-1.5 border-emerald-800 text-emerald-300')}>
+            <CheckCircle2 className="w-3.5 h-3.5" aria-hidden /> Ready to post · undo
+          </button>
+        ) : (
+          <button type="button" disabled={busy} onClick={() => mark(true)} className={cn(button, 'py-1.5 inline-flex items-center gap-1.5')}>
+            <CheckCircle2 className="w-3.5 h-3.5" aria-hidden /> Mark ready to post
+          </button>
+        )}
         <button type="button" onClick={onNewIssue} className={cn(ghostButton, 'py-1.5 inline-flex items-center gap-1.5')}><Plus className="w-3.5 h-3.5" aria-hidden /> Issue for this draft</button>
         <a href={draft.driveUrl} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 font-mono text-[11px] uppercase tracking-widest text-zinc-400 hover:text-white">
           Open in Drive <ExternalLink className="w-3 h-3" aria-hidden />
         </a>
         {issues.map(i => (
-          <button key={i.ref} type="button" onClick={() => onIssue(i.ref)} className={cn(chip, 'border-emerald-900 text-emerald-400 hover:bg-emerald-950/40 normal-case tracking-normal')}>
-            <CircleDot className="w-3 h-3" aria-hidden /> {i.ref} {i.title}
-          </button>
+          <span key={i.ref} className="inline-flex items-stretch">
+            <button type="button" onClick={() => onIssue(i.ref)} className={cn(chip, 'border-emerald-900 text-emerald-400 hover:bg-emerald-950/40 normal-case tracking-normal')}>
+              <CircleDot className="w-3 h-3" aria-hidden /> {i.ref} {i.title}
+            </button>
+            <button type="button" onClick={() => close(i)} aria-label={`Close ${i.ref} as done`} title={`Close ${i.ref} as done`}
+              className={cn(chip, 'border-l-0 border-emerald-900 text-zinc-400 hover:text-violet-300 hover:bg-violet-950/40')}>
+              <CheckCircle2 className="w-3 h-3" aria-hidden /> Close
+            </button>
+          </span>
         ))}
         <span className="flex-grow" />
         <button type="button" onClick={trash} aria-label={`Move ${draft.name} to the Drive trash`} className="p-2 text-zinc-500 hover:text-red-400"><Trash2 className="w-4 h-4" aria-hidden /></button>
@@ -148,7 +192,9 @@ function Drafts({ data, error, reload, playing, onPlay, onNewIssue, onIssue }: {
   onNewIssue: (d: Draft) => void; onIssue: (ref: string) => void;
 }) {
   const [group, setGroup] = useState('*');
-  const shown = data?.drafts.filter(d => group === '*' || d.group === group) ?? [];
+  const [readyOnly, setReadyOnly] = useState(false);
+  const shown = data?.drafts.filter(d => (group === '*' || d.group === group) && (!readyOnly || data.ready[d.id])) ?? [];
+  const readyCount = data ? data.drafts.filter(d => data.ready[d.id]).length : 0;
   const usedGroups = data ? [...new Set(data.drafts.map(d => d.group))].sort() : [];
   const current = data?.drafts.find(d => d.id === playing);
   return (
@@ -169,24 +215,32 @@ function Drafts({ data, error, reload, playing, onPlay, onNewIssue, onIssue }: {
         </div>
       </div>
       {current && data && (
-        <Player draft={current} issues={data.issues[current.id] ?? []} onClose={() => onPlay('')} onNewIssue={() => onNewIssue(current)} onIssue={onIssue}
-          onTrashed={() => { onPlay(''); reload(); }} onGone={reload} />
+        <Player draft={current} issues={data.issues[current.id] ?? []} ready={data.ready[current.id]} onClose={() => onPlay('')} onNewIssue={() => onNewIssue(current)} onIssue={onIssue}
+          onTrashed={() => { onPlay(''); reload(); }} onGone={reload} onChanged={reload} />
       )}
       {playing && data && !current && <p className="mb-4 font-mono text-xs text-amber-400">That draft is not in the folder any more.</p>}
-      {usedGroups.length > 1 && (
-        <div role="group" aria-label="Group" className="flex flex-wrap gap-1 mb-4">
-          {['*', ...usedGroups].map(g => (
-            <button key={g || 'top'} type="button" aria-pressed={group === g} onClick={() => setGroup(g)} className={toggle(group === g)}>
-              {g === '*' ? 'All' : g || 'Top'}
-            </button>
-          ))}
+      {(usedGroups.length > 1 || readyCount > 0) && (
+        <div className="flex flex-wrap gap-1 mb-4">
+          {usedGroups.length > 1 && (
+            <div role="group" aria-label="Group" className="flex flex-wrap gap-1">
+              {['*', ...usedGroups].map(g => (
+                <button key={g || 'top'} type="button" aria-pressed={group === g} onClick={() => setGroup(g)} className={toggle(group === g)}>
+                  {g === '*' ? 'All' : g || 'Top'}
+                </button>
+              ))}
+            </div>
+          )}
+          <span className="w-3" />
+          <button type="button" aria-pressed={readyOnly} onClick={() => setReadyOnly(!readyOnly)} className={toggle(readyOnly)}>
+            Ready to post ({readyCount})
+          </button>
         </div>
       )}
       {error ? <p className="font-mono text-xs text-red-400">{error}</p>
         : !data ? <p className="text-sm text-zinc-500">Loading…</p>
         : !shown.length ? (
           <p className="text-sm text-zinc-500 border border-dashed border-zinc-800 px-4 py-8 text-center">
-            No draft videos yet. Upload one here, or ask Claude to upload one from the Mac.
+            {readyOnly ? 'No draft here is marked ready to post yet. Open one and press Mark ready to post.' : 'No draft videos yet. Upload one here, or ask Claude to upload one from the Mac.'}
           </p>
         ) : (
           <ul className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3">
@@ -202,6 +256,7 @@ function Drafts({ data, error, reload, playing, onPlay, onNewIssue, onIssue }: {
                         : <span className="absolute inset-0 flex items-center justify-center font-mono text-[10px] text-zinc-600">Drive is making the preview…</span>}
                       <Play className="absolute inset-0 m-auto w-8 h-8 text-white/80 opacity-0 group-hover:opacity-100 transition-opacity" aria-hidden />
                       {d.durationMs && <span className="absolute bottom-1 right-1 px-1 bg-black/80 font-mono text-[10px] text-zinc-200">{secs(d.durationMs)}</span>}
+                      {data.ready[d.id] && <span className={cn(readyChip, 'absolute top-1 left-1 bg-black/80')}><CheckCircle2 className="w-3 h-3" aria-hidden /> Ready</span>}
                     </span>
                     <span className="block px-2 py-2">
                       <span className="block text-xs text-zinc-200 truncate" title={d.name}>{d.name}</span>
@@ -274,7 +329,7 @@ function LinkAdder({ drafts, onAdd }: { drafts: Draft[]; onAdd: (l: VLink) => vo
   );
 }
 
-function LinkChips({ links, onRemove }: { links: VLink[]; onRemove?: (l: VLink) => void }) {
+function LinkChips({ links, onRemove, ready = {} }: { links: VLink[]; onRemove?: (l: VLink) => void; ready?: Record<string, number> }) {
   if (!links.length) return null;
   return (
     <div className="flex flex-wrap gap-1.5">
@@ -283,6 +338,7 @@ function LinkChips({ links, onRemove }: { links: VLink[]; onRemove?: (l: VLink) 
         const name = `${LINK_NAMES[l.kind]}: ${l.label || l.id}`;
         return (
           <span key={`${l.kind}:${l.id}`} className={cn(chip, 'border-zinc-800 text-zinc-300 normal-case tracking-normal')}>
+            {l.kind === 'draft' && ready[l.id] && <CheckCircle2 className="w-3 h-3 text-emerald-400" aria-label="Ready to post" />}
             {href ? <a href={href} target={href.startsWith('#') ? undefined : '_blank'} rel="noreferrer" className="hover:text-white">{name}</a> : name}
             {onRemove && <button type="button" onClick={() => onRemove(l)} aria-label={`Remove the link ${name}`} className="text-zinc-600 hover:text-red-400"><X className="w-3 h-3" aria-hidden /></button>}
           </span>
@@ -325,8 +381,8 @@ function NewIssue({ labels, drafts, preset, onDone, onCancel }: {
   );
 }
 
-function IssueDetail({ ref_, labels, drafts, onBack, onChanged }: {
-  ref_: string; labels: string[]; drafts: Draft[]; onBack: () => void; onChanged: () => void;
+function IssueDetail({ ref_, labels, drafts, ready, onBack, onChanged }: {
+  ref_: string; labels: string[]; drafts: Draft[]; ready: Record<string, number>; onBack: () => void; onChanged: () => void;
 }) {
   const [data, setData] = useState<{ issue: VIssue; comments: VComment[] } | null>(null);
   const [error, setError] = useState('');
@@ -400,7 +456,7 @@ function IssueDetail({ ref_, labels, drafts, onBack, onChanged }: {
         )}
         <div className="mt-5 space-y-3 border-t border-zinc-900 pt-4">
           <LabelPicker all={labels} value={i.labels} onChange={v => save({ labels: v })} />
-          <LinkChips links={i.links} onRemove={l => save({ links: i.links.filter(x => x !== l) })} />
+          <LinkChips links={i.links} ready={ready} onRemove={l => save({ links: i.links.filter(x => x !== l) })} />
           <LinkAdder drafts={drafts} onAdd={l => save({ addLinks: [l] })} />
         </div>
       </div>
@@ -438,8 +494,8 @@ function IssueDetail({ ref_, labels, drafts, onBack, onChanged }: {
   );
 }
 
-function Issues({ open, drafts, newFor, onOpen, onNew, onClearNew, onChanged }: {
-  open: string; drafts: Draft[]; newFor: Draft | null | 'blank'; onOpen: (ref: string) => void; onNew: () => void; onClearNew: () => void; onChanged: () => void;
+function Issues({ open, drafts, ready, newFor, onOpen, onNew, onClearNew, onChanged }: {
+  open: string; drafts: Draft[]; ready: Record<string, number>; newFor: Draft | null | 'blank'; onOpen: (ref: string) => void; onNew: () => void; onClearNew: () => void; onChanged: () => void;
 }) {
   const [state, setState] = useState<'open' | 'closed'>('open');
   const [labelFilter, setLabelFilter] = useState('');
@@ -463,7 +519,7 @@ function Issues({ open, drafts, newFor, onOpen, onNew, onClearNew, onChanged }: 
         </div>
         {!open && !newFor && <button type="button" onClick={onNew} className={cn(button, 'py-2 inline-flex items-center gap-1.5')}><Plus className="w-3.5 h-3.5" aria-hidden /> New issue</button>}
       </div>
-      {open ? <IssueDetail ref_={open} labels={labels} drafts={drafts} onBack={() => onOpen('')} onChanged={changed} /> : (
+      {open ? <IssueDetail ref_={open} labels={labels} drafts={drafts} ready={ready} onBack={() => onOpen('')} onChanged={changed} /> : (
         <>
           {newFor && <NewIssue labels={labels} drafts={drafts} preset={newFor === 'blank' ? null : newFor} onCancel={onClearNew}
             onDone={ref => { onClearNew(); changed(); onOpen(ref); }} />}
@@ -488,8 +544,8 @@ function Issues({ open, drafts, newFor, onOpen, onNew, onClearNew, onChanged }: 
             ) : (
               <ul className="border border-zinc-800 divide-y divide-zinc-900">
                 {shown.map(i => (
-                  <li key={i.number}>
-                    <button type="button" onClick={() => onOpen(i.ref)} className="w-full text-left px-4 py-3 hover:bg-zinc-950/60 flex items-start gap-3">
+                  <li key={i.number} className="flex items-stretch hover:bg-zinc-950/60">
+                    <button type="button" onClick={() => onOpen(i.ref)} className="flex-1 min-w-0 text-left px-4 py-3 flex items-start gap-3">
                       {i.state === 'open' ? <CircleDot className="w-4 h-4 mt-0.5 text-emerald-400 shrink-0" aria-hidden />
                         : i.reason === 'not_planned' ? <CircleSlash className="w-4 h-4 mt-0.5 text-zinc-500 shrink-0" aria-hidden />
                         : <CheckCircle2 className="w-4 h-4 mt-0.5 text-violet-400 shrink-0" aria-hidden />}
@@ -498,13 +554,22 @@ function Issues({ open, drafts, newFor, onOpen, onNew, onClearNew, onChanged }: 
                         <span className="flex flex-wrap items-center gap-1.5 mt-1">
                           {i.labels.map(l => <span key={l} className={cn(chip, 'border-zinc-800 text-zinc-400')}>{l}</span>)}
                           {i.links.filter(l => l.kind === 'draft').map(l => (
-                            <span key={l.id} className="inline-flex items-center gap-1 font-mono text-[10px] text-zinc-500"><Film className="w-3 h-3" aria-hidden />{byId.get(l.id)?.name ?? l.label ?? 'draft'}</span>
+                            <span key={l.id} className={cn('inline-flex items-center gap-1 font-mono text-[10px]', ready[l.id] ? 'text-emerald-400' : 'text-zinc-500')}>
+                              {ready[l.id] ? <CheckCircle2 className="w-3 h-3" aria-label="Ready to post" /> : <Film className="w-3 h-3" aria-hidden />}{byId.get(l.id)?.name ?? l.label ?? 'draft'}
+                            </span>
                           ))}
                           <span className="font-mono text-[10px] text-zinc-600">updated {ago(iso(i.updated))}</span>
                         </span>
                       </span>
                       {i.comments > 0 && <span className="inline-flex items-center gap-1 font-mono text-[11px] text-zinc-500"><MessageSquare className="w-3.5 h-3.5" aria-hidden />{i.comments}</span>}
                     </button>
+                    {i.state === 'open' && (
+                      <button type="button" aria-label={`Close ${i.ref} as done`} title="Close as done"
+                        onClick={async () => { try { if (await closeAsDone(i.ref, i.title)) changed(); } catch (e) { setError(errorText(e)); } }}
+                        className="px-3 inline-flex items-center gap-1 font-mono text-[10px] uppercase tracking-widest text-zinc-500 hover:text-violet-300 border-l border-zinc-900">
+                        <CheckCircle2 className="w-4 h-4" aria-hidden /> Close
+                      </button>
+                    )}
                   </li>
                 ))}
               </ul>
@@ -545,7 +610,7 @@ export function VideosTab({ sub, onSub }: { sub: string; onSub: (sub: string) =>
         onNewIssue={d => setNewFor(d)}
         onIssue={onSub} />
       <div id="video-issues">
-        <Issues open={issue} drafts={drafts?.drafts ?? []} newFor={newFor} onOpen={onSub} onNew={() => setNewFor('blank')} onClearNew={() => setNewFor(null)}
+        <Issues open={issue} drafts={drafts?.drafts ?? []} ready={drafts?.ready ?? {}} newFor={newFor} onOpen={onSub} onNew={() => setNewFor('blank')} onClearNew={() => setNewFor(null)}
           onChanged={load} />
       </div>
     </div>

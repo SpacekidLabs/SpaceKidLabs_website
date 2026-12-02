@@ -273,10 +273,14 @@ There is no sign-in on /dev. The token is made by hand on the Meta app and kept 
   (Showcase, Edit, Reels, Stories, or any short name; made on first upload into them). A draft plays in place from
   `/api/dev/vdraft-file`, which streams it from Drive with the browser's Range header, so nothing is ever shared.
   Upload from /dev, or Claude uploads from the Mac with `start_draft_video_upload` and curl. The bin icon moves a draft
-  to the Drive trash. `#videos/draft:<drive id>` opens a draft.
+  to the Drive trash. `#videos/draft:<drive id>` opens a draft. **Mark ready to post** in the player marks a draft ready
+  for posting (undo takes it off); ready drafts get a badge in the grid, a **Ready to post** filter, and a tick wherever an
+  issue links them. The marks are in D1 (`video_draft_ready`, Drive file id → when), so any file in the folder can be
+  marked; trashing a draft takes its mark off.
 - **Video & promo issues** (`worker/videoissues.ts`): a small tracker numbered **V-1, V-2…**, with open/closed (done or
   not planned), labels (video, promo, reel, story…, or any), comments, and links to a draft video, promo set, YouTube
-  video, Instagram post or draft, or any https link. `#videos/V-3` opens one. They live in their own D1 tables
+  video, Instagram post or draft, or any https link. `#videos/V-3` opens one. **Close** on a row of the list, or next to an
+  issue under a playing draft, closes it as done (after asking); inside an issue there is also Not planned and Reopen. They live in their own D1 tables
   (`video_issues`, `video_issue_comments`) and are never read by the Issues tab, milestones, triage, stale issues,
   momentum or the morning pick, which all use GitHub issues.
 
@@ -369,7 +373,7 @@ on the free plan, with no extra secrets.
 | `list_ig_posts`, `ig_post_stats`, `list_ig_comments` | Instagram (@spacekidlabs): followers, 28-day numbers and posts with their numbers, one post's numbers, newest comments |
 | `link_ig_post`, `save_ig_comment` | link a post to the ship it shows (ticks its Instagram promo); a comment becomes an idea or an issue |
 | `list_ig_drafts`, `start_ig_draft`, `update_ig_draft`, `publish_ig_draft`, `drop_ig_draft` | Instagram drafts: start one with upload links into the Drive folder for the Mac, change it, publish or schedule it (only after you say yes in the chat and say what it promotes), drop it |
-| `list_draft_videos`, `start_draft_video_upload` | draft videos in the private Drive folder (with the open video issues on each); upload one from the Mac |
+| `list_draft_videos`, `start_draft_video_upload`, `mark_draft_ready` | draft videos in the private Drive folder (with the open video issues on each and whether each is ready to post); upload one from the Mac; mark one ready (or not) when the user says so |
 | `list_video_issues`, `get_video_issue`, `create_video_issue`, `update_video_issue`, `comment_on_video_issue`, `close_video_issue` | the video/promo issue tracker (V-1…), separate from the GitHub issue tools |
 | `list_releases`, `release_notes` | releases with download counts in every repository; a changelog draft since the latest release (nothing is published) |
 
