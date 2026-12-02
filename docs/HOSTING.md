@@ -89,6 +89,7 @@ for today ("now" first, then small ones, then the ones waiting longest; "later" 
 possible), with **Done** (closes it) and **Not today** (left out until midnight, on every device). On weekday mornings **Suggested for today** waits above it: Claude's 1–3 issues, to accept, swap or turn down; accepted ones replace the automatic pick for the day. Then **Drafts**, everything saved but not on the site yet (what Claude adds lands there), to preview and publish. Ideas have **tags** (what kind of idea: sound, plugin, post…; set them under the pencil, click one to filter the inbox) and can be **merged** (the merge button: the text goes under the other idea's, with its files and tags). Above it: your **streak** and nudges; below it: a year **heatmap** of what you shipped (see Momentum below). Ideas are stored in Cloudflare D1, not in the repo (see below). **List / Board** switch on the inbox: Board groups the ideas by project (Unsorted first, then the project with the most ideas); drag a card to another column, or use its project picker, to move it; click its text to open it in the list. Claude's inbox triage proposes a project for every idea. Ideas show the **issues made from them** with their state (open, done, or struck out when not planned); in the Issues tab those issues get a lightbulb, and opening one shows the idea it came from. An issue made from an idea ends with a "From an idea in the /dev inbox" line. **Phone capture** (folded, under the inbox): make the key for an iOS Shortcut that posts to `POST /api/capture` with `Authorization: Bearer <key>` (Share → SpacekidLabs sends what you share; run on its own, it opens a menu: dictate in English or Hebrew, record sound, choose or take a photo, choose a file), with the Shortcut to download (`public/shortcuts/SpacekidLabs.shortcut`, signed, no key inside: it asks for the key on import) and the setup steps. Dictation uses Apple's Dictate Text, since Transcribe Audio has no language setting and refuses the phone's locale. Only the key's SHA-256 is stored, and a new key replaces the old one (`worker/capture.ts`, `worker/keys.ts`). **Phone Today** (folded, under it): a second key and Shortcut (`public/shortcuts/SpacekidLabs-Today.shortcut`) for `/api/today`: the streak and today's issues on the iPhone, each with **Done** (closes it on GitHub) or **Not today**. Its key can only read that list and mark the issues in it (`worker/today.ts`) |
 | Lab | Ship | **Tell people:** every public ship (sketch, samples, post, release) gets a promo checklist of your channels by itself; tick each one off, or mark "No promo needed". **Releases:** every repository with releases, its latest version, days since, and downloads per release and per file; open one for a changelog draft (issues closed as done and pull requests merged since the last release) to copy, or to open GitHub's new-release page with the next version and the notes filled in (`worker/ship.ts`) |
 | Lab | YouTube | the SpaceKidLabs channel (see YouTube below): numbers, every video (private and scheduled ones too), upload (always private), edit text and thumbnail, publish or schedule, link a video to what it shows, put it on a tool page, and save comments as ideas or issues (`worker/youtube.ts`) |
+| Lab | Instagram | the @spacekidlabs account (see Instagram below): whether the token works, followers and posts, and what the token can do (`worker/instagram.ts`) |
 | Lab | Messages | contact form messages, oldest unanswered first: **Reply** opens your mail app with the message quoted, then **Mark answered**; delete when done. The Launchpad nudges about unanswered ones (`worker/messages.ts`) |
 | All projects | Projects | every repository you own, grouped by kind (plugins & instruments, apps & tools, research, websites) with search and public/private filters. Each card shows the project's next GitHub milestone with a progress bar. Open one for its roadmap (every milestone with its issues, a milestone picker for issues without one, and a form for a new milestone; `worker/milestones.ts`), pushes per week, recent commits, issues, pull requests, releases and Actions runs (`worker/stats.ts`). Reads only, apart from the roadmap |
 | All projects | Issues | GitHub issues of one project or all of them: list, create, edit title/text/labels, comment, close (done or not planned), reopen (`worker/issues.ts`). Changes issues, not files |
@@ -226,6 +227,22 @@ Setup, in the Google Cloud project below: enable **YouTube Data API v3** and **Y
 redirect URIs `https://spacekidlabs.com/api/dev/youtube-callback` and `http://localhost:8787/api/dev/youtube-callback`
 to the OAuth client. Then /dev → YouTube → **Connect YouTube**, with the SpaceKidLabs account, all permissions ticked.
 No new secrets. `GOOGLE_MOCK` (local tests only) sends every Google call to a mock.
+
+### Instagram
+
+`worker/instagram.ts`, for **@spacekidlabs** only (Instagram user ID `17841454694991187`; @spacekid_music in the footer is
+another account). Every call checks the account and refuses any other.
+
+There is no sign-in on /dev. The token is made by hand on the Meta app and kept in the `INSTAGRAM_TOKEN` secret:
+
+- Meta app **SpaceKidLabs Dev** (app ID 3007072949656774, unpublished), owned by the business portfolio
+  **Spacekidlabs**, with the Instagram API use case. New Meta apps only get "API setup with Unified login".
+- @spacekidlabs has the **Instagram Tester** role on the app (App roles → Roles), accepted in Instagram.
+- The token: developers.facebook.com → the app → Use cases → Instagram API → **API setup with Unified login** →
+  configuration "Instagram API (Unified Login)" in step 1 → **Generate token** next to spacekidlabs in step 2. Copy it
+  and run `npx wrangler secret put INSTAGRAM_TOKEN`; never paste it anywhere else.
+- Meta lists that configuration's tokens as never expiring. /dev → Instagram shows what the token really is: its
+  expiry, its permissions, and whether it can read numbers (insights). If it stops working, make a new one the same way.
 
 ### Google Drive (releasing samples)
 

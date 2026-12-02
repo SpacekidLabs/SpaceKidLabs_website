@@ -35,11 +35,12 @@ import {
   callback as youtubeCallback, commentToSave, connectUrl as youtubeConnect, disconnect as youtubeDisconnect, embeddable, linkVideo, listComments,
   markCommentSaved, overview, publishVideo, quoteComment, setThumbnail, startUpload as startVideo, updateVideo, uploadStatus, videoStats, youtubeStatus,
 } from './youtube';
+import { status as instagramStatus, InstagramError, type InstagramEnv } from './instagram';
 import { deleteMessage, listMessages, markMessage, MessageError } from './messages';
 import { releaseNotes, releases, setChannels, ShipError, tickPromo } from './ship';
 import { addIdea, deleteIdea, getIdea, IdeaError, ideaFileResponse, issueLinks, linkIssue, listIdeas, mergeIdeas, readIdeaFile, updateIdea, type IdeasEnv } from './ideas';
 
-export interface DevEnv extends AnalyticsEnv, IdeasEnv, DriveEnv {
+export interface DevEnv extends AnalyticsEnv, IdeasEnv, DriveEnv, InstagramEnv {
   DEV_PASSWORD?: string;
   GITHUB_TOKEN?: string;
   GITHUB_PROJECTS_TOKEN?: string;
@@ -971,6 +972,16 @@ export async function handleDev(request: Request, rawEnv: DevEnv, pathname: stri
       return action === 'youtube-attach' ? json(400, { error: message.slice(0, 300) }) : json(500, { error: 'YouTube failed. See the Worker logs.' });
     }
     return json(404, { error: 'Not found' });
+  }
+
+  if (action === 'instagram-status' && method === 'GET') {
+    try {
+      return json(200, await instagramStatus(env));
+    } catch (err) {
+      if (err instanceof InstagramError) return json(err.status, { error: err.message });
+      console.error('Instagram:', err instanceof Error ? err.message : String(err));
+      return json(500, { error: 'Instagram failed. See the Worker logs.' });
+    }
   }
 
   if ((action === 'promo-tick' || action === 'promo-channels') && method === 'POST') {
