@@ -9,6 +9,8 @@ import { Page } from '../components/ui/Page';
 import { BackToTools, ToolPosts } from '../components/ToolPosts';
 import { ToolPreview } from '../components/ToolPreview';
 import { ButtonLink } from '../components/ui/Button';
+import { YoutubeFacade } from '../components/YoutubeFacade';
+import { TOOLS } from '../data/tools';
 import {
   ARCH_LABEL,
   DATABEND_RELEASE as RELEASE,
@@ -39,6 +41,8 @@ const sortedAssets = [...RELEASE.assets].sort(
 // One button per Mac type; prefer the .dmg when a release has both.
 const buttons = sortedAssets.filter((a, i) => sortedAssets.findIndex((b) => b.arch === a.arch) === i);
 const fromGitHub = RELEASE.source === 'github';
+/** The video set from /dev (Tools → video), as on the other tool pages. */
+const video = TOOLS.find((t) => t.slug === 'databend')?.video;
 const releaseDate = formatDate(RELEASE.date);
 const notes = noteLines(RELEASE.notes);
 
@@ -104,6 +108,12 @@ export function DatabendPage() {
         </div>
 
         <div className="mb-16"><ToolPreview slug="databend" /></div>
+
+        {video && (
+          <div className="relative mb-16 aspect-video overflow-hidden border border-zinc-800 bg-zinc-950 rounded-sm">
+            <YoutubeFacade videoId={video.id} title={video.title} />
+          </div>
+        )}
 
         {/* Description Section */}
         <div className="mb-16 border-l-2 border-brand-orange pl-6 py-2">
