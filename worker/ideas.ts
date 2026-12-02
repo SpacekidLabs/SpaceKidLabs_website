@@ -79,6 +79,11 @@ const SCHEMA = [
   // Instagram (worker/instagram.ts): what each post shows (a ship's ref or a site page). Saved comments share saved_comments.
   `CREATE TABLE IF NOT EXISTS ig_links (
     media_id TEXT NOT NULL, ref TEXT NOT NULL, label TEXT NOT NULL, created INTEGER NOT NULL, PRIMARY KEY (media_id, ref))`,
+  // The decisions log (worker/decisions.ts): rules per project, or "*" for every project. Replaced or retired rows stay.
+  `CREATE TABLE IF NOT EXISTS decisions (
+    id TEXT PRIMARY KEY, repo TEXT NOT NULL, text TEXT NOT NULL, why TEXT NOT NULL, created INTEGER NOT NULL,
+    source TEXT NOT NULL, superseded_by TEXT, retired INTEGER)`,
+  'CREATE INDEX IF NOT EXISTS decisions_repo ON decisions (repo, created)',
   `CREATE TABLE IF NOT EXISTS video_uploads (
     id TEXT PRIMARY KEY, name TEXT NOT NULL, size INTEGER NOT NULL, type TEXT NOT NULL, title TEXT NOT NULL,
     session TEXT, video_id TEXT, origin TEXT NOT NULL, created INTEGER NOT NULL)`,

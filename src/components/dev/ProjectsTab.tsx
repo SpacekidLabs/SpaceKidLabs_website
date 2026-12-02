@@ -6,6 +6,7 @@ import { input } from './ui';
 import { ago, card, errorOf, heading, Problem, RepoPanels, Stat, type Stats } from './RepoPanels';
 import { NextMilestone, RoadmapPanel, useMilestoneOverview, type Milestone } from './Milestones';
 import { useOnReturn } from './useOnReturn';
+import { DecisionsPanel, EveryProjectRules } from './Decisions';
 import { KINDS, kindOf, LANGUAGE_COLORS, useProjects, type Project } from './useProjects';
 
 /**
@@ -73,6 +74,7 @@ function ProjectDetail({ p, site, reload, onBack, onIssues, onRoadmap }: { p: Pr
         </p>
         {p.name === site && <p className="text-xs text-zinc-500">This is the website. Its traffic and content are in Website → Overview.</p>}
       </header>
+      <DecisionsPanel repo={p.name} />
       <RoadmapPanel repo={p.name} repoUrl={p.url} refresh={reload} onChanged={onRoadmap} />
       {error && !stats ? <Problem text={error} /> : <RepoPanels stats={stats} repoUrl={p.url} onIssues={onIssues} />}
     </div>
@@ -129,6 +131,8 @@ export function ProjectsTab({ open, onOpen, onIssues }: { open: string; onOpen: 
         <Stat label="Open issues & PRs" value={openCount} detail="Across all projects" />
         <Stat label="Languages" value={languages} detail={[...new Set(items.map(p => p.language).filter(Boolean))].slice(0, 4).join(', ')} />
       </div>
+
+      <EveryProjectRules />
 
       <div className="flex flex-wrap items-center gap-3">
         <label className="relative flex-grow min-w-[12rem] max-w-sm">

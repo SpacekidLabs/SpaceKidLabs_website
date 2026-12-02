@@ -41,6 +41,7 @@ import {
 } from './instagram';
 import { createDraft, dropDraft, fileState, getDraft, listDrafts as igDrafts, publishDraft, unschedule, updateDraft } from './igdrafts';
 import { deleteMessage, listMessages, markMessage, MessageError } from './messages';
+import { decisionsByRepo, DecisionError, listDecisions, replaceDecision, retireDecision, saveDecision } from './decisions';
 import { releaseNotes, releases, setChannels, ShipError, tickPromo } from './ship';
 import { addIdea, deleteIdea, getIdea, IdeaError, ideaFileResponse, issueLinks, linkIssue, listIdeas, mergeIdeas, readIdeaFile, updateIdea, type IdeasEnv } from './ideas';
 
@@ -892,6 +893,25 @@ export async function handleDev(request: Request, rawEnv: DevEnv, pathname: stri
     const pg = token && env.GITHUB_REPO ? new GitHub({ GITHUB_TOKEN: token, GITHUB_REPO: env.GITHUB_REPO, GITHUB_API: env.GITHUB_API }) : null;
     const [owner = '', site = ''] = (env.GITHUB_REPO ?? '').split('/');
     return json(200, await momentum(env, pg ? (q, v) => pg.graphql(q, v) : null, owner, site));
+  }
+
+  if (action.startsWith('decision')) {
+    try {
+      const url = new URL(request.url);
+      if (action === 'decisions' && method === 'GET') {
+        const repo = url.searchParams.get('repo');
+        return json(200, repo ? { decisions: await listDecisions(env, repo, url.searchParams.get('history') === '1') } : { repos: await decisionsByRepo(env) });
+      }
+      const input = (await request.json().catch(() => ({}))) as Record<string, unknown>;
+      if (action === 'decision-save' && method === 'POST') return json(200, { decision: await saveDecision(env, { ...input, source: 'dev' }) });
+      if (action === 'decision-replace' && method === 'POST') return json(200, await replaceDecision(env, { ...input, source: 'dev' }));
+      if (action === 'decision-retire' && method === 'POST') return json(200, await retireDecision(env, input.id));
+    } catch (err) {
+      if (err instanceof DecisionError || err instanceof IdeaError) return json(err.status, { error: err.message });
+      console.error('Decisions:', err instanceof Error ? err.message : String(err));
+      return json(500, { error: 'Decisions failed. See the Worker logs.' });
+    }
+    return json(404, { error: 'Not found' });
   }
 
   if (action.startsWith('message')) {
