@@ -66,8 +66,10 @@ async function uploadDraft(file: File, group: string, onProgress: (f: number) =>
 
 // ---------- Drafts ----------
 
-function Player({ draft, issues, onClose, onNewIssue, onIssue, onTrashed }: {
+function Player({ draft, issues, onClose, onNewIssue, onIssue, onTrashed, onGone }: {
   draft: Draft; issues: Array<{ ref: string; title: string }>; onClose: () => void; onNewIssue: () => void; onIssue: (ref: string) => void; onTrashed: () => void;
+  /** The file didn't play (trashed or moved since the list loaded): ask for the list again. */
+  onGone: () => void;
 }) {
   const [error, setError] = useState('');
   async function trash() {
@@ -86,7 +88,9 @@ function Player({ draft, issues, onClose, onNewIssue, onIssue, onTrashed }: {
         <span className="flex-grow" />
         <button type="button" onClick={onClose} aria-label="Close the player" className="p-1 text-zinc-500 hover:text-white"><X className="w-4 h-4" aria-hidden /></button>
       </div>
-      <video key={draft.id} controls autoPlay playsInline preload="metadata" src={`/api/dev/vdraft-file?id=${encodeURIComponent(draft.id)}`}
+      <video key={draft.id} controls autoPlay playsInline preload="metadata"
+        onError={() => { setError('This draft didn\'t play: it may have been moved to the trash or out of the folder since the list loaded. Checking the folder again…'); onGone(); }}
+        src={`/api/dev/vdraft-file?id=${encodeURIComponent(draft.id)}`}
         poster={draft.hasThumbnail ? `/api/dev/vdraft-thumb?id=${encodeURIComponent(draft.id)}` : undefined}
         className={cn('bg-black mx-auto block', tall ? 'max-h-[75vh] w-auto' : 'w-full max-h-[75vh]')} />
       <div className="flex flex-wrap items-center gap-2 mt-3">
@@ -166,7 +170,7 @@ function Drafts({ data, error, reload, playing, onPlay, onNewIssue, onIssue }: {
       </div>
       {current && data && (
         <Player draft={current} issues={data.issues[current.id] ?? []} onClose={() => onPlay('')} onNewIssue={() => onNewIssue(current)} onIssue={onIssue}
-          onTrashed={() => { onPlay(''); reload(); }} />
+          onTrashed={() => { onPlay(''); reload(); }} onGone={reload} />
       )}
       {playing && data && !current && <p className="mb-4 font-mono text-xs text-amber-400">That draft is not in the folder any more.</p>}
       {usedGroups.length > 1 && (
