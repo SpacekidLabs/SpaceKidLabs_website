@@ -1222,7 +1222,7 @@ export function buildServer(rawEnv: DevEnv): McpServer {
       'to Instagram. Returns an upload link per file into the private Drive folder, for Claude Code to send each file from the Mac with curl ' +
       '(see `how`), after the user said yes in the chat to uploading those files. The links are secrets: never show, log or save them.',
     inputSchema: {
-      kind: z.enum(['reel', 'image', 'carousel']), caption: z.string().max(2200), files: z.array(IG_FILE).min(1).max(10),
+      kind: z.enum(['reel', 'image', 'carousel', 'story']).describe('story: one JPEG or video (9:16, up to 60 s), 24 hours, no caption'), caption: z.string().max(2200), files: z.array(IG_FILE).min(1).max(10),
       shareToFeed: z.boolean().optional().describe('Reels: also show it in the feed (default true)'),
       coverMs: z.number().int().nonnegative().optional().describe('Reels: the cover frame, in ms from the start'),
       ref: z.string().url().optional().describe('The ship it promotes (promo_checklist ref): linked once it is out'), label: z.string().max(200).optional(),

@@ -251,8 +251,9 @@ There is no sign-in on /dev. The token is made by hand on the Meta app and kept 
 - **Comments** saved as issues leave out the commenter's name and can't notify anyone with an @ (D1 `saved_comments`,
   shared with YouTube). Nothing replies to, hides or deletes comments.
 - **Drafts and publishing** (`worker/igdrafts.ts`): Instagram has no private drafts, so a post waits in /dev until you
-  press Publish or Schedule, or say yes to Claude (`publish_ig_draft`). Its files (JPEG up to 8 MB, MP4/MOV up to
-  300 MB) go straight from the browser, or from the Mac with Claude Code, into a private folder of the connected Google
+  press Publish or Schedule, or say yes to Claude (`publish_ig_draft`). A draft is a Reel, an image, a carousel or a
+  **Story** (one JPEG or video, 9:16, no caption, gone after 24 hours; needs a Business account). Its files (JPEG up to
+  8 MB, MP4/MOV up to 300 MB) go straight from the browser, or from the Mac with Claude Code, into a private folder of the connected Google
   Drive, **SpaceKidLabs Instagram drafts** (made on first use; D1 `settings` `ig_drive_folder`), so Google Drive must be
   connected (/dev → Samples). No R2 or billing needed. A draft is ready only when Google says each upload finished with
   the right size in that folder. Instagram fetches the files from `/api/ig-media/<key>/<file>`, which streams them from

@@ -28,7 +28,8 @@ const FOLDER = 'SpaceKidLabs Instagram drafts';
 
 type Env = InstagramEnv & DriveEnv;
 
-export type DraftKind = 'reel' | 'image' | 'carousel';
+/** A Story is one JPEG or video, shown for 24 hours, with no caption (needs a Business account). */
+export type DraftKind = 'reel' | 'image' | 'carousel' | 'story';
 type State = 'draft' | 'scheduled' | 'publishing' | 'published' | 'failed';
 /** As stored: `session` is the sealed upload link, `driveId` set once the file is all there. */
 interface StoredFile { id: string; name: string; type: string; size: number; received: number; driveId?: string; session?: string }
@@ -94,8 +95,8 @@ function cleanCaption(v: unknown): string {
   return s;
 }
 function cleanKind(v: unknown): DraftKind {
-  if (v === 'reel' || v === 'image' || v === 'carousel') return v;
-  throw new InstagramError(400, 'A draft is a "reel", an "image" or a "carousel"');
+  if (v === 'reel' || v === 'image' || v === 'carousel' || v === 'story') return v;
+  throw new InstagramError(400, 'A draft is a "reel", an "image", a "carousel" or a "story"');
 }
 function cleanRef(v: unknown): string | null {
   const s = String(v ?? '').trim();
@@ -116,7 +117,7 @@ function checkFile(kind: DraftKind, name: unknown, type: unknown, size: unknown)
   if (image && bytes > MAX_IMAGE) throw new InstagramError(413, 'Instagram takes JPEGs up to 8 MB. Export a smaller one.');
   if (kind === 'reel' && !video) throw new InstagramError(400, 'A Reel is an MP4 or MOV video');
   if (kind === 'image' && !image) throw new InstagramError(400, 'Instagram takes images as JPEG only');
-  if (kind === 'carousel' && !video && !image) throw new InstagramError(400, 'A carousel holds JPEG images and MP4 or MOV videos');
+  if ((kind === 'carousel' || kind === 'story') && !video && !image) throw new InstagramError(400, `A ${kind} holds JPEG images and MP4 or MOV videos`);
   return { name: n, type: t, size: bytes };
 }
 
@@ -183,9 +184,10 @@ export async function fileState(env: Env, id: unknown, fileId: unknown) {
 export async function createDraft(env: Env, input: Record<string, unknown>, origin?: string) {
   const kind = cleanKind(input.kind);
   const raw = Array.isArray(input.files) ? input.files as Array<Record<string, unknown>> : [];
-  if (!fits(kind, raw.length)) throw new InstagramError(400, kind === 'carousel' ? `A carousel has 2 to ${MAX_FILES} files` : 'A Reel or an image has one file');
+  if (!fits(kind, raw.length)) throw new InstagramError(400, kind === 'carousel' ? `A carousel has 2 to ${MAX_FILES} files` : 'A Reel, an image or a Story has one file');
   const checked = raw.map(f => checkFile(kind, f.name, f.type, f.size));
-  const caption = cleanCaption(input.caption);
+  // Stories have no caption on Instagram.
+  const caption = kind === 'story' ? '' : cleanCaption(input.caption);
   const ref = cleanRef(input.ref);
   const id = randomId();
   const folder = await ownFolder(env, FOLDER, 'ig_drive_folder');
@@ -322,6 +324,8 @@ async function start(env: Env, r: Row, origin: string) {
           ...(r.cover_ms !== null && { thumb_offset: String(r.cover_ms) }),
         }),
       };
+    } else if (r.kind === 'story') {
+      containers = { children: [], main: await make(isVideo(files[0]) ? { media_type: 'STORIES', video_url: url(files[0]) } : { media_type: 'STORIES', image_url: url(files[0]) }) };
     } else {
       containers = { children: [], main: await make({ image_url: url(files[0]), caption: r.caption }) };
     }

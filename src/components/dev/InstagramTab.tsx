@@ -262,13 +262,13 @@ function Comments() {
 
 interface DraftFile { id: string; name: string; type: string; size: number; received: number; uploaded: boolean }
 interface Draft {
-  id: string; kind: 'reel' | 'image' | 'carousel'; caption: string; shareToFeed: boolean; coverMs: number | null; ref: string | null; label: string | null;
+  id: string; kind: 'reel' | 'image' | 'carousel' | 'story'; caption: string; shareToFeed: boolean; coverMs: number | null; ref: string | null; label: string | null;
   files: DraftFile[]; ready: boolean; state: 'draft' | 'scheduled' | 'publishing' | 'published' | 'failed'; publishAt: number | null;
   mediaId: string | null; permalink: string | null; error: string | null; created: number;
 }
 const MAX_VIDEO = 300 * 1024 * 1024;
 const MAX_IMAGE = 8 * 1024 * 1024;
-const ACCEPT = { reel: 'video/mp4,video/quicktime', image: 'image/jpeg', carousel: 'image/jpeg,video/mp4,video/quicktime' } as const;
+const ACCEPT = { reel: 'video/mp4,video/quicktime', image: 'image/jpeg', carousel: 'image/jpeg,video/mp4,video/quicktime', story: 'image/jpeg,video/mp4,video/quicktime' } as const;
 
 function withZone(local: string): string {
   const off = -new Date(local).getTimezoneOffset();
@@ -347,9 +347,9 @@ function NewDraft({ promo, onDone }: { promo: PromoItem[]; onDone: () => void })
     <form onSubmit={submit} className="border border-zinc-800 p-4 space-y-4">
       <p className="font-mono text-[11px] text-zinc-500">Files go to a private Google Drive folder. Nothing goes to Instagram until you press Publish or Schedule on the draft.</p>
       <div className="flex flex-wrap gap-4">
-        {(['reel', 'image', 'carousel'] as const).map(k => (
+        {(['reel', 'image', 'carousel', 'story'] as const).map(k => (
           <label key={k} className="inline-flex items-center gap-2 text-sm text-zinc-300">
-            <input type="radio" name="kind" checked={kind === k} onChange={() => { setKind(k); setFiles([]); }} /> {k === 'reel' ? 'Reel (MP4/MOV, 9:16)' : k === 'image' ? 'Image (JPEG)' : 'Carousel (2–10)'}
+            <input type="radio" name="kind" checked={kind === k} onChange={() => { setKind(k); setFiles([]); }} /> {k === 'reel' ? 'Reel (MP4/MOV, 9:16)' : k === 'image' ? 'Image (JPEG)' : k === 'carousel' ? 'Carousel (2–10)' : 'Story (9:16, 24 hours)'}
           </label>
         ))}
       </div>
@@ -357,9 +357,11 @@ function NewDraft({ promo, onDone }: { promo: PromoItem[]; onDone: () => void })
         <input type="file" accept={ACCEPT[kind]} multiple={kind === 'carousel'} required onChange={e => setFiles([...(e.target.files ?? [])])}
           className="block w-full text-sm text-zinc-400 file:mr-4 file:px-4 file:py-2 file:border-0 file:bg-zinc-800 file:text-zinc-200 file:font-mono file:text-xs file:uppercase" />
       </Field>
-      <Field name="Caption" hint="Up to 2,200 characters, 30 hashtags, 20 @mentions">
-        <textarea className={cn(input, 'min-h-32')} value={caption} onChange={e => setCaption(e.target.value)} maxLength={2200} />
-      </Field>
+      {kind !== 'story' && (
+        <Field name="Caption" hint="Up to 2,200 characters, 30 hashtags, 20 @mentions">
+          <textarea className={cn(input, 'min-h-32')} value={caption} onChange={e => setCaption(e.target.value)} maxLength={2200} />
+        </Field>
+      )}
       {kind === 'reel' && (
         <div className="flex flex-wrap gap-6 items-end">
           <label className="inline-flex items-center gap-2 text-sm text-zinc-300"><input type="checkbox" checked={shareToFeed} onChange={e => setShareToFeed(e.target.checked)} /> Also in the feed</label>
