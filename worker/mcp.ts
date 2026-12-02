@@ -1218,9 +1218,9 @@ export function buildServer(rawEnv: DevEnv): McpServer {
   server.registerTool('start_ig_draft', {
     title: 'Start an Instagram draft',
     description:
-      'Makes a draft in /dev for a Reel (one MP4/MOV, 9:16), an image (one JPEG) or a carousel (2–10 JPEGs/videos), up to 95 MB a file. Nothing goes ' +
-      'to Instagram. Returns an upload link for Claude Code to send the files from the Mac in pieces with curl (see `how`), after the user said yes ' +
-      'in the chat to uploading those files. The link is a secret: never show it, log it or save it.',
+      'Makes a draft in /dev for a Reel (one MP4/MOV, 9:16, up to 300 MB), an image (one JPEG, up to 8 MB) or a carousel (2–10 of them). Nothing goes ' +
+      'to Instagram. Returns an upload link per file into the private Drive folder, for Claude Code to send each file from the Mac with curl ' +
+      '(see `how`), after the user said yes in the chat to uploading those files. The links are secrets: never show, log or save them.',
     inputSchema: {
       kind: z.enum(['reel', 'image', 'carousel']), caption: z.string().max(2200), files: z.array(IG_FILE).min(1).max(10),
       shareToFeed: z.boolean().optional().describe('Reels: also show it in the feed (default true)'),
@@ -1228,7 +1228,7 @@ export function buildServer(rawEnv: DevEnv): McpServer {
       ref: z.string().url().optional().describe('The ship it promotes (promo_checklist ref): linked once it is out'), label: z.string().max(200).optional(),
     },
     annotations: WRITE,
-  }, input => run(() => igCreateDraft(env, input, SITE)));
+  }, input => run(() => igCreateDraft(env, input)));
 
   server.registerTool('update_ig_draft', {
     title: 'Change an Instagram draft',

@@ -12,7 +12,7 @@
  */
 import {
   accessToken as googleToken, api as googleUrl, connection, connectUrl as googleConnect, db, disconnect as googleDisconnect,
-  finishConnect, GoogleError as DriveError, siteOrigin, type GoogleEnv, type Service,
+  finishConnect, getSetting, GoogleError as DriveError, open, seal, setSetting, siteOrigin, type GoogleEnv, type Service,
 } from './google';
 
 export type DriveEnv = GoogleEnv;
@@ -111,7 +111,7 @@ export async function folderIsPublic(env: DriveEnv, folder: string): Promise<boo
  * Opens a resumable upload into a folder for the browser at `origin`, which then PUTs the bytes straight to Google.
  * Google answers that PUT with the new file's id and name.
  */
-export async function startUpload(env: DriveEnv, input: { folder: string; name: string; size: number; type: string }, origin: string) {
+export async function startUpload(env: DriveEnv, input: { folder: string; name: string; size: number; type: string }, origin?: string) {
   const name = String(input.name ?? '').replace(/[\\/]/g, '-').trim().slice(0, 200);
   if (!name) throw new DriveError(400, 'File name missing');
   const size = Number(input.size);
@@ -123,7 +123,7 @@ export async function startUpload(env: DriveEnv, input: { folder: string; name: 
       'Content-Type': 'application/json; charset=UTF-8',
       'X-Upload-Content-Type': input.type || 'application/octet-stream',
       'X-Upload-Content-Length': String(size),
-      Origin: origin, // lets the browser at this origin send the bytes (CORS)
+      ...(origin && { Origin: origin }), // lets the browser at this origin send the bytes (CORS)
     },
     body: JSON.stringify({ name, parents: [folderId(input.folder)] }),
   });
@@ -133,6 +133,59 @@ export async function startUpload(env: DriveEnv, input: { folder: string; name: 
     throw new DriveError(502, `Drive refused the upload (${res.status})${msg ? `: ${msg.slice(0, 200)}` : ''}`);
   }
   return { uploadUrl: location };
+}
+
+// ---------- Private files for other features (Instagram drafts) ----------
+
+/** A private folder of the Drive account, made the first time it's asked for and remembered in `settings`. */
+export async function ownFolder(env: DriveEnv, name: string, settingKey: string): Promise<string> {
+  const d = await db(env);
+  const kept = await getSetting(d, settingKey);
+  if (kept) {
+    const f = await call<{ id: string; trashed?: boolean }>(env, `/files/${kept}?fields=id,trashed`).catch(() => null);
+    if (f && !f.trashed) return f.id;
+  }
+  const made = await call<{ id: string }>(env, '/files?fields=id', {
+    method: 'POST', headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ name, mimeType: 'application/vnd.google-apps.folder' }),
+  });
+  await setSetting(d, settingKey, made.id);
+  return made.id;
+}
+
+/** Encrypts an upload session link for D1 (it lets anyone who has it upload). */
+export const sealLink = (env: DriveEnv, text: string) => seal(env, DRIVE, 'upload-session', text);
+export const openLink = (env: DriveEnv, sealed: string) => open(env, DRIVE, 'upload-session', sealed);
+
+/**
+ * Where a resumable upload stands: done (with the file), partial (bytes received), or ended (Google forgot it).
+ * Google answers an empty PUT with Content-Range bytes * /size.
+ */
+export async function uploadState(session: string, size: number): Promise<{ state: 'done'; file: { id: string; size?: string } } | { state: 'partial'; received: number } | { state: 'ended' }> {
+  const res = await fetch(session, { method: 'PUT', headers: { 'Content-Range': `bytes */${size}`, 'Content-Length': '0' } });
+  if (res.status === 200 || res.status === 201) return { state: 'done', file: (await res.json()) as { id: string; size?: string } };
+  if (res.status === 308) {
+    const range = res.headers.get('Range');
+    return { state: 'partial', received: range ? Number(range.split('-')[1]) + 1 : 0 };
+  }
+  return { state: 'ended' };
+}
+
+/** Size and type of a file, and whether it's in the folder. */
+export async function fileInfo(env: DriveEnv, id: string) {
+  return call<{ id: string; size?: string; mimeType?: string; parents?: string[]; trashed?: boolean }>(env, `/files/${id}?fields=id,size,mimeType,parents,trashed&supportsAllDrives=true`);
+}
+
+/** Moves a file to the Drive account's trash (Drive empties it after 30 days). */
+export async function trashFile(env: DriveEnv, id: string) {
+  await call(env, `/files/${id}?fields=id&supportsAllDrives=true`, { method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ trashed: true }) });
+}
+
+/** A file's bytes streamed through, with its real type and length (Instagram fetches media this way). */
+export async function streamFile(env: DriveEnv, id: string, type: string, size: number): Promise<Response> {
+  const res = await fetch(`${API}/files/${id}?alt=media&supportsAllDrives=true`, { headers: { Authorization: `Bearer ${await accessToken(env)}` } });
+  if (!res.ok) return new Response('Not found', { status: res.status === 404 ? 404 : 502 });
+  return new Response(res.body, { headers: { 'Content-Type': type, 'Content-Length': String(size), 'Cache-Control': 'no-store', 'X-Robots-Tag': 'noindex' } });
 }
 
 /** A Drive file's bytes, streamed through (for making previews of a queued release in the browser). */

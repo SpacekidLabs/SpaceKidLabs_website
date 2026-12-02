@@ -10,7 +10,7 @@ import { button, errorText, Field, ghostButton, input, label } from './ui';
  * Instagram: @spacekidlabs (worker/instagram.ts). The token is the INSTAGRAM_TOKEN secret, made on the Meta app's
  * dashboard, so there is no Connect button here. The account and its numbers, every post with what it shows (which
  * ticks the ship's Instagram promo box), comments saved as ideas or issues, and drafts: Instagram has none of its own, so
- * a post waits here (files in D1) until Publish or Schedule.
+ * a post waits here (files in a private Google Drive folder) until Publish or Schedule.
  */
 
 interface Status {
@@ -260,14 +260,14 @@ function Comments() {
 
 // ---------- Drafts ----------
 
-interface DraftFile { id: string; name: string; type: string; size: number; received: number }
+interface DraftFile { id: string; name: string; type: string; size: number; received: number; uploaded: boolean }
 interface Draft {
   id: string; kind: 'reel' | 'image' | 'carousel'; caption: string; shareToFeed: boolean; coverMs: number | null; ref: string | null; label: string | null;
   files: DraftFile[]; ready: boolean; state: 'draft' | 'scheduled' | 'publishing' | 'published' | 'failed'; publishAt: number | null;
   mediaId: string | null; permalink: string | null; error: string | null; created: number;
 }
-const CHUNK = 1_900_000;
-const MAX_FILE = 95 * 1024 * 1024;
+const MAX_VIDEO = 300 * 1024 * 1024;
+const MAX_IMAGE = 8 * 1024 * 1024;
 const ACCEPT = { reel: 'video/mp4,video/quicktime', image: 'image/jpeg', carousel: 'image/jpeg,video/mp4,video/quicktime' } as const;
 
 function withZone(local: string): string {
@@ -276,26 +276,29 @@ function withZone(local: string): string {
   return `${local}:00${off < 0 ? '-' : '+'}${p(off / 60)}:${p(off % 60)}`;
 }
 
-/** Sends a draft's files in pieces, going on from what already arrived. */
-async function sendFiles(draft: Draft, files: File[], onProgress: (f: number) => void) {
-  const total = draft.files.reduce((n, f) => n + f.size, 0);
-  let done = draft.files.reduce((n, f) => n + f.received, 0);
-  for (const [i, f] of draft.files.entries()) {
-    const file = files[i];
-    for (let n = Math.floor(f.received / CHUNK); n * CHUNK < f.size; n++) {
-      const piece = file.slice(n * CHUNK, Math.min(f.size, (n + 1) * CHUNK));
-      for (let attempt = 0; ; attempt++) {
-        try {
-          await api(`instagram-chunk?draft=${draft.id}&file=${f.id}&n=${n}`, { method: 'POST', headers: { 'Content-Type': 'application/octet-stream' }, body: piece });
-          break;
-        } catch (err) {
-          if (attempt >= 4) throw err;
-          await new Promise(r => setTimeout(r, 1500 * 2 ** attempt));
-        }
-      }
-      done += piece.size;
-      onProgress(done / total);
-    }
+/** Sends one file straight to Google Drive, going on where it stopped when the connection drops. */
+async function sendFile(draft: string, upload: { file: string; url: string }, file: File, onProgress: (bytes: number) => void) {
+  let start = 0;
+  for (let attempt = 0; ; attempt++) {
+    const status = await new Promise<number>(resolve => {
+      const xhr = new XMLHttpRequest();
+      xhr.open('PUT', upload.url);
+      xhr.setRequestHeader('Content-Type', file.type || 'application/octet-stream');
+      if (start) xhr.setRequestHeader('Content-Range', `bytes ${start}-${file.size - 1}/${file.size}`);
+      xhr.upload.onprogress = e => { if (e.loaded) attempt = 0; onProgress(start + e.loaded); };
+      xhr.onload = () => resolve(xhr.status);
+      xhr.onerror = () => resolve(0);
+      xhr.send(start ? file.slice(start) : file);
+    });
+    if (status === 200 || status === 201) return;
+    if (status !== 0 && status !== 308 && status < 500) throw new Error(`Google Drive refused the upload (${status})`);
+    if (attempt >= 6) throw new Error('The connection kept dropping. Drop the draft and start again.');
+    await new Promise(res => setTimeout(res, Math.min(30_000, 1500 * 2 ** attempt)));
+    // The Worker asks Google how much arrived.
+    const s = await api<{ state: string; received?: number }>(`instagram-upload?draft=${draft}&file=${upload.file}`).catch(() => null);
+    if (s?.state === 'done') return;
+    if (s?.state === 'ended') throw new Error('Google ended the upload. Drop the draft and start again.');
+    if (s?.state === 'partial') start = s.received ?? start;
   }
 }
 
@@ -313,16 +316,22 @@ function NewDraft({ promo, onDone }: { promo: PromoItem[]; onDone: () => void })
   async function submit(e: FormEvent) {
     e.preventDefault();
     setError('');
-    const big = files.find(f => f.size > MAX_FILE);
-    if (big) { setError(`${big.name} is over 95 MB. Export a smaller one.`); return; }
+    const big = files.find(f => f.size > (f.type.startsWith('video/') || f.name.toLowerCase().endsWith('.mov') ? MAX_VIDEO : MAX_IMAGE));
+    if (big) { setError(`${big.name} is too big: Instagram takes videos up to 300 MB and JPEGs up to 8 MB.`); return; }
     const ship = promo.find(p => p.ref === ref);
     try {
       setProgress(0);
-      const { draft } = await postJson<{ draft: Draft }>('instagram-draft', {
+      const { draft, uploads } = await postJson<{ draft: Draft; uploads: Array<{ file: string; url: string }> }>('instagram-draft', {
         kind, caption, shareToFeed, coverMs: cover ? Math.round(Number(cover) * 1000) : null, ref: ref || undefined, label: ship?.label,
         files: files.map(f => ({ name: f.name, type: f.type || (f.name.toLowerCase().endsWith('.mov') ? 'video/quicktime' : ''), size: f.size })),
       });
-      await sendFiles(draft, files, setProgress);
+      const total = files.reduce((n, f) => n + f.size, 0);
+      let before = 0;
+      for (const [i, u] of uploads.entries()) {
+        await sendFile(draft.id, u, files[i], b => setProgress((before + b) / total));
+        before += files[i].size;
+      }
+      await api(`instagram-draft?id=${draft.id}`);
       setFiles([]); setCaption(''); setCover(''); setRef(''); setOpen(false);
       onDone();
     } catch (err) {
@@ -336,7 +345,7 @@ function NewDraft({ promo, onDone }: { promo: PromoItem[]; onDone: () => void })
   if (!open) return <button type="button" className={cn(button, 'py-2 inline-flex items-center gap-2')} onClick={() => setOpen(true)}><Upload className="w-4 h-4" aria-hidden /> New draft</button>;
   return (
     <form onSubmit={submit} className="border border-zinc-800 p-4 space-y-4">
-      <p className="font-mono text-[11px] text-zinc-500">Nothing goes to Instagram until you press Publish or Schedule on the draft. Files up to 95 MB each.</p>
+      <p className="font-mono text-[11px] text-zinc-500">Files go to a private Google Drive folder. Nothing goes to Instagram until you press Publish or Schedule on the draft.</p>
       <div className="flex flex-wrap gap-4">
         {(['reel', 'image', 'carousel'] as const).map(k => (
           <label key={k} className="inline-flex items-center gap-2 text-sm text-zinc-300">
@@ -394,7 +403,7 @@ function DraftCard({ draft, onChange }: { key?: string; draft: Draft; onChange: 
       <p className="flex flex-wrap items-center gap-x-4 gap-y-1 font-mono text-[11px] text-zinc-500">
         <span className={cn('px-1.5 py-0.5 border uppercase tracking-widest text-[9px]', tone)}>{draft.state}</span>
         <span className="uppercase">{draft.kind}</span>
-        <span>{draft.files.map(f => `${f.name} (${f.received < f.size ? `${Math.round((f.received / f.size) * 100)}%` : `${(f.size / 1048576).toFixed(1)} MB`})`).join(', ')}</span>
+        <span>{draft.files.map(f => `${f.name} (${f.uploaded ? `${(f.size / 1048576).toFixed(1)} MB` : `${Math.round((f.received / f.size) * 100)}% uploaded`})`).join(', ')}</span>
         {draft.label && <span className="inline-flex items-center gap-1 text-zinc-400"><Link2 className="w-3 h-3" aria-hidden /> {draft.label}</span>}
         {draft.publishAt && draft.state === 'scheduled' && <span className="text-sky-300">{new Date(draft.publishAt).toLocaleString()}</span>}
       </p>
@@ -417,7 +426,7 @@ function DraftCard({ draft, onChange }: { key?: string; draft: Draft; onChange: 
             </button>
           </>
         )}
-        {editable && !draft.ready && <span className="font-mono text-[11px] text-amber-400">Files missing: start a new draft with them, or drop this one.</span>}
+        {editable && !draft.ready && <span className="font-mono text-[11px] text-amber-400">Not all files are on Drive yet. If an upload stopped, drop this draft and start again.</span>}
         {draft.state === 'scheduled' && <button type="button" className={small} onClick={() => run('instagram-unschedule', { id: draft.id }, 'Back to a draft.')}>Cancel schedule</button>}
         {draft.state !== 'published' && draft.state !== 'publishing' && (
           <button type="button" className="font-mono text-[11px] text-zinc-500 hover:text-red-400" onClick={() => confirm('Drop this draft and its files?') && run('instagram-draft-drop', { id: draft.id }, 'Dropped.')}>drop</button>

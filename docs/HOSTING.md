@@ -251,10 +251,13 @@ There is no sign-in on /dev. The token is made by hand on the Meta app and kept 
 - **Comments** saved as issues leave out the commenter's name and can't notify anyone with an @ (D1 `saved_comments`,
   shared with YouTube). Nothing replies to, hides or deletes comments.
 - **Drafts and publishing** (`worker/igdrafts.ts`): Instagram has no private drafts, so a post waits in /dev until you
-  press Publish or Schedule, or say yes to Claude (`publish_ig_draft`). Files (up to 95 MB each, JPEG or MP4/MOV) wait in
-  D1 (`ig_chunks`, 1.9 MB a row), since R2 isn't enabled on the account; they're deleted once the post is out, and drafts
-  left for 30 days go. Instagram fetches them from `/api/ig-media/<key>/<file>`, a random key that exists only while
-  publishing. Claude Code sends files from the Mac to `/api/ig-upload/<key>`, a link for one draft that works 24 hours.
+  press Publish or Schedule, or say yes to Claude (`publish_ig_draft`). Its files (JPEG up to 8 MB, MP4/MOV up to
+  300 MB) go straight from the browser, or from the Mac with Claude Code, into a private folder of the connected Google
+  Drive, **SpaceKidLabs Instagram drafts** (made on first use; D1 `settings` `ig_drive_folder`), so Google Drive must be
+  connected (/dev → Samples). No R2 or billing needed. A draft is ready only when Google says each upload finished with
+  the right size in that folder. Instagram fetches the files from `/api/ig-media/<key>/<file>`, which streams them from
+  Drive; the key is random and exists only while publishing. Once the post is out, the files go to the Drive trash;
+  drafts left for 30 days go too. The Drive files are never shared.
 - A **Cron Trigger every 5 minutes** (`triggers` in wrangler.jsonc, `scheduled` in worker/index.ts) publishes scheduled
   drafts (the API has no scheduling) and finishes Reels that Instagram was still processing. Nothing deletes posts.
 - The post list is kept 10 minutes in D1 (`settings`, `instagram_posts`). Only the newest 12 posts get their numbers in
@@ -348,7 +351,7 @@ on the free plan, with no extra secrets.
 | `start_video_upload`, `video_upload_status`, `update_video`, `start_thumbnail_upload`, `publish_video` | upload a file from the Mac as a private video, edit its text and thumbnail, publish or schedule it, which Claude does only after you say yes in the chat and say what each one promotes |
 | `list_ig_posts`, `ig_post_stats`, `list_ig_comments` | Instagram (@spacekidlabs): followers, 28-day numbers and posts with their numbers, one post's numbers, newest comments |
 | `link_ig_post`, `save_ig_comment` | link a post to the ship it shows (ticks its Instagram promo); a comment becomes an idea or an issue |
-| `list_ig_drafts`, `start_ig_draft`, `update_ig_draft`, `publish_ig_draft`, `drop_ig_draft` | Instagram drafts: start one with an upload link for the Mac, change it, publish or schedule it (only after you say yes in the chat and say what it promotes), drop it |
+| `list_ig_drafts`, `start_ig_draft`, `update_ig_draft`, `publish_ig_draft`, `drop_ig_draft` | Instagram drafts: start one with upload links into the Drive folder for the Mac, change it, publish or schedule it (only after you say yes in the chat and say what it promotes), drop it |
 | `list_releases`, `release_notes` | releases with download counts in every repository; a changelog draft since the latest release (nothing is published) |
 
 **Drafts first.** Anything *new* Claude adds to the site (sketches, archive posts, sketches from ideas) is saved
