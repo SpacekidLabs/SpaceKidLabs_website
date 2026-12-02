@@ -93,6 +93,7 @@ export const TOOLS: Tool[] = [
       ],
       notes: ['Open source, MIT licensed. The code is on GitHub.'],
     },
+    video: { id: 'Cp6dlGDKMks', title: "Squigs: draw a modular synthesizer (free app)" },
     posts: [],
   },
   {
