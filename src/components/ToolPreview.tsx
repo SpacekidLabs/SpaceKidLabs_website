@@ -7,7 +7,7 @@ const SCREENSHOTS: Record<string, [number, number]> = {
   'noise-forge': [1200, 942],
   'waveset-quantizer': [1200, 675],
   datapaint: [1200, 729],
-  gendy: [1200, 828],
+  gendy: [1200, 840],
   lasy: [1200, 655],
   people: [1200, 600],
   datamos: [1200, 886],

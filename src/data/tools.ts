@@ -121,6 +121,30 @@ export const TOOLS: Tool[] = [
     posts: ['bird'],
   },
   {
+    slug: 'gendy',
+    title: 'GENDY',
+    subtitle: 'Dynamic stochastic synthesis instrument',
+    accent: 'sky',
+    tags: ['VST3', 'CLAP', 'macOS', 'Microtonal'],
+    hook: 'A waveform that never plays the same cycle twice.',
+    description: "GENDY is a synthesizer after Iannis Xenakis's dynamic stochastic synthesis. You see one cycle of a waveform, and every cycle its points take a small random step. Keep the steps tiny for a tone that breathes, or let them run until it breaks into noise. Drag the mutation field to let time and amplitude drift, pick how the points walk and what happens at the edges, freeze a shape you like, or let a second oscillator bend the first through FM, PM or phase distortion.",
+    features: ['A random-walk breakpoint oscillator, band-limited', 'Random and chaotic walks, with reflect, wrap or fold barriers', 'Starting shapes, Reset and Freeze', 'A second oscillator through FM, PM or phase distortion', 'MTS-ESP tuning, mono with glide, Drone', '11 factory sounds, your own saved as files, and Random with a way back'],
+    release: { version: '1.0.0', date: '2026-12-02', url: 'https://github.com/SpacekidLabs/gendy/releases/tag/v1.0.0' },
+    download: {
+      url: 'https://github.com/SpacekidLabs/gendy/releases/download/v1.0.0/GENDY-1.0.0-universal.pkg',
+      label: 'Download for macOS · 8 MB',
+      requirements: ['macOS 11 Big Sur or later, Apple Silicon or Intel', 'A DAW that hosts VST3 or CLAP instruments', "No Audio Unit, so it won't load in Logic Pro or GarageBand"],
+      install: [
+        'Open the downloaded .pkg.',
+        "It isn't signed with an Apple developer certificate, so macOS blocks it the first time. Open System Settings → Privacy & Security, scroll down and click Open Anyway. On macOS 14 or earlier you can right-click the file and choose Open.",
+        'Restart your DAW or rescan its plug-ins. GENDY is listed under SpaceKidLabs.',
+      ],
+      notes: ['Open source, GPL-3.0-or-later. The code is on GitHub.', 'GENDY 0.5.1 stays installed beside it, so older sessions still open.'],
+    },
+    video: { id: 'V3UkVUlkzYE', title: 'GENDY: a living waveform synth (free plugin)' },
+    posts: [],
+  },
+  {
     slug: 'spectral-rotator',
     title: 'Spectral Rotator',
     subtitle: 'Time-frequency coordinate swap',
@@ -173,15 +197,6 @@ export const TOOLS: Tool[] = [
 ];
 
 export const IN_DEVELOPMENT: UpcomingTool[] = [
-  {
-    slug: 'gendy',
-    title: 'GENDY',
-    subtitle: 'Dynamic stochastic synthesis instrument',
-    accent: 'sky',
-    tags: ['VST3', 'CLAP', 'Stochastic'],
-    description: 'A VST3 / CLAP synthesizer after Iannis Xenakis\'s dynamic stochastic synthesis. The waveform is a chain of breakpoints on a random walk: drag the mutation field to let amplitude and time drift, freeze a shape you like, or couple two oscillators through FM, PM and phase distortion.',
-    features: ['Random-walk breakpoint oscillator', 'Dual oscillators with FM / PM / PD', 'MTS-ESP microtuning, mono & glide', 'Optional acoustic body layer'],
-  },
   {
     slug: 'lasy',
     title: 'LASy-X',

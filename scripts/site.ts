@@ -30,7 +30,7 @@ export const STATIC_PAGES: Array<{ path: string; title?: string; description: st
   },
   { path: '/services', title: 'Services', description:
       'Music production, mixing, mastering, sound design and audio software by SPACEKID: examples of the work, how a project runs, and how to get a quote.' },
-  { path: '/tools', title: 'Tools', description: 'Every audio plugin and app by SPACEKID: DATABEND, Granular Drums, Squigs, BIRD, Spectral Rotator, Noise Forge, Waveset Quantizer and DataPaint.' },
+  { path: '/tools', title: 'Tools', description: 'Every audio plugin and app by SPACEKID: DATABEND, Granular Drums, Squigs, BIRD, GENDY, Spectral Rotator, Noise Forge, Waveset Quantizer and DataPaint.' },
   {
     path: '/tools/databend',
     title: 'DATABEND',
@@ -51,6 +51,11 @@ export const STATIC_PAGES: Array<{ path: string; title?: string; description: st
     path: '/tools/bird',
     title: 'BIRD',
     description: 'A physical modelling synthesizer for macOS (VST3 and CLAP): eight exciters, two coupled bodies and MTS-ESP microtonal tuning. Free download.',
+  },
+  {
+    path: '/tools/gendy',
+    title: 'GENDY',
+    description: 'A synthesizer after Xenakis\'s dynamic stochastic synthesis for macOS (VST3 and CLAP): a waveform whose points take a random walk, with MTS-ESP tuning. Free download.',
   },
   {
     path: '/tools/spectral-rotator',
