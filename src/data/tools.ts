@@ -45,6 +45,7 @@ export const TOOLS: Tool[] = [
     features: [],
     release: { version: DATABEND_RELEASE.version, date: DATABEND_RELEASE.date, url: DATABEND_RELEASE.pageUrl ?? DATABEND_RELEASES_URL },
     appUrl: DATABEND_WEB_URL,
+    video: { id: 'CnXfKw57WOM', title: "DATABEND: an offline audio mangler (free app)" },
     posts: ['systems-fail', 'wavesets', 'databend'],
   },
   {
