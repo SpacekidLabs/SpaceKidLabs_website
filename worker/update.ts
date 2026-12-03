@@ -1,7 +1,8 @@
 /**
  * GET /api/update/<slug>?v=<installed version>: tells a plugin whether a newer version is out, and links to the
- * GitHub release page (notes + installer). The plugins ask this at most once a day, off the audio thread, and show an
- * "Update available" banner when `newer` is true (website#110).
+ * GitHub release page (notes + installer) and, for the plugins' Windows builds, to the Windows zip. The plugins ask
+ * this at most once a day, off the audio thread, and show an "Update available" banner when `newer` is true
+ * (website#110).
  *
  * Reads only that plugin's repository, and is cached for 5 minutes at each Cloudflare location (the cache key leaves
  * out ?v=, so every installed version shares one GitHub request).
@@ -36,7 +37,8 @@ export function compareVersions(a: string, b: string): number {
   return 0;
 }
 
-type Latest = { latest: string; url: string; date: string };
+/** `windows` is the Windows zip on the repository's windows-test pre-release, if it has one. */
+type Latest = { latest: string; url: string; date: string; windows: string | null };
 
 async function latestRelease(slug: string, repo: string, request: Request, env: UpdateEnv): Promise<Latest | null> {
   const cache = caches.default;
@@ -55,9 +57,29 @@ async function latestRelease(slug: string, repo: string, request: Request, env: 
     if (!res.ok) return null;
     const release = parseRelease(await res.json());
     if (!release) return null;
-    const latest: Latest = { latest: release.version, url: release.pageUrl, date: release.date };
+    const latest: Latest = {
+      latest: release.version,
+      url: release.pageUrl,
+      date: release.date,
+      windows: await windowsZip(repo, headers),
+    };
     await cache.put(key, json(200, latest, `public, max-age=${MAX_AGE}`));
     return latest;
+  } catch {
+    return null;
+  }
+}
+
+/** The x64 zip on the windows-test pre-release (its name has no version, so the link stays the same). */
+async function windowsZip(repo: string, headers: Record<string, string>): Promise<string | null> {
+  try {
+    const res = await fetch(`https://api.github.com/repos/SpacekidLabs/${repo}/releases/tags/windows-test`, {
+      headers,
+      signal: AbortSignal.timeout(10_000),
+    });
+    if (!res.ok) return null;
+    const assets = ((await res.json()) as { assets?: Array<{ name: string; browser_download_url: string }> }).assets ?? [];
+    return assets.find(a => /windows.*\.zip$/i.test(a.name))?.browser_download_url ?? null;
   } catch {
     return null;
   }
