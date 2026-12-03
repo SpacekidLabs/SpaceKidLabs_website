@@ -229,8 +229,8 @@ export const IN_DEVELOPMENT: UpcomingTool[] = [
     subtitle: 'Phase vocoder instrument',
     accent: 'blue',
     tags: ['VST3', 'CLAP', 'Phase vocoder'],
-    description: 'A sampler that plays sounds through a phase vocoder: scrub, freeze and smear any sample, play it from the keys, or record a drag across the waveform for notes to follow. Thirty factory sounds made from my own recordings.',
-    features: ['Scrub, freeze and phase smear', 'Recorded gesture modulation', '30 factory sounds and a sound browser'],
+    description: 'A sampler that plays sounds through a phase vocoder: scrub, freeze and smear any sample, play it from the keys, or record a drag across the waveform for notes to follow. 28 factory sounds made from my own recordings.',
+    features: ['Scrub, freeze and phase smear', 'Recorded gesture modulation', '28 factory sounds and a sound browser'],
   },
   {
     slug: 'datamos',
