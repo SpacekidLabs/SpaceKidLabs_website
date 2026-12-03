@@ -80,7 +80,7 @@ export function PrivacyPage() {
           <Section title="Other services you might reach">
             <ul className="list-disc pl-6 space-y-2 marker:text-brand-orange/60">
               <li>
-                <strong className="font-medium text-zinc-200">YouTube and Spotify:</strong> on pages with music, the video
+                <strong className="font-medium text-zinc-200">YouTube and Spotify:</strong> on pages with music or videos, the video
                 preview images load from YouTube. The players themselves load only when you press play; YouTube videos use
                 its privacy-enhanced (no-cookie) mode.
               </li>

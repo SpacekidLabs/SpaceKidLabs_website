@@ -7,6 +7,7 @@ const link = 'text-zinc-300 hover:text-brand-orange transition-colors text-sm fo
 const LINKS = [
   { to: '/archive', label: 'Archive' },
   { to: '/tools', label: 'Tools' },
+  { to: '/videos', label: 'Videos' },
   { to: '/sketches', label: 'Sketches' },
   { to: '/samples', label: 'Sample Packs' },
   { to: '/services', label: 'Services (Prod & Mix)' },

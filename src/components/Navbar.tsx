@@ -50,6 +50,7 @@ export function Navbar() {
   const navLinks = [
     { label: 'ARCHIVE', path: '/archive' },
     { label: 'TOOLS', path: '/tools' },
+    { label: 'VIDEOS', path: '/videos' },
     { label: 'SKETCHES', path: '/sketches' },
     { label: 'SAMPLES', path: '/samples' },
     // Only on the local dev server (npm run dev); the live site links /dev from the footer only.

@@ -8,6 +8,7 @@
  *   - the /dev dashboard's API (worker/dev.ts);
  *   - phone capture: POST /api/capture puts what an iOS Shortcut sends into the idea inbox (worker/capture.ts);
  *   - Today on the phone: /api/today lists today's issues for an iOS Shortcut and marks them (worker/today.ts);
+ *   - the public video list for /videos: GET /api/videos (worker/videos.ts);
  *   - event counts: POST /api/event (worker/events.ts) counts plays, downloads and labs started;
  *   - the MCP connector at /mcp (worker/mcp.ts), behind OAuth (worker/oauth.ts and Cloudflare's OAuthProvider,
  *     which serves /token, /register and the /.well-known metadata);
@@ -25,6 +26,7 @@ import { saveMessage } from './messages';
 import { handleCapture } from './capture';
 import { handleToday } from './today';
 import { handleReleases } from './releases';
+import { handleVideos } from './videos';
 import { runSchedule, serveMedia } from './igdrafts';
 
 interface Env extends DevEnv, EventsEnv {
@@ -190,6 +192,7 @@ const site: ExportedHandler<Env> = {
     if (pathname === '/api/capture') return handleCapture(request, env);
     if (pathname === '/api/today') return handleToday(request, env);
     if (pathname === '/api/releases') return handleReleases(request, env);
+    if (pathname === '/api/videos') return handleVideos(request, env);
     if (pathname.startsWith('/api/dev/')) return handleDev(request, env, pathname);
     // Instagram drafts (worker/igdrafts.ts): files for Instagram to fetch while publishing, streamed from Drive. Reached
     // only with a random key that one draft holds while it is being published.

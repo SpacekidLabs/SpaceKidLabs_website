@@ -24,6 +24,11 @@ export const STATIC_PAGES: Array<{ path: string; title?: string; description: st
       'Sample packs by SPACEKID, including the DataBend Process Pack. Not pristine. Not genre-correct. Just useful chaos. Preview every sample in the browser.',
   },
   {
+    path: '/videos',
+    title: 'Videos',
+    description: 'Every SpaceKidLabs video in one place: showcases and short clips of DATABEND, Granular Drums, Squigs, BIRD and GENDY.',
+  },
+  {
     path: '/sketches',
     title: 'Sketches',
     description: 'Rough demos and loose ideas by SPACEKID. Unfinished on purpose.',

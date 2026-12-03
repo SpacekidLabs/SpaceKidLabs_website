@@ -12,6 +12,7 @@ const DatabendPage = lazyNamed(() => import('./pages/Databend'), 'DatabendPage')
 const ServicesPage = lazyNamed(() => import('./pages/Services'), 'ServicesPage');
 const SamplesPage = lazyNamed(() => import('./pages/Samples'), 'SamplesPage');
 const SketchesPage = lazyNamed(() => import('./pages/Sketches'), 'SketchesPage');
+const VideosPage = lazyNamed(() => import('./pages/Videos'), 'VideosPage');
 const PrivacyPage = lazyNamed(() => import('./pages/Privacy'), 'PrivacyPage');
 const DevPage = lazyNamed(() => import('./pages/Dev'), 'DevPage');
 const BetaPage = lazyNamed(() => import('./pages/Beta'), 'BetaPage');
@@ -28,6 +29,7 @@ export const ROUTE_PRELOADERS: Array<[RegExp, () => Promise<unknown>]> = [
   [/^\/services$/, () => import('./pages/Services')],
   [/^\/samples$/, () => import('./pages/Samples')],
   [/^\/sketches$/, () => import('./pages/Sketches')],
+  [/^\/videos$/, () => import('./pages/Videos')],
   [/^\/privacy$/, () => import('./pages/Privacy')],
   [/^\/dev$/, () => import('./pages/Dev')],
   [/^\/beta$/, () => import('./pages/Beta')],
@@ -66,6 +68,7 @@ export function AppRoutes() {
           <Route path="/services" element={<ServicesPage />} />
           <Route path="/samples" element={<SamplesPage />} />
           <Route path="/sketches" element={<SketchesPage />} />
+          <Route path="/videos" element={<VideosPage />} />
           <Route path="/privacy" element={<PrivacyPage />} />
           <Route path="/dev" element={<DevPage />} />
           <Route path="/beta" element={<BetaPage />} />
