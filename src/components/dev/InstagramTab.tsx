@@ -453,14 +453,26 @@ function Drafts({ promo, onPublished }: { promo: PromoItem[]; onPublished: () =>
     const t = setInterval(() => { load(); onPublished(); }, 30_000);
     return () => clearInterval(t);
   }, [drafts]);
+  const own = drafts?.filter(d => !inSets.has(d.id)) ?? [];
+  const waiting = own.filter(d => d.state !== 'published');
+  const out = own.filter(d => d.state === 'published');
+  const card = (d: Draft) => <DraftCard key={d.id} draft={d} onChange={() => { load(); setSetsReload(n => n + 1); onPublished(); }} />;
   return (
     <section className="space-y-4">
       <h2 className="font-display font-bold text-xl text-white tracking-wide">Drafts</h2>
       <NewDraft promo={promo} onDone={load} />
       {error && <p className="font-mono text-xs text-red-400">{error}</p>}
       <PromoSets reload={setsReload} onChange={() => { load(); onPublished(); }} onLoaded={setInSets} />
-      {drafts && drafts.some(d => !inSets.has(d.id)) && (
-        <ul className="space-y-3">{drafts.filter(d => !inSets.has(d.id)).map(d => <DraftCard key={d.id} draft={d} onChange={() => { load(); setSetsReload(n => n + 1); onPublished(); }} />)}</ul>
+      {waiting.length > 0 && <ul className="space-y-3">{waiting.map(card)}</ul>}
+      {drafts && !waiting.length && !out.length && <p className="text-sm text-zinc-500">No drafts waiting.</p>}
+      {/* Already out: they're in Posts below too, so they wait here folded instead of pushing Posts down the page. */}
+      {out.length > 0 && (
+        <details className="border border-zinc-800">
+          <summary className="cursor-pointer px-3 py-2 font-mono text-[11px] uppercase tracking-widest text-zinc-400 hover:text-white">
+            Published this week ({out.length})
+          </summary>
+          <ul className="space-y-3 p-3 pt-1">{out.map(card)}</ul>
+        </details>
       )}
     </section>
   );
