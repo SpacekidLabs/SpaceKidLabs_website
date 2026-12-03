@@ -12,6 +12,7 @@ import { FocusError } from './focus';
 import { ownRepo, searchIssues, type Rest } from './issues';
 import { getSetting } from './keys';
 import { byNext, milestoneOverview } from './milestones';
+import { notHidden } from './hidden';
 
 type GraphQL = <T>(query: string, variables: object) => Promise<T>;
 
@@ -161,7 +162,7 @@ export async function skipToday(env: IdeasEnv, dayInput: unknown, ref: unknown) 
 
 /** Every open issue, for swapping a suggestion and for choosing one. "later" ones last. */
 export async function openIssues(rest: Rest, owner: string) {
-  const { items: all, total } = await searchIssues<GhIssue>(rest, `user:${owner} is:issue is:open archived:false`, 'asc');
+  const { items: all, total } = await searchIssues<GhIssue>(rest, `user:${owner} is:issue is:open archived:false${notHidden(owner)}`, 'asc');
   const rank = (p: string | null) => (p === 'now' ? 0 : p === null ? 1 : 2);
   const issues = all.map(i => shape(i, i.repository_url?.split('/').pop() ?? '')).sort((a, b) => rank(a.priority) - rank(b.priority));
   return { total, issues };

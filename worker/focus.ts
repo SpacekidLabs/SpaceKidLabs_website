@@ -8,6 +8,7 @@
 import type { Rest } from './issues';
 import { searchIssues, type listAllIssues } from './issues';
 import { dbReady, ideasDb, type IdeasEnv } from './ideas';
+import { notHidden } from './hidden';
 
 export const SIZES = ['size:small', 'size:medium', 'size:big'] as const;
 export const PRIORITIES = ['now', 'later'] as const;
@@ -101,7 +102,7 @@ export function rankToday(issues: Open[], count = 3, exclude: string[] = []) {
 }
 
 export async function todayPick(rest: Rest, owner: string, count = 3, exclude: string[] = []) {
-  const r = await searchIssues<Parameters<typeof listAllIssuesShape>[0]>(rest, `user:${owner} is:issue is:open archived:false -label:later`, 'asc');
+  const r = await searchIssues<Parameters<typeof listAllIssuesShape>[0]>(rest, `user:${owner} is:issue is:open archived:false${notHidden(owner)} -label:later`, 'asc');
   const issues = r.items.map(listAllIssuesShape);
   return { pick: rankToday(issues, Math.max(1, Math.min(3, count)), exclude), open: r.total };
 }
@@ -123,7 +124,7 @@ function listAllIssuesShape(i: {
 /** Open issues untouched for `days` or more, oldest first (up to 100). */
 export async function staleIssues(rest: Rest, owner: string, days = 60) {
   const before = new Date(Date.now() - Math.max(7, days) * DAY).toISOString().slice(0, 10);
-  const q = encodeURIComponent(`user:${owner} is:issue is:open archived:false updated:<${before}`);
+  const q = encodeURIComponent(`user:${owner} is:issue is:open archived:false${notHidden(owner)} updated:<${before}`);
   const r = await rest<{ items: Parameters<typeof listAllIssuesShape>[0][]; total_count: number }>('GET', `/search/issues?q=${q}&sort=updated&order=asc&per_page=100`);
   return {
     total: r.total_count, untouchedSince: before,

@@ -13,6 +13,7 @@ import { messageCounts } from './messages';
 import { listReleases } from './drive';
 import { knownVideos, publicRefs } from './youtube';
 import { knownPosts, postRefs as igRefs } from './instagram';
+import { notHidden } from './hidden';
 
 export type MomentumKind = 'idea' | 'sketch' | 'samples' | 'post' | 'release' | 'video' | 'issue' | 'promo';
 export interface MomentumEvent { t: number; kind: MomentumKind; label: string; url?: string }
@@ -110,7 +111,7 @@ export async function momentum(env: GoogleEnv, graphql: GraphQL | null, owner: s
   if (graphql) {
     try {
       const day = (t: number) => new Date(t).toISOString().slice(0, 10);
-      const closedQ = `user:${owner} is:issue is:closed reason:completed closed:>=${day(since)} sort:updated-desc`;
+      const closedQ = `user:${owner} is:issue archived:false${notHidden(owner)} is:closed reason:completed closed:>=${day(since)} sort:updated-desc`;
       const closed = new Map<string | undefined, Closed['nodes'][number]>();
       const readClosed = async () => {
         let after: string | null = null;
@@ -124,7 +125,7 @@ export async function momentum(env: GoogleEnv, graphql: GraphQL | null, owner: s
       const [s, o, st] = await Promise.all([
         graphql<Pick<Data, 'site'>>(SITE_QUERY, { owner, site, since: new Date(since).toISOString() }),
         graphql<Pick<Data, 'owner'>>(RELEASES_QUERY, { owner }),
-        graphql<Pick<Data, 'stale'>>(STALE_QUERY, { staleQ: `user:${owner} is:issue is:open archived:false updated:<${day(now - STALE_DAYS * 86_400_000)} sort:updated-asc` }),
+        graphql<Pick<Data, 'stale'>>(STALE_QUERY, { staleQ: `user:${owner} is:issue is:open archived:false${notHidden(owner)} updated:<${day(now - STALE_DAYS * 86_400_000)} sort:updated-asc` }),
         readClosed(),
       ]);
       const d = { ...s, ...o, ...st };

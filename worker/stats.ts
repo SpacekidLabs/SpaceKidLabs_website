@@ -5,6 +5,8 @@
  * on (titles, dates, links, counts); nothing from the request side.
  */
 
+import { isHiddenRepo } from './hidden';
+
 type Get = <T>(path: string) => Promise<{ status: number; data: T | null }>;
 
 /** DATABEND's own repository (scripts/fetch-databend-release.ts reads it too). */
@@ -72,7 +74,9 @@ export async function projects(get: Get, owner: string) {
         name: r.name,
         description: r.description ?? '',
         private: r.private,
-        archived: r.archived,
+        // Hidden repositories count as archived on /dev (worker/hidden.ts); hidden says which they are.
+        archived: r.archived || isHiddenRepo(r.name),
+        hidden: isHiddenRepo(r.name) || undefined,
         fork: r.fork,
         language: r.language,
         pushedAt: r.pushed_at,

@@ -4,6 +4,8 @@
  * the token to have "Issues: Read and write" on that repository; without it GitHub answers 403 and the tab says so.
  */
 
+import { notHidden } from './hidden';
+
 /** Sends one GitHub REST call (path from the API root) and returns the JSON, or throws a readable error. */
 export type Rest = <T>(method: string, path: string, body?: object) => Promise<T>;
 
@@ -108,7 +110,7 @@ export async function listIssues(rest: Rest, repo: string, state: unknown) {
 /** Issues across every repository of the owner the token can read (GitHub search, newest activity first). */
 export async function listAllIssues(rest: Rest, owner: string, state: unknown) {
   const filter = state === 'closed' ? ' state:closed' : state === 'all' ? '' : ' state:open';
-  const r = await searchIssues<GhIssue>(rest, `user:${owner} is:issue${filter}`, 'desc');
+  const r = await searchIssues<GhIssue>(rest, `user:${owner} is:issue archived:false${notHidden(owner)}${filter}`, 'desc');
   return { issues: r.items.map(i => issue(i)), total: r.total, labels: [] };
 }
 

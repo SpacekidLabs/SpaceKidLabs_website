@@ -6,6 +6,8 @@
  * (lowest number). The Projects tab shows it on each card; the morning Today pick weighs it.
  */
 import { allPages, type Rest } from './issues';
+import { isHiddenRepo } from './hidden';
+
 
 type GraphQL = <T>(query: string, variables: object) => Promise<T>;
 
@@ -45,6 +47,7 @@ export async function milestoneOverview(graphql: GraphQL, owner: string) {
   );
   const repos: Record<string, Milestone[]> = {};
   for (const repo of r.repositoryOwner?.repositories.nodes ?? []) {
+    if (isHiddenRepo(repo.name)) continue;
     const list = repo.milestones.nodes.map((m): Milestone => ({
       number: m.number, title: m.title, description: m.description ?? '', due: m.dueOn, url: m.url,
       state: 'open', open: m.open.totalCount, closed: m.closed.totalCount,
