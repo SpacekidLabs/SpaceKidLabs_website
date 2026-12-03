@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react';
-import { CheckCircle2, CircleDot, CircleSlash, ExternalLink, Film, MessageSquare, Play, Plus, RefreshCw, Send, Trash2, Upload, X } from 'lucide-react';
+import { CheckCircle2, Circle, CircleDot, CircleSlash, ExternalLink, Film, MessageSquare, Play, Plus, RefreshCw, Send, Trash2, Upload, X } from 'lucide-react';
 import { cn } from '../../lib/utils';
 import { api, postJson } from '../../lib/devApi';
 import { button, errorText, Field, ghostButton, input } from './ui';
@@ -55,6 +55,67 @@ function linkHref(l: VLink): string | null {
   return null;
 }
 
+// ---------- Versions ----------
+// One piece of video often has several files: a 16:9 YouTube cut, a Reel and a Short. The list shows each piece once.
+
+/** What makes files versions of one piece: the V- number (in the name or a linked issue), else the name without its format words. */
+function pieceKey(d: Draft, issues: DraftList['issues']): string {
+  const v = /^\s*V-(\d+)\b/i.exec(d.name)?.[1] ?? (issues[d.id]?.length === 1 ? /^V-(\d+)$/i.exec(issues[d.id][0].ref)?.[1] : undefined);
+  if (v) return `V-${v}`;
+  return d.name.toLowerCase()
+    .replace(/\.[a-z0-9]{2,4}$/, '')
+    .replace(/\([^)]*\)/g, ' ')
+    .replace(/\b(reel|reels|short|shorts|story|stories|vertical|16x9|9x16|4k|1080p|final)\b/g, ' ')
+    .replace(/[^a-z0-9]+/g, ' ').trim();
+}
+
+const VERSION_NAMES: Record<string, string> = { YouTube: 'YouTube', Reels: 'Reel', Shorts: 'Short', Stories: 'Story', Edit: 'Edit', Showcase: 'Showcase', '': 'Top' };
+const versionName = (d: Draft) => VERSION_NAMES[d.group] ?? d.group;
+/** The version a card shows first: the big YouTube one, then any landscape one, then Reel, Short, the rest. */
+function versionRank(d: Draft): number {
+  if (d.group === 'YouTube') return 0;
+  if ((d.width ?? 0) > (d.height ?? 0)) return 1;
+  return ({ Reels: 2, Shorts: 3, Stories: 4 } as Record<string, number>)[d.group] ?? 5;
+}
+
+interface Piece { key: string; versions: Draft[] }
+
+/** Groups the drafts into pieces, each with its versions in order (the default first), newest piece first. */
+function piecesOf(drafts: Draft[], issues: DraftList['issues']): Piece[] {
+  const byKey = new Map<string, Draft[]>();
+  for (const d of drafts) {
+    const k = pieceKey(d, issues);
+    byKey.set(k, [...(byKey.get(k) ?? []), d]);
+  }
+  const newest = (p: Piece) => Math.max(...p.versions.map(v => Date.parse(v.modified)));
+  return [...byKey].map(([key, vs]) => ({ key, versions: vs.sort((a, b) => versionRank(a) - versionRank(b) || Date.parse(b.modified) - Date.parse(a.modified)) }))
+    .sort((a, b) => newest(b) - newest(a));
+}
+
+/** One chip per version: ticked blue when posted, green when ready to post. Pressing one plays that version. */
+function VersionChips({ versions, playing, ready, posted, onPlay }: {
+  versions: Draft[]; playing?: string; ready: DraftList['ready']; posted: NonNullable<DraftList['posted']>; onPlay: (id: string) => void;
+}) {
+  return (
+    <span className="flex flex-wrap gap-1">
+      {versions.map(v => {
+        const state = posted[v.id] ? 'posted' : ready[v.id] ? 'ready' : '';
+        return (
+          <span key={v.id} role="button" tabIndex={0} title={`${v.name}${state ? ` · ${state === 'posted' ? 'posted' : 'ready to post'}` : ''}`}
+            onClick={e => { e.stopPropagation(); onPlay(v.id); }} onKeyDown={e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); e.stopPropagation(); onPlay(v.id); } }}
+            className={cn(chip, 'cursor-pointer normal-case tracking-normal',
+              state === 'posted' ? 'border-sky-800 text-sky-300' : state === 'ready' ? 'border-emerald-800 text-emerald-300' : 'border-zinc-800 text-zinc-400 hover:text-white',
+              playing === v.id && 'ring-1 ring-brand-orange')}>
+            {state ? <CheckCircle2 className="w-3 h-3" aria-hidden /> : <Circle className="w-3 h-3" aria-hidden />}
+            {versionName(v)}
+            <span className="sr-only">{state === 'posted' ? ', posted' : state === 'ready' ? ', ready to post' : ''}</span>
+          </span>
+        );
+      })}
+    </span>
+  );
+}
+
 /** Sends one file straight to Google; the Worker only opens the upload. */
 async function uploadDraft(file: File, group: string, onProgress: (f: number) => void) {
   const type = file.type || (/\.mov$/i.test(file.name) ? 'video/quicktime' : 'video/mp4');
@@ -82,10 +143,12 @@ const postedChip = cn(chip, 'border-sky-700 text-sky-300 bg-sky-950/40');
 
 // ---------- Drafts ----------
 
-function Player({ draft, issues, ready, posted, onClose, onNewIssue, onIssue, onTrashed, onGone, onChanged }: {
+function Player({ draft, versions, onPlay, allReady, allPosted, issues, ready, posted, onClose, onNewIssue, onIssue, onTrashed, onGone, onChanged }: {
   draft: Draft; issues: Array<{ ref: string; title: string }>; onClose: () => void; onNewIssue: () => void; onIssue: (ref: string) => void; onTrashed: () => void;
   /** When it was marked ready for posting, if it was. */
   ready: number | undefined;
+  /** Every version of this piece (this one included), and how to switch to one. */
+  versions: Draft[]; onPlay: (id: string) => void; allReady: DraftList['ready']; allPosted: NonNullable<DraftList['posted']>;
   /** When it was marked posted, and where, if it was. */
   posted: { at: number; url?: string } | undefined;
   /** Something about the draft or its issues changed: ask for the list again. */
@@ -127,6 +190,7 @@ function Player({ draft, issues, ready, posted, onClose, onNewIssue, onIssue, on
           {[secs(draft.durationMs), draft.width && `${draft.width}×${draft.height}`, mb(draft.size), `changed ${ago(draft.modified)}`].filter(Boolean).join(' · ')}
         </span>
         <span className="flex-grow" />
+        {versions.length > 1 && <VersionChips versions={versions} playing={draft.id} ready={allReady} posted={allPosted} onPlay={onPlay} />}
         <button type="button" onClick={onClose} aria-label="Close the player" className="p-1 text-zinc-500 hover:text-white"><X className="w-4 h-4" aria-hidden /></button>
       </div>
       <video key={draft.id} controls autoPlay playsInline preload="metadata"
@@ -219,20 +283,29 @@ function Drafts({ data, error, reload, playing, onPlay, onNewIssue, onIssue }: {
   const [readyOnly, setReadyOnly] = useState(false);
   const [view, setView] = useState<'drafts' | 'posted'>('drafts');
   const posted = data?.posted ?? {};
-  const inView = data?.drafts.filter(d => Boolean(posted[d.id]) === (view === 'posted')) ?? [];
-  const postedCount = data ? data.drafts.filter(d => posted[d.id]).length : 0;
+  const ready = data?.ready ?? {};
+  // One card per piece. A piece moves to Posted once every version of it is posted.
+  const pieces = data ? piecesOf(data.drafts, data.issues) : [];
+  const allPosted = (p: Piece) => p.versions.every(v => posted[v.id]);
+  const isReady = (p: Piece) => p.versions.some(v => ready[v.id] && !posted[v.id]);
+  const inView = pieces.filter(p => allPosted(p) === (view === 'posted'));
+  const postedCount = pieces.filter(allPosted).length;
+  const readyCount = pieces.filter(p => !allPosted(p) && isReady(p)).length;
   const readyOn = readyOnly && view === 'drafts';
-  const shown = inView.filter(d => (group === '*' || d.group === group) && (!readyOn || data?.ready[d.id]))
-    .sort((a, b) => view === 'posted' ? posted[b.id].at - posted[a.id].at : 0);
-  const readyCount = data ? data.drafts.filter(d => data.ready[d.id] && !posted[d.id]).length : 0;
-  const usedGroups = [...new Set(inView.map(d => d.group))].sort();
+  const lastPosted = (p: Piece) => Math.max(...p.versions.map(v => posted[v.id]?.at ?? 0));
+  const shown = inView.filter(p => (group === '*' || p.versions.some(v => v.group === group)) && (!readyOn || isReady(p)))
+    .sort((a, b) => view === 'posted' ? lastPosted(b) - lastPosted(a) : 0)
+    // The card shows the version for the group picked, else the default one (YouTube first).
+    .map(p => ({ ...p, cover: (group === '*' ? undefined : p.versions.find(v => v.group === group)) ?? p.versions[0] }));
+  const usedGroups = [...new Set(inView.flatMap(p => p.versions.map(v => v.group)))].sort();
   const current = data?.drafts.find(d => d.id === playing);
+  const currentPiece = current ? pieces.find(p => p.versions.includes(current)) : undefined;
   return (
     <section className="mb-12">
       <div className="flex flex-wrap items-end justify-between gap-4 mb-4">
         <div>
           <h2 className="font-display font-bold text-xl text-white tracking-wide flex items-center gap-2">
-            <Film className="w-5 h-5 text-brand-orange" aria-hidden /> Draft videos{data && <span className="text-zinc-500 font-normal"> · {data.drafts.length - postedCount}</span>}
+            <Film className="w-5 h-5 text-brand-orange" aria-hidden /> Draft videos{data && <span className="text-zinc-500 font-normal"> · {pieces.length - postedCount}</span>}
           </h2>
           <p className="mt-1 text-xs text-zinc-500">
             From the private Drive folder{data && <> <a href={data.folderUrl} target="_blank" rel="noreferrer" className="text-zinc-300 hover:text-white underline">SpaceKidLabs draft videos</a></>}.
@@ -245,14 +318,14 @@ function Drafts({ data, error, reload, playing, onPlay, onNewIssue, onIssue }: {
         </div>
       </div>
       {current && data && (
-        <Player draft={current} issues={data.issues[current.id] ?? []} ready={data.ready[current.id]} posted={posted[current.id]} onClose={() => onPlay('')} onNewIssue={() => onNewIssue(current)} onIssue={onIssue}
+        <Player draft={current} versions={currentPiece?.versions ?? [current]} onPlay={onPlay} allReady={ready} allPosted={posted} issues={data.issues[current.id] ?? []} ready={data.ready[current.id]} posted={posted[current.id]} onClose={() => onPlay('')} onNewIssue={() => onNewIssue(current)} onIssue={onIssue}
           onTrashed={() => { onPlay(''); reload(); }} onGone={reload} onChanged={reload} />
       )}
       {playing && data && !current && <p className="mb-4 font-mono text-xs text-amber-400">That draft is not in the folder any more.</p>}
       {data && (
         <div role="group" aria-label="Drafts or posted" className="flex flex-wrap gap-1 mb-2">
           <button type="button" aria-pressed={view === 'drafts'} onClick={() => setView('drafts')} className={toggle(view === 'drafts')}>
-            Drafts ({data.drafts.length - postedCount})
+            Drafts ({pieces.length - postedCount})
           </button>
           <button type="button" aria-pressed={view === 'posted'} onClick={() => setView('posted')} className={toggle(view === 'posted')}>
             Posted ({postedCount})
@@ -287,29 +360,30 @@ function Drafts({ data, error, reload, playing, onPlay, onNewIssue, onIssue }: {
           </p>
         ) : (
           <ul className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3">
-            {shown.map(d => {
-              const open = data.issues[d.id] ?? [];
+            {shown.map(({ key, versions, cover: d }) => {
+              const open = [...new Map(versions.flatMap(v => data.issues[v.id] ?? []).map(i => [i.ref, i])).values()];
+              const here = versions.some(v => v.id === playing);
               return (
-                <li key={d.id}>
-                  <button type="button" onClick={() => onPlay(d.id)} aria-label={`Play ${d.name}`}
-                    className={cn('group block w-full text-left border transition-colors', playing === d.id ? 'border-brand-orange' : 'border-zinc-800 hover:border-zinc-600')}>
+                <li key={key} className={cn('border transition-colors', here ? 'border-brand-orange' : 'border-zinc-800 hover:border-zinc-600')}>
+                  <button type="button" onClick={() => onPlay(d.id)} aria-label={`Play ${d.name}`} className="group block w-full text-left">
                     <span className="relative block aspect-video bg-zinc-900 overflow-hidden">
                       {d.hasThumbnail
                         ? <img src={`/api/dev/vdraft-thumb?id=${encodeURIComponent(d.id)}`} alt="" loading="lazy" className="w-full h-full object-contain" />
                         : <span className="absolute inset-0 flex items-center justify-center font-mono text-[10px] text-zinc-600">Drive is making the preview…</span>}
                       <Play className="absolute inset-0 m-auto w-8 h-8 text-white/80 opacity-0 group-hover:opacity-100 transition-opacity" aria-hidden />
                       {d.durationMs && <span className="absolute bottom-1 right-1 px-1 bg-black/80 font-mono text-[10px] text-zinc-200">{secs(d.durationMs)}</span>}
-                      {posted[d.id] && <span className={cn(postedChip, 'absolute top-1 left-1 bg-black/80')}><Send className="w-3 h-3" aria-hidden /> Posted</span>}
-                      {data.ready[d.id] && <span className={cn(readyChip, 'absolute top-1 left-1 bg-black/80')}><CheckCircle2 className="w-3 h-3" aria-hidden /> Ready</span>}
                     </span>
-                    <span className="block px-2 py-2">
+                    <span className="block px-2 pt-2">
                       <span className="block text-xs text-zinc-200 truncate" title={d.name}>{d.name}</span>
                       <span className="flex items-center gap-2 mt-1 font-mono text-[10px] text-zinc-500">
-                        {d.group && <span>{d.group}</span>}<span>{ago(d.modified)}</span>
+                        <span>{ago(d.modified)}</span>
                         {open.length > 0 && <span className="ml-auto text-emerald-400">{open.map(i => i.ref).join(' ')}</span>}
                       </span>
                     </span>
                   </button>
+                  <div className="px-2 pt-1.5 pb-2">
+                    <VersionChips versions={versions} playing={playing} ready={ready} posted={posted} onPlay={onPlay} />
+                  </div>
                 </li>
               );
             })}
