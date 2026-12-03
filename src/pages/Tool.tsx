@@ -26,7 +26,8 @@ export function ToolPage() {
 /** The latest releases from /api/releases (worker/releases.ts), asked for once per visit; null when it can't answer. */
 let liveReleases: Promise<ToolReleases | null> | null = null;
 function fetchLiveReleases() {
-  liveReleases ??= fetch('/api/releases')
+  // no-cache: Cloudflare stretches the browser's copy to hours; the Worker keeps its own 5-minute copy.
+  liveReleases ??= fetch('/api/releases', { cache: 'no-cache' })
     .then(res => (res.ok ? (res.json() as Promise<ToolReleases>) : null))
     .catch(() => null);
   return liveReleases;
