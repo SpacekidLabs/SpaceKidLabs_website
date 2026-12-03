@@ -26,6 +26,7 @@ import { saveMessage } from './messages';
 import { handleCapture } from './capture';
 import { handleToday } from './today';
 import { handleReleases } from './releases';
+import { handleUpdate } from './update';
 import { handleVideos } from './videos';
 import { runSchedule, serveMedia } from './igdrafts';
 
@@ -192,6 +193,8 @@ const site: ExportedHandler<Env> = {
     if (pathname === '/api/capture') return handleCapture(request, env);
     if (pathname === '/api/today') return handleToday(request, env);
     if (pathname === '/api/releases') return handleReleases(request, env);
+    const update = pathname.match(/^\/api\/update\/([a-z0-9-]+)$/);
+    if (update) return handleUpdate(request, env, update[1]);
     if (pathname === '/api/videos') return handleVideos(request, env);
     if (pathname.startsWith('/api/dev/')) return handleDev(request, env, pathname);
     // Instagram drafts (worker/igdrafts.ts): files for Instagram to fetch while publishing, streamed from Drive. Reached
