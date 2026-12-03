@@ -41,6 +41,8 @@ const SCHEMA = [
   'CREATE INDEX IF NOT EXISTS video_issue_comments_number ON video_issue_comments (number, created)',
   // Draft videos marked ready for posting (Drive file id → when). Kept here, not on Drive, so any file in the folder can be marked.
   'CREATE TABLE IF NOT EXISTS video_draft_ready (id TEXT PRIMARY KEY, at INTEGER NOT NULL)',
+  // Draft videos already posted (Drive file id → when, and where if known). They leave the drafts list for the Posted view.
+  'CREATE TABLE IF NOT EXISTS video_draft_posted (id TEXT PRIMARY KEY, at INTEGER NOT NULL, url TEXT)',
 ];
 let schemaReady: Promise<unknown> | null = null;
 
@@ -256,4 +258,39 @@ export async function setDraftReady(env: IdeasEnv, idIn: unknown, ready: unknown
   await d.prepare('INSERT INTO video_draft_ready (id, at) VALUES (?, ?) ON CONFLICT (id) DO NOTHING').bind(id, at).run();
   const r = await d.prepare('SELECT at FROM video_draft_ready WHERE id = ?').bind(id).first<{ at: number }>();
   return { id, ready: true as const, at: r?.at ?? at };
+}
+
+// ---------- Posted ----------
+
+export interface PostedMark { at: number; url?: string }
+
+/** Draft videos marked as posted: Drive file id → when (ms) and the post's link, if given. */
+export async function postedDrafts(env: IdeasEnv): Promise<Record<string, PostedMark>> {
+  const d = await db(env);
+  const rows = (await d.prepare('SELECT id, at, url FROM video_draft_posted').all<{ id: string; at: number; url: string | null }>()).results;
+  return Object.fromEntries(rows.map(r => [r.id, r.url ? { at: r.at, url: r.url } : { at: r.at }]));
+}
+
+/** Marks a draft video as posted (it moves to the Posted view and loses its ready mark), or takes the mark off. The caller checks that the id is a draft. */
+export async function setDraftPosted(env: IdeasEnv, idIn: unknown, posted: unknown, urlIn?: unknown) {
+  const id = String(idIn ?? '').trim();
+  if (!DRAFT_ID.test(id)) throw new VideoIssueError(400, 'Bad draft id');
+  const d = await db(env);
+  if (posted === false) {
+    await d.prepare('DELETE FROM video_draft_posted WHERE id = ?').bind(id).run();
+    return { id, posted: false as const, at: null, url: null };
+  }
+  const raw = String(urlIn ?? '').trim();
+  let url: string | null = null;
+  if (raw) {
+    try { const u = new URL(raw); if (u.protocol === 'https:' && raw.length <= 500) url = u.toString(); } catch { /* checked below */ }
+    if (!url) throw new VideoIssueError(400, 'The link must be an https address');
+  }
+  const at = Date.now();
+  await d.batch([
+    d.prepare('INSERT INTO video_draft_posted (id, at, url) VALUES (?, ?, ?) ON CONFLICT (id) DO UPDATE SET url = COALESCE(excluded.url, video_draft_posted.url)').bind(id, at, url),
+    d.prepare('DELETE FROM video_draft_ready WHERE id = ?').bind(id),
+  ]);
+  const r = await d.prepare('SELECT at, url FROM video_draft_posted WHERE id = ?').bind(id).first<{ at: number; url: string | null }>();
+  return { id, posted: true as const, at: r?.at ?? at, url: r?.url ?? null };
 }

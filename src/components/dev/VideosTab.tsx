@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react';
-import { CheckCircle2, CircleDot, CircleSlash, ExternalLink, Film, MessageSquare, Play, Plus, RefreshCw, Trash2, Upload, X } from 'lucide-react';
+import { CheckCircle2, CircleDot, CircleSlash, ExternalLink, Film, MessageSquare, Play, Plus, RefreshCw, Send, Trash2, Upload, X } from 'lucide-react';
 import { cn } from '../../lib/utils';
 import { api, postJson } from '../../lib/devApi';
 import { button, errorText, Field, ghostButton, input } from './ui';
@@ -21,6 +21,8 @@ interface DraftList {
   folderUrl: string; groups: string[]; drafts: Draft[]; issues: Record<string, Array<{ ref: string; title: string }>>;
   /** Drafts marked ready for posting: Drive file id → when (ms). */
   ready: Record<string, number>;
+  /** Drafts already posted: Drive file id → when (ms) and where. They show only in the Posted view. */
+  posted?: Record<string, { at: number; url?: string }>;
 }
 type LinkKind = 'draft' | 'promo_set' | 'youtube' | 'instagram' | 'ig_draft' | 'url';
 interface VLink { kind: LinkKind; id: string; label: string }
@@ -76,13 +78,16 @@ async function closeAsDone(ref: string, title: string): Promise<boolean> {
 }
 
 const readyChip = cn(chip, 'border-emerald-700 text-emerald-300 bg-emerald-950/40');
+const postedChip = cn(chip, 'border-sky-700 text-sky-300 bg-sky-950/40');
 
 // ---------- Drafts ----------
 
-function Player({ draft, issues, ready, onClose, onNewIssue, onIssue, onTrashed, onGone, onChanged }: {
+function Player({ draft, issues, ready, posted, onClose, onNewIssue, onIssue, onTrashed, onGone, onChanged }: {
   draft: Draft; issues: Array<{ ref: string; title: string }>; onClose: () => void; onNewIssue: () => void; onIssue: (ref: string) => void; onTrashed: () => void;
   /** When it was marked ready for posting, if it was. */
   ready: number | undefined;
+  /** When it was marked posted, and where, if it was. */
+  posted: { at: number; url?: string } | undefined;
   /** Something about the draft or its issues changed: ask for the list again. */
   onChanged: () => void;
   /** The file didn't play (trashed or moved since the list loaded): ask for the list again. */
@@ -99,6 +104,11 @@ function Player({ draft, issues, ready, onClose, onNewIssue, onIssue, onTrashed,
     try { await postJson('vdraft-ready', { id: draft.id, ready: on }); onChanged(); } catch (e) { setError(errorText(e)); }
     setBusy(false);
   }
+  async function markPosted(on: boolean) {
+    setBusy(true); setError('');
+    try { await postJson('vdraft-posted', { id: draft.id, posted: on }); onChanged(); } catch (e) { setError(errorText(e)); }
+    setBusy(false);
+  }
   async function close(i: { ref: string; title: string }) {
     setError('');
     try { if (await closeAsDone(i.ref, i.title)) onChanged(); } catch (e) { setError(errorText(e)); }
@@ -110,6 +120,9 @@ function Player({ draft, issues, ready, onClose, onNewIssue, onIssue, onTrashed,
         <h3 className="text-zinc-100 font-medium break-all">{draft.name}</h3>
         {draft.group && <span className={cn(chip, 'border-zinc-800 text-zinc-400')}>{draft.group}</span>}
         {ready && <span className={readyChip}><CheckCircle2 className="w-3 h-3" aria-hidden /> Ready to post</span>}
+        {posted && (posted.url
+          ? <a href={posted.url} target="_blank" rel="noreferrer" className={cn(postedChip, 'hover:text-white')}><Send className="w-3 h-3" aria-hidden /> Posted {ago(iso(posted.at))} <ExternalLink className="w-3 h-3" aria-hidden /></a>
+          : <span className={postedChip}><Send className="w-3 h-3" aria-hidden /> Posted {ago(iso(posted.at))}</span>)}
         <span className="font-mono text-[11px] text-zinc-500">
           {[secs(draft.durationMs), draft.width && `${draft.width}×${draft.height}`, mb(draft.size), `changed ${ago(draft.modified)}`].filter(Boolean).join(' · ')}
         </span>
@@ -122,7 +135,12 @@ function Player({ draft, issues, ready, onClose, onNewIssue, onIssue, onTrashed,
         poster={draft.hasThumbnail ? `/api/dev/vdraft-thumb?id=${encodeURIComponent(draft.id)}` : undefined}
         className={cn('bg-black mx-auto block', tall ? 'max-h-[75vh] w-auto' : 'w-full max-h-[75vh]')} />
       <div className="flex flex-wrap items-center gap-2 mt-3">
-        {ready ? (
+        {posted ? (
+          <button type="button" disabled={busy} onClick={() => markPosted(false)} title="Back to the drafts"
+            className={cn(ghostButton, 'py-1.5 inline-flex items-center gap-1.5 border-sky-800 text-sky-300')}>
+            <Send className="w-3.5 h-3.5" aria-hidden /> Posted · undo
+          </button>
+        ) : ready ? (
           <button type="button" disabled={busy} onClick={() => mark(false)} title={`Marked ready ${ago(iso(ready))}`}
             className={cn(ghostButton, 'py-1.5 inline-flex items-center gap-1.5 border-emerald-800 text-emerald-300')}>
             <CheckCircle2 className="w-3.5 h-3.5" aria-hidden /> Ready to post · undo
@@ -130,6 +148,12 @@ function Player({ draft, issues, ready, onClose, onNewIssue, onIssue, onTrashed,
         ) : (
           <button type="button" disabled={busy} onClick={() => mark(true)} className={cn(button, 'py-1.5 inline-flex items-center gap-1.5')}>
             <CheckCircle2 className="w-3.5 h-3.5" aria-hidden /> Mark ready to post
+          </button>
+        )}
+        {!posted && (
+          <button type="button" disabled={busy} onClick={() => markPosted(true)} title="Moves it to the Posted view"
+            className={cn(ghostButton, 'py-1.5 inline-flex items-center gap-1.5')}>
+            <Send className="w-3.5 h-3.5" aria-hidden /> Mark posted
           </button>
         )}
         <button type="button" onClick={onNewIssue} className={cn(ghostButton, 'py-1.5 inline-flex items-center gap-1.5')}><Plus className="w-3.5 h-3.5" aria-hidden /> Issue for this draft</button>
@@ -193,16 +217,22 @@ function Drafts({ data, error, reload, playing, onPlay, onNewIssue, onIssue }: {
 }) {
   const [group, setGroup] = useState('*');
   const [readyOnly, setReadyOnly] = useState(false);
-  const shown = data?.drafts.filter(d => (group === '*' || d.group === group) && (!readyOnly || data.ready[d.id])) ?? [];
-  const readyCount = data ? data.drafts.filter(d => data.ready[d.id]).length : 0;
-  const usedGroups = data ? [...new Set(data.drafts.map(d => d.group))].sort() : [];
+  const [view, setView] = useState<'drafts' | 'posted'>('drafts');
+  const posted = data?.posted ?? {};
+  const inView = data?.drafts.filter(d => Boolean(posted[d.id]) === (view === 'posted')) ?? [];
+  const postedCount = data ? data.drafts.filter(d => posted[d.id]).length : 0;
+  const readyOn = readyOnly && view === 'drafts';
+  const shown = inView.filter(d => (group === '*' || d.group === group) && (!readyOn || data?.ready[d.id]))
+    .sort((a, b) => view === 'posted' ? posted[b.id].at - posted[a.id].at : 0);
+  const readyCount = data ? data.drafts.filter(d => data.ready[d.id] && !posted[d.id]).length : 0;
+  const usedGroups = [...new Set(inView.map(d => d.group))].sort();
   const current = data?.drafts.find(d => d.id === playing);
   return (
     <section className="mb-12">
       <div className="flex flex-wrap items-end justify-between gap-4 mb-4">
         <div>
           <h2 className="font-display font-bold text-xl text-white tracking-wide flex items-center gap-2">
-            <Film className="w-5 h-5 text-brand-orange" aria-hidden /> Draft videos{data && <span className="text-zinc-500 font-normal"> · {data.drafts.length}</span>}
+            <Film className="w-5 h-5 text-brand-orange" aria-hidden /> Draft videos{data && <span className="text-zinc-500 font-normal"> · {data.drafts.length - postedCount}</span>}
           </h2>
           <p className="mt-1 text-xs text-zinc-500">
             From the private Drive folder{data && <> <a href={data.folderUrl} target="_blank" rel="noreferrer" className="text-zinc-300 hover:text-white underline">SpaceKidLabs draft videos</a></>}.
@@ -215,11 +245,21 @@ function Drafts({ data, error, reload, playing, onPlay, onNewIssue, onIssue }: {
         </div>
       </div>
       {current && data && (
-        <Player draft={current} issues={data.issues[current.id] ?? []} ready={data.ready[current.id]} onClose={() => onPlay('')} onNewIssue={() => onNewIssue(current)} onIssue={onIssue}
+        <Player draft={current} issues={data.issues[current.id] ?? []} ready={data.ready[current.id]} posted={posted[current.id]} onClose={() => onPlay('')} onNewIssue={() => onNewIssue(current)} onIssue={onIssue}
           onTrashed={() => { onPlay(''); reload(); }} onGone={reload} onChanged={reload} />
       )}
       {playing && data && !current && <p className="mb-4 font-mono text-xs text-amber-400">That draft is not in the folder any more.</p>}
-      {(usedGroups.length > 1 || readyCount > 0) && (
+      {data && (
+        <div role="group" aria-label="Drafts or posted" className="flex flex-wrap gap-1 mb-2">
+          <button type="button" aria-pressed={view === 'drafts'} onClick={() => setView('drafts')} className={toggle(view === 'drafts')}>
+            Drafts ({data.drafts.length - postedCount})
+          </button>
+          <button type="button" aria-pressed={view === 'posted'} onClick={() => setView('posted')} className={toggle(view === 'posted')}>
+            Posted ({postedCount})
+          </button>
+        </div>
+      )}
+      {(usedGroups.length > 1 || (readyCount > 0 && view === 'drafts')) && (
         <div className="flex flex-wrap gap-1 mb-4">
           {usedGroups.length > 1 && (
             <div role="group" aria-label="Group" className="flex flex-wrap gap-1">
@@ -230,17 +270,20 @@ function Drafts({ data, error, reload, playing, onPlay, onNewIssue, onIssue }: {
               ))}
             </div>
           )}
-          <span className="w-3" />
-          <button type="button" aria-pressed={readyOnly} onClick={() => setReadyOnly(!readyOnly)} className={toggle(readyOnly)}>
-            Ready to post ({readyCount})
-          </button>
+          {view === 'drafts' && <>
+            <span className="w-3" />
+            <button type="button" aria-pressed={readyOnly} onClick={() => setReadyOnly(!readyOnly)} className={toggle(readyOnly)}>
+              Ready to post ({readyCount})
+            </button>
+          </>}
         </div>
       )}
       {error ? <p className="font-mono text-xs text-red-400">{error}</p>
         : !data ? <p className="text-sm text-zinc-500">Loading…</p>
         : !shown.length ? (
           <p className="text-sm text-zinc-500 border border-dashed border-zinc-800 px-4 py-8 text-center">
-            {readyOnly ? 'No draft here is marked ready to post yet. Open one and press Mark ready to post.' : 'No draft videos yet. Upload one here, or ask Claude to upload one from the Mac.'}
+            {view === 'posted' ? 'Nothing is marked posted yet. Open a draft that went out and press Mark posted.'
+              : readyOn ? 'No draft here is marked ready to post yet. Open one and press Mark ready to post.' : 'No draft videos yet. Upload one here, or ask Claude to upload one from the Mac.'}
           </p>
         ) : (
           <ul className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3">
@@ -256,6 +299,7 @@ function Drafts({ data, error, reload, playing, onPlay, onNewIssue, onIssue }: {
                         : <span className="absolute inset-0 flex items-center justify-center font-mono text-[10px] text-zinc-600">Drive is making the preview…</span>}
                       <Play className="absolute inset-0 m-auto w-8 h-8 text-white/80 opacity-0 group-hover:opacity-100 transition-opacity" aria-hidden />
                       {d.durationMs && <span className="absolute bottom-1 right-1 px-1 bg-black/80 font-mono text-[10px] text-zinc-200">{secs(d.durationMs)}</span>}
+                      {posted[d.id] && <span className={cn(postedChip, 'absolute top-1 left-1 bg-black/80')}><Send className="w-3 h-3" aria-hidden /> Posted</span>}
                       {data.ready[d.id] && <span className={cn(readyChip, 'absolute top-1 left-1 bg-black/80')}><CheckCircle2 className="w-3 h-3" aria-hidden /> Ready</span>}
                     </span>
                     <span className="block px-2 py-2">

@@ -43,7 +43,7 @@ import { createDraft, dropDraft, fileState, getDraft, listDrafts as igDrafts, pu
 import { deleteMessage, listMessages, markMessage, MessageError } from './messages';
 import { dropFromSet, listRecipes, listSets, PromoError, publishSet, saveRecipe } from './promosets';
 import { draftFile, draftThumbnail, getDraftVideo, listDraftVideos, startDraftUpload, streamDraft, trashDraft } from './videodrafts';
-import { commentVideoIssue, createVideoIssue, getVideoIssue, listVideoIssues, openIssuesByDraft, readyDrafts, setDraftReady, updateVideoIssue, VideoIssueError } from './videoissues';
+import { commentVideoIssue, createVideoIssue, getVideoIssue, listVideoIssues, openIssuesByDraft, postedDrafts, readyDrafts, setDraftPosted, setDraftReady, updateVideoIssue, VideoIssueError } from './videoissues';
 import { decisionsByRepo, DecisionError, listDecisions, replaceDecision, retireDecision, saveDecision } from './decisions';
 import { releaseNotes, releases, setChannels, ShipError, tickPromo } from './ship';
 import { addIdea, deleteIdea, getIdea, IdeaError, ideaFileResponse, issueLinks, linkIssue, listIdeas, mergeIdeas, readIdeaFile, updateIdea, type IdeasEnv } from './ideas';
@@ -923,8 +923,8 @@ export async function handleDev(request: Request, rawEnv: DevEnv, pathname: stri
     try {
       if (method === 'GET') {
         if (action === 'vdraft-list') {
-          const [list, issues, ready] = await Promise.all([listDraftVideos(env), openIssuesByDraft(env), readyDrafts(env)]);
-          return json(200, { ...list, issues, ready });
+          const [list, issues, ready, posted] = await Promise.all([listDraftVideos(env), openIssuesByDraft(env), readyDrafts(env), postedDrafts(env)]);
+          return json(200, { ...list, issues, ready, posted });
         }
         if (action === 'vdraft') return json(200, { draft: await getDraftVideo(env, url.searchParams.get('id')) });
         if (action === 'vdraft-file') return await streamDraft(env, url.searchParams.get('id'), request);
@@ -940,7 +940,12 @@ export async function handleDev(request: Request, rawEnv: DevEnv, pathname: stri
         if (action === 'vdraft-trash') {
           const trashed = await trashDraft(env, input.id);
           await setDraftReady(env, trashed.trashed, false);
+          await setDraftPosted(env, trashed.trashed, false);
           return json(200, trashed);
+        }
+        if (action === 'vdraft-posted') {
+          if (input.posted !== false) await draftFile(env, input.id);
+          return json(200, await setDraftPosted(env, input.id, input.posted !== false, input.url));
         }
         if (action === 'vdraft-ready') {
           if (input.ready !== false) await draftFile(env, input.id);
