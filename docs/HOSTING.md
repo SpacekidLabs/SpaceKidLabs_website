@@ -13,7 +13,8 @@ allows 3,000 build minutes a month and a build takes about a minute.
 Every push to `main` deploys automatically (Cloudflare **Workers Builds**, connected to this GitHub repo; Worker name
 `spacekidlabs`, also at https://spacekidlabs.spacekid700.workers.dev):
 
-1. Cloudflare runs `npm run build:site`: fetches the latest DATABEND release, builds with Vite, pre-renders every
+1. Cloudflare runs `npm run build:site`: fetches the latest DATABEND release and the latest release of Granular Drums,
+   Squigs, BIRD and GENDY (`scripts/fetch-tool-releases.ts`), builds with Vite, pre-renders every
    page and writes `sitemap.xml`, `robots.txt` and `rss.xml` into `dist/`.
 2. Then `npx wrangler deploy`, which uploads `dist/` and the Worker using `wrangler.jsonc`.
 

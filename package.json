@@ -5,14 +5,14 @@
   "type": "module",
   "scripts": {
     "dev": "tsx server.ts",
-    "build": "tsx scripts/fetch-databend-release.ts && vite build && tsx scripts/prerender.ts && tsx scripts/generate-seo-files.ts && esbuild server.ts --bundle --platform=node --format=cjs --packages=external --sourcemap --outfile=dist/server.cjs",
+    "build": "tsx scripts/fetch-databend-release.ts && tsx scripts/fetch-tool-releases.ts && vite build && tsx scripts/prerender.ts && tsx scripts/generate-seo-files.ts && esbuild server.ts --bundle --platform=node --format=cjs --packages=external --sourcemap --outfile=dist/server.cjs",
     "start": "node dist/server.cjs",
     "preview": "vite preview",
     "clean": "rm -rf dist server.js server.cjs",
     "preview:cf": "npm run build:site && wrangler dev",
     "deploy": "npm run build:site && wrangler deploy",
     "lint": "tsc --noEmit && tsc -p worker",
-    "build:site": "tsx scripts/fetch-databend-release.ts && vite build && tsx scripts/prerender.ts && tsx scripts/generate-seo-files.ts",
+    "build:site": "tsx scripts/fetch-databend-release.ts && tsx scripts/fetch-tool-releases.ts && vite build && tsx scripts/prerender.ts && tsx scripts/generate-seo-files.ts",
     "favicons": "tsx scripts/fetch-favicons.ts",
     "sketch-peaks": "tsx scripts/make-sketch-peaks.ts"
   },

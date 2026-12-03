@@ -1,9 +1,12 @@
 import { DATABEND_RELEASE, DATABEND_RELEASES_URL, DATABEND_WEB_URL } from './databend';
+import { BUILD_RELEASES, formatSize, type ToolRelease } from './toolReleases';
 import type { Accent } from '../components/ui/Button';
 
 /**
  * Everything on /tools. A tool gets a page (/tools/<slug>) once it's out; until then it's in IN_DEVELOPMENT, with no page.
- * DATABEND's version comes from its latest GitHub release at build time; update the others' `release` by hand.
+ * Releases come from GitHub: DATABEND's at build time (src/data/databend.ts); Granular Drums', Squigs', BIRD's and GENDY's
+ * at build time and again live on their pages (src/data/toolReleases.ts). Their `release` and `download.url` below are
+ * only the fallback for when GitHub can't be read. Update the other tools' `release` by hand.
  * To add a tool: an entry here, its screenshot (public/tools/<slug>.webp, listed in components/ToolPreview.tsx), and its page's description in scripts/site.ts.
  */
 interface ToolBase {
@@ -20,7 +23,8 @@ export interface Tool extends ToolBase {
   /** One line, for the cards and the feed. */
   hook: string;
   /** `date`: YYYY-MM-DD, puts the release in the home page's feed. */
-  release?: { version: string; date: string | null; url: string };
+  /** `notes`: the release notes from GitHub (Markdown), shown on the tool's page. */
+  release?: { version: string; date: string | null; url: string; notes?: string };
   /** The installer, for plugins and apps. `install`: steps after downloading. `windows`: shows Windows as coming soon. */
   download?: { url: string; label: string; requirements: string[]; install: string[]; notes?: string[]; windows?: 'coming-soon' };
   /** A YouTube video of it, shown on its page. */
@@ -229,5 +233,20 @@ export const IN_DEVELOPMENT: UpcomingTool[] = [
     features: ['Surgical concatenative synthesis', 'Spectral matching distance algorithm', 'Unpredictable artifact layering'],
   },
 ];
+
+/** A tool with its latest GitHub release: version, date, notes, and the installer's link and size on the button. */
+export function withRelease(tool: Tool, release: ToolRelease | undefined): Tool {
+  if (!release) return tool;
+  const { installer } = release;
+  return {
+    ...tool,
+    release: { version: release.version, date: release.date, url: release.pageUrl, notes: release.notes },
+    download: tool.download && installer
+      ? { ...tool.download, url: installer.url, label: `Download for macOS · ${formatSize(installer.size)}` }
+      : tool.download,
+  };
+}
+
+TOOLS.forEach((tool, i) => { TOOLS[i] = withRelease(tool, BUILD_RELEASES[tool.slug]); });
 
 export const toolPath = (slug: string) => `/tools/${slug}`;

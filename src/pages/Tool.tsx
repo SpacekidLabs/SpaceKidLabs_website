@@ -1,4 +1,4 @@
-import type { CSSProperties } from 'react';
+import { useEffect, useState, type CSSProperties } from 'react';
 import { useParams } from 'react-router-dom';
 import { Download, ExternalLink } from 'lucide-react';
 import { Layout } from '../components/Layout';
@@ -9,7 +9,9 @@ import { accentVar, ButtonLink } from '../components/ui/Button';
 import { WindowsComingSoon } from '../components/WindowsComingSoon';
 import { CardTitle, Eyebrow, PageTitle } from '../components/ui/Heading';
 import { Page } from '../components/ui/Page';
-import { TOOLS, type Tool } from '../data/tools';
+import { ReleaseNotes } from '../components/ReleaseNotes';
+import { TOOLS, withRelease, type Tool } from '../data/tools';
+import { TOOL_REPOS, type ToolReleases } from '../data/toolReleases';
 import { formatDay } from '../lib/formatDay';
 import { usePageTitle } from '../lib/usePageTitle';
 import { NotFoundPage } from './NotFound';
@@ -21,7 +23,33 @@ export function ToolPage() {
   return tool ? <ToolDetails key={tool.slug} tool={tool} /> : <NotFoundPage />;
 }
 
-function ToolDetails({ tool }: { key?: string; tool: Tool }) {
+/** The latest releases from /api/releases (worker/releases.ts), asked for once per visit; null when it can't answer. */
+let liveReleases: Promise<ToolReleases | null> | null = null;
+function fetchLiveReleases() {
+  liveReleases ??= fetch('/api/releases')
+    .then(res => (res.ok ? (res.json() as Promise<ToolReleases>) : null))
+    .catch(() => null);
+  return liveReleases;
+}
+
+/** The tool as built, then with its latest GitHub release once the page has asked: a release since the build shows up. */
+function useLiveTool(built: Tool): Tool {
+  const [tool, setTool] = useState(built);
+  useEffect(() => {
+    setTool(built);
+    if (!(built.slug in TOOL_REPOS)) return;
+    let current = true;
+    fetchLiveReleases().then(releases => {
+      const release = releases?.[built.slug];
+      if (current && release && release.version !== built.release?.version) setTool(withRelease(built, release));
+    });
+    return () => { current = false; };
+  }, [built]);
+  return tool;
+}
+
+function ToolDetails({ tool: built }: { key?: string; tool: Tool }) {
+  const tool = useLiveTool(built);
   usePageTitle(tool.title);
   const { release } = tool;
   return (
@@ -80,6 +108,13 @@ function ToolDetails({ tool }: { key?: string; tool: Tool }) {
               </ol>
             </section>
           </div>
+        )}
+
+        {release?.notes && (
+          <section className="mt-12 border border-zinc-800 bg-zinc-950 p-6 rounded-sm">
+            <CardTitle className="mb-4">What’s new in v{release.version}</CardTitle>
+            <ReleaseNotes notes={release.notes} />
+          </section>
         )}
 
         <ToolPosts slug={tool.slug} />

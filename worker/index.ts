@@ -24,6 +24,7 @@ import { handleEvent, record, type EventsEnv } from './events';
 import { saveMessage } from './messages';
 import { handleCapture } from './capture';
 import { handleToday } from './today';
+import { handleReleases } from './releases';
 import { runSchedule, serveMedia } from './igdrafts';
 
 interface Env extends DevEnv, EventsEnv {
@@ -188,6 +189,7 @@ const site: ExportedHandler<Env> = {
     if (pathname === '/api/event') return handleEvent(request, env);
     if (pathname === '/api/capture') return handleCapture(request, env);
     if (pathname === '/api/today') return handleToday(request, env);
+    if (pathname === '/api/releases') return handleReleases(request, env);
     if (pathname.startsWith('/api/dev/')) return handleDev(request, env, pathname);
     // Instagram drafts (worker/igdrafts.ts): files for Instagram to fetch while publishing, streamed from Drive. Reached
     // only with a random key that one draft holds while it is being published.

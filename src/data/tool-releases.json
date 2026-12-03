@@ -1,0 +1,46 @@
+{
+  "granular-drums": {
+    "version": "0.2.0",
+    "date": "2026-12-01",
+    "pageUrl": "https://github.com/SpacekidLabs/granular-drums/releases/tag/v0.2.0",
+    "notes": "32 new factory sounds, 40 in all.\n\nWatch and listen: [Granular Drums turning recordings into drum kits](https://www.youtube.com/watch?v=LrACvah7EgM)\n\n- **More timbres to start from.** Jams, synths, junk, noise, water, textures and processed recordings, all SpaceKidLabs' own, from the DataBend Process Pack, Raw Sessions, Cybernetics, Shlims, and Trap & Tape.\n- The Sounds menu has two columns. A new instance still opens with Drum Loop 2.\n\nNothing else changed: sessions and kits made with 0.1.0 use their own copy of their sound.\n\n## Install\n\nmacOS 11 or later, Apple Silicon and Intel. VST3 and CLAP; no Audio Unit, so not Logic Pro or GarageBand.\n\n1. Download `Granular-Drums-0.2.0-universal.pkg` (155 MB) and open it. It replaces 0.1.0.\n2. It isn't signed with an Apple developer certificate, so macOS blocks it the first time. Open **System Settings → Privacy & Security**, scroll down and click **Open Anyway**.\n3. Restart your DAW or rescan its plug-ins.\n\n## Known limits\n\n- Sessions made with development builds from before 0.1.0 look for the old plug-in and won't find this one.\n- The dragged-out MIDI leaves out steps under 50% chance and step locks.\n\nSource and factory sounds: MIT. The plug-ins use JUCE under its Starter licence; other notices are in THIRD_PARTY.md.",
+    "installer": {
+      "name": "Granular-Drums-0.2.0-universal.pkg",
+      "url": "https://github.com/SpacekidLabs/granular-drums/releases/download/v0.2.0/Granular-Drums-0.2.0-universal.pkg",
+      "size": 154893137
+    }
+  },
+  "squigs": {
+    "version": "0.11.0",
+    "date": "2026-12-01",
+    "pageUrl": "https://github.com/SpacekidLabs/squigs/releases/tag/v0.11.0",
+    "notes": "Draw a synthesizer: sketch boxes on a canvas, name them, connect them with cables, and hear the drawing. This is the first public release of Squigs. It is experimental, so expect things to change.\n\nWatch and listen: [a synth drawn from scratch in Squigs, then five boards](https://www.youtube.com/watch?v=Cp6dlGDKMks)\n\n**Highlights**\n\n- 84 modules: oscillators, filters, drums, physical models, effects, clocks, math and chaos. Any output can drive any input, at audio rate, feedback included.\n- Freehand lines become waveforms, motions, filters, distortion curves or spectra.\n- A drawable resonator bank, step grids, a piano roll and curves.\n- Frames: group boxes, close them into one, save them as your own modules, or play them as up to eight voices.\n- MIDI notes and knobs, stereo cables, and WAV recording.\n- Pictures, words, your own audio files and macOS speech as signals.\n- A short lesson on the first start, 18 boards and 14 recipes to open.\n- Autosave and crash recovery.\n\n**Install**\n\n1. Download `Squigs-0.11.0-universal.dmg`, open it and drag Squigs into Applications. It runs on Apple Silicon and Intel Macs with macOS 11 or later.\n2. Squigs isn't signed with an Apple developer certificate, so macOS blocks the first launch. Open System Settings → Privacy & Security, scroll down and click Open Anyway. On macOS 14 or earlier you can right-click the app and choose Open.\n\n**Not there yet**\n\n- macOS only.\n- No video or MIDI file decoding, no microphone input, no plugin hosting.\n\nMIT license.",
+    "installer": {
+      "name": "Squigs-0.11.0-universal.dmg",
+      "url": "https://github.com/SpacekidLabs/squigs/releases/download/v0.11.0/Squigs-0.11.0-universal.dmg",
+      "size": 13956367
+    }
+  },
+  "bird": {
+    "version": "0.5.0",
+    "date": "2026-12-01",
+    "pageUrl": "https://github.com/SpacekidLabs/bird-synth/releases/tag/v0.5.0",
+    "notes": "BIRD is a physical modelling synthesizer for macOS, as VST3 and CLAP plug-ins: eight exciters, two coupled bodies and MTS-ESP microtonal tuning.\n\nWatch and listen: [BIRD playing Satie's Gnossienne No. 1](https://www.youtube.com/watch?v=eVLXl1VvUfA)\n\n## Before you update\n\nProjects made with 0.4.0 load with their settings, but they sound different and can change in level. Projects made with 0.3.1 change in level by a lot. Turn the volume down before opening one, and keep the older version for a project whose sound must not change.\n\n## New in 0.5.0\n\n- Bodies: 32 modes for plates and membranes, 24 for bells with beating pairs, and a decay for each material. A struck membrane drops to its pitch, and the tube has the odd harmonics of a closed pipe\n- Bow, jet and reed now listen to both bodies and respond to each material in its own way; energy, velocity and pressure change their tone\n- Nine more factory patches, 21 in all, grouped into textures, struck and plucked, and microtonal. Four older ones were set again\n- A denser reverb with pre-delay, whose top dies first\n- A clean output limiter: it hears 1.5 ms ahead and glides down before a peak, where the old one jumped. It leaves everything below -3 dBFS alone. The plug-in reports the 1.5 ms to the host as latency; when you play live, it adds to your own\n\nThe 70 parameters and their IDs are the same.\n\nInstall: open BIRD-0.5.0-universal.pkg (Apple Silicon and Intel, macOS 11 or later). It replaces an older BIRD. It isn't signed with an Apple developer certificate, so macOS blocks it the first time: System Settings > Privacy & Security > Open Anyway. Then rescan plug-ins in your DAW.\n\n**Known limits:** no Audio Unit, so no Logic Pro or GarageBand; no MPE; LFOs don't sync to tempo. 0.5.0 has been tested in Ableton Live as a VST3. The CLAP has passed an automated check but hasn't been tried in a CLAP host.\n\nGPL-3.0-or-later. The licence texts are inside each plug-in, in Contents/Resources.",
+    "installer": {
+      "name": "BIRD-0.5.0-universal.pkg",
+      "url": "https://github.com/SpacekidLabs/bird-synth/releases/download/v0.5.0/BIRD-0.5.0-universal.pkg",
+      "size": 8149008
+    }
+  },
+  "gendy": {
+    "version": "1.0.0",
+    "date": "2026-12-02",
+    "pageUrl": "https://github.com/SpacekidLabs/gendy/releases/tag/v1.0.0",
+    "notes": "GENDY 1.0.0\n\nWatch and listen: [GENDY playing a Liszt étude through eight factory sounds](https://www.youtube.com/watch?v=V3UkVUlkzYE)",
+    "installer": {
+      "name": "GENDY-1.0.0-universal.pkg",
+      "url": "https://github.com/SpacekidLabs/gendy/releases/download/v1.0.0/GENDY-1.0.0-universal.pkg",
+      "size": 8196047
+    }
+  }
+}
