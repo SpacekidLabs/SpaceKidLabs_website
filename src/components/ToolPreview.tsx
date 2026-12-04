@@ -9,7 +9,7 @@ const SCREENSHOTS: Record<string, [number, number]> = {
   datapaint: [1200, 729],
   gendy: [1200, 840],
   lasy: [1200, 655],
-  people: [1200, 600],
+  people: [1200, 746],
   datamos: [1200, 886],
   'granular-drums': [1100, 770],
   squigs: [1200, 806],
