@@ -216,12 +216,12 @@ export const IN_DEVELOPMENT: UpcomingTool[] = [
   },
   {
     slug: 'people',
-    title: 'PEOPLE VST',
-    subtitle: 'Corruptive waveset distortion',
+    title: 'PEOPLE',
+    subtitle: 'Real-time waveset distortion',
     accent: 'brand-gold',
-    tags: ['VST3', 'AU', 'Distortion'],
-    description: 'A heavyweight digital/analog cabinet and waveset clamping custom plugin built for extreme transient compression and high-gain tube cabinet model saturation.',
-    features: ['Multi-algorithm waveset erosion', 'Analog hardware simulation filters', 'Dynamic wave-scope tracking'],
+    tags: ['VST3', 'CLAP', 'Distortion'],
+    description: 'Cuts sound into wavesets, the pieces between two upward zero crossings, then repeats, drops, reverses, stretches or averages them as it plays. Nine modes after Trevor Wishart\'s CDP distort programs, live in your DAW with 20 ms latency, and a scope that numbers every waveset.',
+    features: ['Nine CDP-style waveset modes', 'Speaker filters and 20 Small Speaker IRs', 'Auto Gain that keeps peaks under the dry signal'],
   },
   {
     slug: 'pv-synth',
