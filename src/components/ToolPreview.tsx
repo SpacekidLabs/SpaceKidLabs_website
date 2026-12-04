@@ -15,6 +15,7 @@ const SCREENSHOTS: Record<string, [number, number]> = {
   squigs: [1200, 806],
   bird: [1200, 733],
   'pv-synth': [1200, 750],
+  fakepiano: [1200, 677],
 };
 
 /** Screenshots of the labs in archive posts, in public/posts/<slug>.webp, for the home feed. All 16:9. */
