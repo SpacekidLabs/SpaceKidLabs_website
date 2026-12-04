@@ -1,13 +1,13 @@
 {
   "granular-drums": {
-    "version": "0.2.0",
-    "date": "2026-12-01",
-    "pageUrl": "https://github.com/SpacekidLabs/granular-drums/releases/tag/v0.2.0",
-    "notes": "32 new factory sounds, 40 in all.\n\nWatch and listen: [Granular Drums turning recordings into drum kits](https://www.youtube.com/watch?v=LrACvah7EgM)\n\n- **More timbres to start from.** Jams, synths, junk, noise, water, textures and processed recordings, all SpaceKidLabs' own, from the DataBend Process Pack, Raw Sessions, Cybernetics, Shlims, and Trap & Tape.\n- The Sounds menu has two columns. A new instance still opens with Drum Loop 2.\n\nNothing else changed: sessions and kits made with 0.1.0 use their own copy of their sound.\n\n## Install\n\nmacOS 11 or later, Apple Silicon and Intel. VST3 and CLAP; no Audio Unit, so not Logic Pro or GarageBand.\n\n1. Download `Granular-Drums-0.2.0-universal.pkg` (155 MB) and open it. It replaces 0.1.0.\n2. It isn't signed with an Apple developer certificate, so macOS blocks it the first time. Open **System Settings → Privacy & Security**, scroll down and click **Open Anyway**.\n3. Restart your DAW or rescan its plug-ins.\n\n## Known limits\n\n- Sessions made with development builds from before 0.1.0 look for the old plug-in and won't find this one.\n- The dragged-out MIDI leaves out steps under 50% chance and step locks.\n\nSource and factory sounds: MIT. The plug-ins use JUCE under its Starter licence; other notices are in THIRD_PARTY.md.",
+    "version": "0.3.1",
+    "date": "2026-12-03",
+    "pageUrl": "https://github.com/SpacekidLabs/granular-drums/releases/tag/v0.3.1",
+    "notes": "An update banner.\n\n- **\"Update available\" banner.** When a newer version is out, a banner at the bottom of the window, over the sequencer, says so and links to its release page. It checks spacekidlabs.com at most once a day, never while the audio runs, and shows nothing when you're offline. **Not now** hides it until the next version; **Stop checking** turns it off.\n\nNothing else changed: sessions and kits made with 0.3.0 open and sound the same.\n\n## Install\n\nmacOS 11 or later, Apple Silicon and Intel. VST3 and CLAP; no Audio Unit, so not Logic Pro or GarageBand.\n\n1. Download `Granular-Drums-0.3.1-universal.pkg` and open it. It replaces 0.3.0.\n2. It isn't signed with an Apple developer certificate, so macOS blocks it the first time. Open **System Settings → Privacy & Security**, scroll down and click **Open Anyway**.\n3. Restart your DAW or rescan its plug-ins.\n\n## Known limits\n\n- In a DAW the sequencer follows the DAW's tempo, so a kit's own BPM is used only on the internal clock.\n- Sessions made with development builds from before 0.1.0 look for the old plug-in and won't find this one.\n- The dragged-out MIDI leaves out steps under 50% chance and step locks.\n- Tested in Ableton Live as a VST3; the CLAP hasn't been tried in a CLAP host.\n\nSource and factory sounds: MIT. The plug-ins use JUCE under its Starter licence; other notices are in THIRD_PARTY.md.",
     "installer": {
-      "name": "Granular-Drums-0.2.0-universal.pkg",
-      "url": "https://github.com/SpacekidLabs/granular-drums/releases/download/v0.2.0/Granular-Drums-0.2.0-universal.pkg",
-      "size": 154893137
+      "name": "Granular-Drums-0.3.1-universal.pkg",
+      "url": "https://github.com/SpacekidLabs/granular-drums/releases/download/v0.3.1/Granular-Drums-0.3.1-universal.pkg",
+      "size": 155189240
     }
   },
   "squigs": {
@@ -22,25 +22,25 @@
     }
   },
   "bird": {
-    "version": "0.5.0",
-    "date": "2026-12-01",
-    "pageUrl": "https://github.com/SpacekidLabs/bird-synth/releases/tag/v0.5.0",
-    "notes": "BIRD is a physical modelling synthesizer for macOS, as VST3 and CLAP plug-ins: eight exciters, two coupled bodies and MTS-ESP microtonal tuning.\n\nWatch and listen: [BIRD playing Satie's Gnossienne No. 1](https://www.youtube.com/watch?v=eVLXl1VvUfA)\n\n## Before you update\n\nProjects made with 0.4.0 load with their settings, but they sound different and can change in level. Projects made with 0.3.1 change in level by a lot. Turn the volume down before opening one, and keep the older version for a project whose sound must not change.\n\n## New in 0.5.0\n\n- Bodies: 32 modes for plates and membranes, 24 for bells with beating pairs, and a decay for each material. A struck membrane drops to its pitch, and the tube has the odd harmonics of a closed pipe\n- Bow, jet and reed now listen to both bodies and respond to each material in its own way; energy, velocity and pressure change their tone\n- Nine more factory patches, 21 in all, grouped into textures, struck and plucked, and microtonal. Four older ones were set again\n- A denser reverb with pre-delay, whose top dies first\n- A clean output limiter: it hears 1.5 ms ahead and glides down before a peak, where the old one jumped. It leaves everything below -3 dBFS alone. The plug-in reports the 1.5 ms to the host as latency; when you play live, it adds to your own\n\nThe 70 parameters and their IDs are the same.\n\nInstall: open BIRD-0.5.0-universal.pkg (Apple Silicon and Intel, macOS 11 or later). It replaces an older BIRD. It isn't signed with an Apple developer certificate, so macOS blocks it the first time: System Settings > Privacy & Security > Open Anyway. Then rescan plug-ins in your DAW.\n\n**Known limits:** no Audio Unit, so no Logic Pro or GarageBand; no MPE; LFOs don't sync to tempo. 0.5.0 has been tested in Ableton Live as a VST3. The CLAP has passed an automated check but hasn't been tried in a CLAP host.\n\nGPL-3.0-or-later. The licence texts are inside each plug-in, in Contents/Resources.",
+    "version": "0.6.1",
+    "date": "2026-12-03",
+    "pageUrl": "https://github.com/SpacekidLabs/bird-synth/releases/tag/v0.6.1",
+    "notes": "BIRD 0.6.1: an update banner\n\n- **\"Update available\" banner.** When a newer version is out, a banner at the bottom of the window says so and links to its release page. It checks spacekidlabs.com at most once a day, never while the audio runs, and shows nothing when you're offline. **Not now** hides it until the next version; **Stop checking** turns it off.\n\nNothing else changed: the sound and the 70 parameters are the same as 0.6.0, so projects open and sound the same.\n\nmacOS 11 or later, Apple Silicon and Intel. VST3 and CLAP; no Audio Unit, so not Logic Pro or GarageBand.\n\n1. Download `BIRD-0.6.1-universal.pkg` and open it. It replaces 0.6.0.\n2. It isn't signed with an Apple developer certificate, so macOS blocks it the first time. Open **System Settings → Privacy & Security**, scroll down and click **Open Anyway**.\n3. Restart your DAW or rescan its plug-ins.\n\nWindows: coming.",
     "installer": {
-      "name": "BIRD-0.5.0-universal.pkg",
-      "url": "https://github.com/SpacekidLabs/bird-synth/releases/download/v0.5.0/BIRD-0.5.0-universal.pkg",
-      "size": 8149008
+      "name": "BIRD-0.6.1-universal.pkg",
+      "url": "https://github.com/SpacekidLabs/bird-synth/releases/download/v0.6.1/BIRD-0.6.1-universal.pkg",
+      "size": 8287669
     }
   },
   "gendy": {
-    "version": "1.0.0",
-    "date": "2026-12-02",
-    "pageUrl": "https://github.com/SpacekidLabs/gendy/releases/tag/v1.0.0",
-    "notes": "GENDY 1.0.0\n\nWatch and listen: [GENDY playing a Liszt étude through eight factory sounds](https://www.youtube.com/watch?v=V3UkVUlkzYE)",
+    "version": "1.1.1",
+    "date": "2026-12-03",
+    "pageUrl": "https://github.com/SpacekidLabs/gendy/releases/tag/v1.1.1",
+    "notes": "GENDY 1.1.1: an update banner\n\n- **\"Update available\" banner.** When a newer version is out, a banner at the bottom of the window says so and links to its release page. It checks spacekidlabs.com at most once a day, never while the audio runs, and shows nothing when you're offline. **Not now** hides it until the next version; **Stop checking** turns it off.\n\nNothing else changed: the sound and the parameters are the same as 1.1.0, so projects open and sound the same.\n\n## Install\n\nmacOS 11 or later, Apple Silicon and Intel. VST3 and CLAP; no Audio Unit, so not Logic Pro or GarageBand.\n\n1. Download `GENDY-1.1.1-universal.pkg` and open it. It replaces 1.1.0 (and leaves 0.5.1 alone, for old sessions).\n2. It isn't signed with an Apple developer certificate, so macOS blocks it the first time. Open **System Settings → Privacy & Security**, scroll down and click **Open Anyway**.\n3. Restart your DAW or rescan its plug-ins.\n\nWindows: coming.",
     "installer": {
-      "name": "GENDY-1.0.0-universal.pkg",
-      "url": "https://github.com/SpacekidLabs/gendy/releases/download/v1.0.0/GENDY-1.0.0-universal.pkg",
-      "size": 8196047
+      "name": "GENDY-1.1.1-universal.pkg",
+      "url": "https://github.com/SpacekidLabs/gendy/releases/download/v1.1.1/GENDY-1.1.1-universal.pkg",
+      "size": 8289881
     }
   }
 }

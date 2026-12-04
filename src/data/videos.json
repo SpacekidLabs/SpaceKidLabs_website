@@ -1,13 +1,16 @@
 [
-  { "id": "wYjRC2bidMo", "title": "Windows beta testers wanted · SpaceKidLabs", "published": "2026-12-03T11:51:09Z", "duration": "0:23" },
-  { "id": "L5_Z7wMMP6E", "title": "Granular Drums: any recording becomes a drum kit (free plugin) #Shorts", "published": "2026-12-03T09:47:49Z", "duration": "0:24" },
-  { "id": "U-bWKl1XHVg", "title": "Squigs: draw boxes, they make sound (free app) #Shorts", "published": "2026-12-02T11:15:04Z", "duration": "1:11" },
-  { "id": "N2255VR9Cmw", "title": "GENDY: a waveform that never repeats (free synth) #Shorts", "published": "2026-12-02T11:15:02Z", "duration": "0:47" },
-  { "id": "mSmX0z3G2Rk", "title": "DATABEND: shred a drum loop (free app) #Shorts", "published": "2026-12-02T11:15:00Z", "duration": "0:41" },
-  { "id": "VDWTyzRB7KM", "title": "BIRD: molten glass to scale bells (free synth) #Shorts", "published": "2026-12-02T11:14:58Z", "duration": "0:34" },
-  { "id": "V3UkVUlkzYE", "title": "GENDY: a living waveform synth (free plugin)", "published": "2026-12-02T09:41:46Z", "duration": "5:18" },
-  { "id": "Cp6dlGDKMks", "title": "Squigs: draw a modular synthesizer (free app)", "published": "2026-12-02T09:28:24Z", "duration": "2:27" },
-  { "id": "CnXfKw57WOM", "title": "DATABEND: an offline audio mangler (free app)", "published": "2026-12-02T08:14:49Z", "duration": "2:30" },
-  { "id": "eVLXl1VvUfA", "title": "BIRD: a physical modelling synth (free plugin)", "published": "2026-12-02T06:59:53Z", "duration": "4:18" },
-  { "id": "LrACvah7EgM", "title": "Granular Drums: turn any recording into a drum kit (free plugin)", "published": "2026-12-01T20:54:58Z", "duration": "2:35" }
+  {"id":"E9EeyM84pBY","title":"Two free synths in 15 notes per octave #Shorts","published":"2026-12-04T13:01:34Z","duration":"0:24"},
+  {"id":"1Hqne0Il7Gs","title":"Wavesets #Shorts","published":"2026-12-04T10:45:50Z","duration":"1:14"},
+  {"id":"bqeBI6xd_M0","title":"Wavesets","published":"2026-12-04T10:40:01Z","duration":"1:14"},
+  {"id":"wYjRC2bidMo","title":"Windows beta testers wanted · SpaceKidLabs","published":"2026-12-03T11:51:09Z","duration":"0:23"},
+  {"id":"L5_Z7wMMP6E","title":"Granular Drums: any recording becomes a drum kit (free plugin) #Shorts","published":"2026-12-03T09:47:49Z","duration":"0:24"},
+  {"id":"U-bWKl1XHVg","title":"Squigs: draw boxes, they make sound (free app) #Shorts","published":"2026-12-02T11:15:04Z","duration":"1:11"},
+  {"id":"N2255VR9Cmw","title":"GENDY: a waveform that never repeats (free synth) #Shorts","published":"2026-12-02T11:15:02Z","duration":"0:47"},
+  {"id":"mSmX0z3G2Rk","title":"DATABEND: shred a drum loop (free app) #Shorts","published":"2026-12-02T11:15:00Z","duration":"0:41"},
+  {"id":"VDWTyzRB7KM","title":"BIRD: molten glass to scale bells (free synth) #Shorts","published":"2026-12-02T11:14:58Z","duration":"0:34"},
+  {"id":"V3UkVUlkzYE","title":"GENDY: a living waveform synth (free plugin)","published":"2026-12-02T09:41:46Z","duration":"5:18"},
+  {"id":"Cp6dlGDKMks","title":"Squigs: draw a modular synthesizer (free app)","published":"2026-12-02T09:28:24Z","duration":"2:27"},
+  {"id":"CnXfKw57WOM","title":"DATABEND: an offline audio mangler (free app)","published":"2026-12-02T08:14:49Z","duration":"2:30"},
+  {"id":"eVLXl1VvUfA","title":"BIRD: a physical modelling synth (free plugin)","published":"2026-12-02T06:59:53Z","duration":"4:18"},
+  {"id":"LrACvah7EgM","title":"Granular Drums: turn any recording into a drum kit (free plugin)","published":"2026-12-01T20:54:58Z","duration":"2:35"}
 ]
