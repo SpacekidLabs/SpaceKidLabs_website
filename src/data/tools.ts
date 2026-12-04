@@ -31,6 +31,8 @@ export interface Tool extends ToolBase {
   video?: { id: string; title: string };
   /** Where it runs in the browser. */
   appUrl?: string;
+  /** Another site that lists it, e.g. ODDSound's MTS-ESP list. */
+  listedOn?: { label: string; url: string };
   /** Archive posts about it (slugs). */
   posts: string[];
 }
@@ -124,6 +126,7 @@ export const TOOLS: Tool[] = [
       ],
       notes: ['Open source, GPL-3.0-or-later. The code is on GitHub.'],
     },
+    listedOn: { label: "Listed on ODDSound's MTS-ESP list", url: 'https://oddsound.com/usingmtsesp.php' },
     video: { id: 'eVLXl1VvUfA', title: "BIRD: a physical modelling synth (free plugin)" },
     posts: ['bird'],
   },
@@ -149,6 +152,7 @@ export const TOOLS: Tool[] = [
       ],
       notes: ['Open source, GPL-3.0-or-later. The code is on GitHub.', 'GENDY 0.5.1 stays installed beside it, so older sessions still open.'],
     },
+    listedOn: { label: "Listed on ODDSound's MTS-ESP list", url: 'https://oddsound.com/usingmtsesp.php' },
     video: { id: 'V3UkVUlkzYE', title: 'GENDY: a living waveform synth (free plugin)' },
     posts: [],
   },

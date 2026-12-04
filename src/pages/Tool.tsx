@@ -85,6 +85,7 @@ function ToolDetails({ tool: built }: { key?: string; tool: Tool }) {
           {tool.download?.windows === 'coming-soon' && <WindowsComingSoon />}
           {tool.appUrl && <ButtonLink href={tool.appUrl}>Open {tool.title} <ExternalLink className="w-4 h-4" aria-hidden="true" /></ButtonLink>}
           {release && <ButtonLink href={release.url} variant="quiet">Release notes on GitHub</ButtonLink>}
+          {tool.listedOn && <ButtonLink href={tool.listedOn.url} variant="quiet">{tool.listedOn.label} <ExternalLink className="w-4 h-4" aria-hidden="true" /></ButtonLink>}
         </div>
 
         {tool.video && (
