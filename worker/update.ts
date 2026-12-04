@@ -14,8 +14,19 @@ interface UpdateEnv {
   GITHUB_PROJECTS_TOKEN?: string;
 }
 
-/** Plugins that check for updates. PV Synth is here but not in TOOL_REPOS, so its /tools page stays "In development". */
-export const UPDATE_REPOS: Record<string, string> = { ...TOOL_REPOS, 'pv-synth': 'PV_SYNTH' };
+/**
+ * Plugins that check for updates. The ones not in TOOL_REPOS keep their /tools page "In development"; until a plugin
+ * has a GitHub release its lookup fails and the banner stays hidden.
+ */
+export const UPDATE_REPOS: Record<string, string> = {
+  ...TOOL_REPOS,
+  'pv-synth': 'PV_SYNTH',
+  people: 'people',
+  datamos: 'datamos',
+  kelp: 'kelp',
+  fakepiano: 'FakePiano',
+  fakeguitar: 'FakeGuitar',
+};
 
 const MAX_AGE = 300;
 
