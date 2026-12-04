@@ -238,7 +238,7 @@ export const IN_DEVELOPMENT: UpcomingTool[] = [
     subtitle: 'Sample-free felt piano',
     accent: 'vermilion',
     tags: ['VST3', 'CLAP', 'Physical modelling'],
-    description: 'A soft, close felt upright with no samples: every note comes from waveguide strings struck by a nonlinear felt hammer, sounding through a soundboard and sympathetic strings. You play it from your MIDI keyboard or from the piano in its window.',
+    description: 'A soft, close felt upright with no samples: every note comes from waveguide strings struck by a nonlinear felt hammer, sounding through a soundboard and sympathetic strings.',
     features: ['Waveguide strings and a felt hammer, no samples', 'Soundboard and sympathetic resonance', 'Playable keyboard and presets'],
   },
   {
