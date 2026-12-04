@@ -215,11 +215,11 @@ export const IN_DEVELOPMENT: UpcomingTool[] = [
   {
     slug: 'lasy',
     title: 'LASy-X',
-    subtitle: 'Cellular automata synthesis',
+    subtitle: 'Cellular automata drum machine',
     accent: 'orange',
-    tags: ['Web synth', 'Cellular automata'],
-    description: 'Linear Automata Synthesizer using discrete rule grids (Conway/Wolfram variants) to generate evolving wavetable vectors. Watch waveforms mutate on every generation tick, outputting hyper-structured complex micro-rhythms.',
-    features: ['1D Cellular Automata waveform core', 'Interactive mutation rule-sets', 'Hardware-style sequencer matrix'],
+    tags: ['VST3', 'CLAP', 'Cellular automata'],
+    description: 'Six drums made of cellular automata. Each voice is a tape of 32 768 cells, and every sample a rule table looks back along it and writes a new cell; a hit strikes the tape and the rule decides whether it rings at a pitch or breaks into noise. Draw the rules, morph between two of them, and watch the tape change row by row.',
+    features: ['Six voices: kick, snare, hat, perc, clap, bell', 'Drawable rule tables A and B, with Morph and Chaos', '16-step pattern with chance, ratchets and locks'],
   },
   {
     slug: 'people',
