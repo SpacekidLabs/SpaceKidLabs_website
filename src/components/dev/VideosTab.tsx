@@ -297,6 +297,68 @@ function Uploader({ groups, onDone }: { groups: string[]; onDone: () => void }) 
   );
 }
 
+// ---------- Earlier posts ----------
+// What went out on YouTube or Instagram that no draft here is marked posted with: older posts, from before Mark posted, or
+// made outside the drafts folder. Read from the YouTube and Instagram tabs' own answers, so it's a backlog, not a second record.
+
+interface EarlierPost { url: string; where: 'YouTube' | 'Instagram'; kind: string; title: string; published: string; thumbnail: string | null }
+
+function EarlierPosts({ posted }: { posted: NonNullable<DraftList['posted']> }) {
+  const [posts, setPosts] = useState<EarlierPost[] | null>(null);
+  const [note, setNote] = useState('');
+  useEffect(() => {
+    let gone = false;
+    const yt = api<{ videos: Array<{ url: string; title: string; privacy: string; published: string; duration: string; thumbnail: string }> }>('youtube-overview')
+      .then(r => r.videos.filter(v => v.privacy === 'public').map((v): EarlierPost => ({
+        url: v.url, where: 'YouTube', kind: /#shorts/i.test(v.title) ? 'Short' : 'Video', title: v.title.replace(/\s*#shorts\b/i, ''), published: v.published, thumbnail: v.thumbnail || null,
+      })));
+    const ig = api<{ posts: Array<{ url: string; type: string; reel: boolean; caption: string; published: string; thumbnail: string | null }> }>('instagram-overview')
+      .then(r => r.posts.map((p): EarlierPost => ({
+        url: p.url, where: 'Instagram', kind: p.reel ? 'Reel' : p.type === 'carousel' ? 'Carousel' : 'Post', title: p.caption.split('\n')[0] || '(no caption)', published: p.published, thumbnail: p.thumbnail,
+      })));
+    Promise.allSettled([yt, ig]).then(([a, b]) => {
+      if (gone) return;
+      const failed = [a.status === 'rejected' && 'YouTube', b.status === 'rejected' && 'Instagram'].filter(Boolean);
+      setNote(failed.length ? `${failed.join(' and ')} didn't answer, so its posts are missing here.` : '');
+      setPosts([...(a.status === 'fulfilled' ? a.value : []), ...(b.status === 'fulfilled' ? b.value : [])]);
+    });
+    return () => { gone = true; };
+  }, []);
+  const id = (u: string) => /(?:v=|youtu\.be\/|\/(?:reel|p)\/)([\w-]+)/.exec(u)?.[1] ?? u;
+  const marked = new Set(Object.values(posted).flatMap(p => (p.url ? [id(p.url)] : [])));
+  const earlier = (posts ?? []).filter(p => !marked.has(id(p.url))).sort((a, b) => Date.parse(b.published) - Date.parse(a.published));
+  return (
+    <div className="mt-8">
+      <h3 className="font-mono text-[11px] uppercase tracking-widest text-zinc-500 mb-1">Earlier posts{posts && ` (${earlier.length})`}</h3>
+      <p className="text-xs text-zinc-500 mb-3">Out on YouTube or Instagram with no draft here marked posted with them.</p>
+      {note && <p className="mb-2 font-mono text-xs text-amber-400">{note}</p>}
+      {!posts ? <p className="text-sm text-zinc-500">Loading…</p> : !earlier.length ? <p className="text-sm text-zinc-500">None.</p> : (
+        <ul className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3">
+          {earlier.map(p => (
+            <li key={p.url} className="border border-zinc-800 hover:border-zinc-600 transition-colors">
+              <a href={p.url} target="_blank" rel="noreferrer" className="block">
+                <span className="relative block aspect-video bg-zinc-900 overflow-hidden">
+                  {p.thumbnail
+                    ? <img src={p.thumbnail} alt="" loading="lazy" referrerPolicy="no-referrer" className="w-full h-full object-contain" />
+                    : <span className="absolute inset-0 flex items-center justify-center font-mono text-[10px] text-zinc-600">No preview</span>}
+                </span>
+                <span className="block px-2 pt-2 pb-2">
+                  <span className="block text-xs text-zinc-200 truncate" title={p.title}>{p.title}</span>
+                  <span className="flex items-center gap-2 mt-1.5">
+                    <span className={cn(chip, 'normal-case tracking-normal border-sky-800 text-sky-300')}><Send className="w-3 h-3" aria-hidden /> {p.where} {p.kind}</span>
+                    <span className="font-mono text-[10px] text-zinc-500">{ago(p.published)}</span>
+                    <ExternalLink className="ml-auto w-3 h-3 text-zinc-500" aria-hidden />
+                  </span>
+                </span>
+              </a>
+            </li>
+          ))}
+        </ul>
+      )}
+    </div>
+  );
+}
+
 function Drafts({ data, error, reload, playing, onPlay, onNewIssue, onIssue }: {
   data: DraftList | null; error: string; reload: () => void; playing: string; onPlay: (id: string) => void;
   onNewIssue: (d: Draft) => void; onIssue: (ref: string) => void;
@@ -377,7 +439,7 @@ function Drafts({ data, error, reload, playing, onPlay, onNewIssue, onIssue }: {
         : !data ? <p className="text-sm text-zinc-500">Loading…</p>
         : !shown.length ? (
           <p className="text-sm text-zinc-500 border border-dashed border-zinc-800 px-4 py-8 text-center">
-            {view === 'posted' ? 'Nothing is marked posted yet. Open a draft that went out and press Mark posted.'
+            {view === 'posted' ? 'No draft here is marked posted yet. Open a draft that went out and press Mark posted.'
               : readyOn ? 'No draft here is marked ready to post yet. Open one and press Mark ready to post.' : 'No draft videos yet. Upload one here, or ask Claude to upload one from the Mac.'}
           </p>
         ) : (
@@ -411,6 +473,7 @@ function Drafts({ data, error, reload, playing, onPlay, onNewIssue, onIssue }: {
             })}
           </ul>
         )}
+      {view === 'posted' && data && <EarlierPosts posted={posted} />}
     </section>
   );
 }
