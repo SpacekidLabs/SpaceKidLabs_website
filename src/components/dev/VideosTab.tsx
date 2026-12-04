@@ -92,22 +92,44 @@ function piecesOf(drafts: Draft[], issues: DraftList['issues']): Piece[] {
     .sort((a, b) => newest(b) - newest(a));
 }
 
-/** One chip per version: ticked blue when posted, green when ready to post. Pressing one plays that version. */
-function VersionChips({ versions, playing, ready, posted, onPlay }: {
-  versions: Draft[]; playing?: string; ready: DraftList['ready']; posted: NonNullable<DraftList['posted']>; onPlay: (id: string) => void;
+/** A piece's versions by format (Reel, Short, …): takes of one format sit together, newest first. */
+function formatsOf(versions: Draft[]): Draft[][] {
+  const by = new Map<string, Draft[]>();
+  for (const v of versions) by.set(v.group, [...(by.get(v.group) ?? []), v]);
+  return [...by.values()];
+}
+
+/** A piece is posted once each of its formats has a posted take. Older takes of a format don't hold it back. */
+function piecePosted(versions: Draft[], posted: NonNullable<DraftList['posted']>): boolean {
+  return formatsOf(versions).every(takes => takes.some(v => posted[v.id]));
+}
+
+/**
+ * One chip per format: ticked blue when a take of it is posted, green when one is ready to post.
+ * Pressing one plays the posted take, else the ready one, else the newest. With `takes`, every take gets its own chip, numbered.
+ */
+function VersionChips({ versions, playing, ready, posted, onPlay, takes = false }: {
+  versions: Draft[]; playing?: string; ready: DraftList['ready']; posted: NonNullable<DraftList['posted']>; onPlay: (id: string) => void; takes?: boolean;
 }) {
+  const chips = formatsOf(versions).flatMap(group => {
+    if (takes) return group.map((v, i) => ({ v, label: group.length > 1 ? `${versionName(v)} ${group.length - i}` : versionName(v), count: 1, posted: !!posted[v.id], ready: !!ready[v.id] }));
+    const v = group.find(x => posted[x.id]) ?? group.find(x => ready[x.id]) ?? group[0];
+    return [{ v, label: versionName(v), count: group.length, posted: group.some(x => posted[x.id]), ready: group.some(x => ready[x.id]) }];
+  });
   return (
     <span className="flex flex-wrap gap-1">
-      {versions.map(v => {
-        const state = posted[v.id] ? 'posted' : ready[v.id] ? 'ready' : '';
+      {chips.map(({ v, label, count, posted: isPosted, ready: isReady }) => {
+        const state = isPosted ? 'posted' : isReady ? 'ready' : '';
+        const here = takes ? playing === v.id : versions.some(x => x.group === v.group && x.id === playing);
         return (
-          <span key={v.id} role="button" tabIndex={0} title={`${v.name}${state ? ` · ${state === 'posted' ? 'posted' : 'ready to post'}` : ''}`}
+          <span key={v.id} role="button" tabIndex={0} title={`${v.name}${count > 1 ? ` · ${count} takes` : ''}${state ? ` · ${state === 'posted' ? 'posted' : 'ready to post'}` : ''}`}
             onClick={e => { e.stopPropagation(); onPlay(v.id); }} onKeyDown={e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); e.stopPropagation(); onPlay(v.id); } }}
             className={cn(chip, 'cursor-pointer normal-case tracking-normal',
               state === 'posted' ? 'border-sky-800 text-sky-300' : state === 'ready' ? 'border-emerald-800 text-emerald-300' : 'border-zinc-800 text-zinc-400 hover:text-white',
-              playing === v.id && 'ring-1 ring-brand-orange')}>
+              here && 'ring-1 ring-brand-orange')}>
             {state ? <CheckCircle2 className="w-3 h-3" aria-hidden /> : <Circle className="w-3 h-3" aria-hidden />}
-            {versionName(v)}
+            {label}
+            {count > 1 && <span className="text-zinc-500">×{count}</span>}
             <span className="sr-only">{state === 'posted' ? ', posted' : state === 'ready' ? ', ready to post' : ''}</span>
           </span>
         );
@@ -190,7 +212,7 @@ function Player({ draft, versions, onPlay, allReady, allPosted, issues, ready, p
           {[secs(draft.durationMs), draft.width && `${draft.width}×${draft.height}`, mb(draft.size), `changed ${ago(draft.modified)}`].filter(Boolean).join(' · ')}
         </span>
         <span className="flex-grow" />
-        {versions.length > 1 && <VersionChips versions={versions} playing={draft.id} ready={allReady} posted={allPosted} onPlay={onPlay} />}
+        {versions.length > 1 && <VersionChips versions={versions} playing={draft.id} ready={allReady} posted={allPosted} onPlay={onPlay} takes />}
         <button type="button" onClick={onClose} aria-label="Close the player" className="p-1 text-zinc-500 hover:text-white"><X className="w-4 h-4" aria-hidden /></button>
       </div>
       <video key={draft.id} controls autoPlay playsInline preload="metadata"
@@ -284,9 +306,9 @@ function Drafts({ data, error, reload, playing, onPlay, onNewIssue, onIssue }: {
   const [view, setView] = useState<'drafts' | 'posted'>('drafts');
   const posted = data?.posted ?? {};
   const ready = data?.ready ?? {};
-  // One card per piece. A piece moves to Posted once every version of it is posted.
+  // One card per piece. A piece moves to Posted once each format of it (Reel, Short, …) has a posted take.
   const pieces = data ? piecesOf(data.drafts, data.issues) : [];
-  const allPosted = (p: Piece) => p.versions.every(v => posted[v.id]);
+  const allPosted = (p: Piece) => piecePosted(p.versions, posted);
   const isReady = (p: Piece) => p.versions.some(v => ready[v.id] && !posted[v.id]);
   const inView = pieces.filter(p => allPosted(p) === (view === 'posted'));
   const postedCount = pieces.filter(allPosted).length;
