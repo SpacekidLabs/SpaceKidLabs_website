@@ -208,6 +208,9 @@ export const TOOLS: Tool[] = [
   },
 ];
 
+/** FakePiano's and FakeGuitar's card text: the dictionary entry for "fake". */
+const FAKE = 'fake /feɪk/ adjective. Not genuine; made to look like the real thing. noun. A copy or imitation passed off as real.';
+
 export const IN_DEVELOPMENT: UpcomingTool[] = [
   {
     slug: 'lasy',
@@ -242,8 +245,17 @@ export const IN_DEVELOPMENT: UpcomingTool[] = [
     subtitle: 'Sample-free felt piano',
     accent: 'vermilion',
     tags: ['VST3', 'CLAP', 'Physical modelling'],
-    description: 'A soft, close felt upright with no samples: every note comes from waveguide strings struck by a nonlinear felt hammer, sounding through a soundboard and sympathetic strings.',
+    description: FAKE,
     features: ['Waveguide strings and a felt hammer, no samples', 'Soundboard and sympathetic resonance', 'Playable keyboard and presets'],
+  },
+  {
+    slug: 'fakeguitar',
+    title: 'FakeGuitar',
+    subtitle: 'Sample-free nylon guitar',
+    accent: 'teal',
+    tags: ['VST3', 'CLAP', 'Physical modelling'],
+    description: FAKE,
+    features: ['Six modelled nylon strings, no samples', 'Notes find their own strings, chords strum', 'Playable fretboard and presets'],
   },
   {
     slug: 'datamos',
