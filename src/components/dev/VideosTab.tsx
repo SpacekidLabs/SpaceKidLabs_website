@@ -4,6 +4,7 @@ import { cn } from '../../lib/utils';
 import { api, lastAnswer, postJson, read } from '../../lib/devApi';
 import { button, errorText, Field, ghostButton, input } from './ui';
 import { ago } from './RepoPanels';
+import { TikTokButton } from './TikTokTab';
 
 /**
  * Video drafts: draft videos from the private Drive folder "SpaceKidLabs draft videos" (worker/videodrafts.ts), played
@@ -246,6 +247,7 @@ function Player({ draft, versions, onPlay, allReady, allPosted, issues, ready, p
           </button>
         )}
         <button type="button" onClick={onNewIssue} className={cn(ghostButton, 'py-1.5 inline-flex items-center gap-1.5')}><Plus className="w-3.5 h-3.5" aria-hidden /> Issue for this draft</button>
+        {!posted && <TikTokButton key={draft.id} draft={draft.id} />}
         <a href={draft.driveUrl} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 font-mono text-[11px] uppercase tracking-widest text-zinc-400 hover:text-white">
           Open in Drive <ExternalLink className="w-3 h-3" aria-hidden />
         </a>

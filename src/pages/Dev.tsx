@@ -18,6 +18,7 @@ import { ProjectsTab } from '../components/dev/ProjectsTab';
 import { ShipTab } from '../components/dev/ShipTab';
 import { YouTubeTab } from '../components/dev/YouTubeTab';
 import { InstagramTab } from '../components/dev/InstagramTab';
+import { TikTokTab } from '../components/dev/TikTokTab';
 import { MessagesTab } from '../components/dev/MessagesTab';
 import { OutreachTab } from '../components/dev/OutreachTab';
 import { VideosTab } from '../components/dev/VideosTab';
@@ -845,7 +846,7 @@ function ArchiveTab() {
 
 /** Tabs in two groups. The address holds the open one (#projects/xen, #issues/data-bend, #sketches…). */
 const GROUPS = [
-  { name: 'Lab', tabs: [{ id: 'launchpad', label: 'Launchpad' }, { id: 'ship', label: 'Ship' }, { id: 'youtube', label: 'YouTube' }, { id: 'instagram', label: 'Instagram' }, { id: 'videos', label: 'Video drafts' }, { id: 'messages', label: 'Messages' }, { id: 'outreach', label: 'Outreach' }] },
+  { name: 'Lab', tabs: [{ id: 'launchpad', label: 'Launchpad' }, { id: 'ship', label: 'Ship' }, { id: 'youtube', label: 'YouTube' }, { id: 'instagram', label: 'Instagram' }, { id: 'tiktok', label: 'TikTok' }, { id: 'videos', label: 'Video drafts' }, { id: 'messages', label: 'Messages' }, { id: 'outreach', label: 'Outreach' }] },
   { name: 'All projects', tabs: [{ id: 'projects', label: 'Projects' }, { id: 'issues', label: 'Issues' }] },
   {
     name: 'Website',
@@ -882,6 +883,7 @@ function ActiveTab({ tab, sub, go }: { tab: TabId; sub: string; go: (tab: TabId,
     case 'ship': return <ShipTab />;
     case 'youtube': return <YouTubeTab notice={sub} />;
     case 'instagram': return <InstagramTab />;
+    case 'tiktok': return <TikTokTab notice={sub} />;
     case 'videos': return <VideosTab sub={sub} onSub={s => go('videos', s)} />;
     case 'messages': return <MessagesTab />;
     case 'outreach': return <OutreachTab sub={sub} onSub={s => go('outreach', s)} />;

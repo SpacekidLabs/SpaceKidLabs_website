@@ -11,7 +11,7 @@ import { Page } from '../components/ui/Page';
  * the stored copy of contact messages is worker/messages.ts (KEEP_DAYS).
  */
 
-const LAST_UPDATED = '28 November 2026';
+const LAST_UPDATED = '5 December 2026';
 
 function Section({ title, children }: { title: string; children: ReactNode }) {
   return (
@@ -100,6 +100,14 @@ export function PrivacyPage() {
             <p>
               The /dev page is a dashboard for the site's owner. Logging in to it sets one cookie, used only to keep the
               owner logged in. Visitors never get it.
+            </p>
+            <p>
+              The dashboard connects to my own SPACEKID LABS accounts on YouTube, Instagram and TikTok, and to nobody else's.
+              It reads those accounts' numbers and comments (comments are written by the people who left them, and are
+              only read, answered or saved as a private note), and sends my own videos to them: to TikTok only as drafts,
+              which are finished and posted in the TikTok app. The sign-in tokens for these accounts are kept encrypted in
+              the site's private database and are used for nothing else. TikTok gives the dashboard only the account's
+              name and picture and the right to upload videos to it.
             </p>
           </Section>
 

@@ -78,6 +78,11 @@ export const STATIC_PAGES: Array<{ path: string; title?: string; description: st
     description: 'What spacekidlabs.com collects and what it doesn\'t: no cookies, no ads, no trackers, nothing sold or shared.',
   },
   {
+    path: '/terms',
+    title: 'Terms',
+    description: 'The terms for using spacekidlabs.com and its free plugins, apps, tools and samples.',
+  },
+  {
     path: '/tools/waveset-quantizer',
     title: 'Waveset Quantizer',
     description:

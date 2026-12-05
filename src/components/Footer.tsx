@@ -76,6 +76,7 @@ export function Footer() {
           {/* Plain <a>: the feed is a file, not a page in the app */}
           <a href="/rss.xml" className="hover:text-zinc-300 transition-colors">RSS</a>
           <Link to="/privacy" className="hover:text-zinc-300 transition-colors">PRIVACY</Link>
+          <Link to="/terms" className="hover:text-zinc-300 transition-colors">TERMS</Link>
           <Link to="/dev" className="hover:text-zinc-300 transition-colors">DEV</Link>
         </div>
       </div>
