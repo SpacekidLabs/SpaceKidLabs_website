@@ -119,6 +119,9 @@ export async function momentum(env: GoogleEnv, graphql: GraphQL | null, owner: s
   let staleCount = 0;
 
   // The inbox, videos and promo (D1, YouTube, Instagram) and GitHub are asked at the same time.
+  /** How long each part took, in ms: for finding what is slow (the Launchpad ignores it). */
+  const ms: Record<string, number> = {};
+  const timed = <T,>(name: string, p: Promise<T>) => { const t0 = Date.now(); return p.finally(() => { ms[name] = Date.now() - t0; }); };
   const local = async () => {
     try {
       const db = ideasDb(env);
@@ -148,10 +151,10 @@ export async function momentum(env: GoogleEnv, graphql: GraphQL | null, owner: s
     try {
       const day = (t: number) => new Date(t).toISOString().slice(0, 10);
       const [s, o, st, closed] = await Promise.all([
-        graphql<Pick<Data, 'site'>>(SITE_QUERY, { owner, site, since: new Date(since).toISOString() }),
-        graphql<Pick<Data, 'owner'>>(RELEASES_QUERY, { owner }),
-        graphql<Pick<Data, 'stale'>>(STALE_QUERY, { staleQ: `user:${owner} is:issue is:open archived:false${notHidden(owner)} updated:<${day(now - STALE_DAYS * 86_400_000)} sort:updated-asc` }),
-        closedIssues(env, graphql, owner, since, now),
+        timed('site', graphql<Pick<Data, 'site'>>(SITE_QUERY, { owner, site, since: new Date(since).toISOString() })),
+        timed('releases', graphql<Pick<Data, 'owner'>>(RELEASES_QUERY, { owner })),
+        timed('stale', graphql<Pick<Data, 'stale'>>(STALE_QUERY, { staleQ: `user:${owner} is:issue is:open archived:false${notHidden(owner)} updated:<${day(now - STALE_DAYS * 86_400_000)} sort:updated-asc` })),
+        timed('closed', closedIssues(env, graphql, owner, since, now)),
       ]);
       const d = { ...s, ...o, ...st };
       const c = d.site?.object;
@@ -180,7 +183,8 @@ export async function momentum(env: GoogleEnv, graphql: GraphQL | null, owner: s
     }
   };
 
-  await Promise.all([local(), github()]);
+  await Promise.all([timed('local', local()), timed('github', github())]);
+  const tail = Date.now();
 
   events.sort((a, b) => a.t - b.t);
   const [promo, messages, queuedSamples] = await Promise.all([
@@ -189,7 +193,8 @@ export async function momentum(env: GoogleEnv, graphql: GraphQL | null, owner: s
     // The releases table appears with the Drive feature; nothing queued is the right answer before that.
     listReleases(env).then(r => r.reduce((n, x) => n + x.files.length, 0)).catch(() => 0),
   ]);
-  return { events, stale, staleCount, staleDays: STALE_DAYS, promo, messages, queuedSamples, errors };
+  ms.tail = Date.now() - tail;
+  return { events, stale, staleCount, staleDays: STALE_DAYS, promo, messages, queuedSamples, errors, ms };
 }
 
 /** YYYY-MM-DD of a time in a time zone (an IANA name like "Europe/Paris"); UTC if the name is unknown. */
