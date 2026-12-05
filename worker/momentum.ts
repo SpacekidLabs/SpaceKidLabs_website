@@ -69,6 +69,30 @@ async function closedIssues(env: GoogleEnv, graphql: GraphQL, owner: string, sin
   return items;
 }
 
+type Repo = NonNullable<Data['owner']>['repositories']['nodes'][number];
+/**
+ * Releases of every repository took 2 seconds to ask for. A new release pushes a tag, so it's in one of the repositories
+ * pushed last: those are asked for each time, the rest kept in D1 and read in full every few hours.
+ */
+const RELEASES_KEY = 'momentum_releases';
+const RELEASES_FULL_EVERY = 6 * 3_600_000;
+const RECENT_REPOS = 10;
+
+async function releases(env: GoogleEnv, graphql: GraphQL, owner: string, now: number): Promise<Pick<Data, 'owner'>> {
+  const d = ideasDb(env);
+  await dbReady();
+  let kept: { full: number; repos: Repo[] } | null = null;
+  try { kept = JSON.parse((await getSetting(d, RELEASES_KEY)) ?? 'null'); } catch { kept = null; }
+  const full = !kept || now - kept.full > RELEASES_FULL_EVERY;
+  const r = await graphql<Pick<Data, 'owner'>>(RELEASES_QUERY, { owner, first: full ? 100 : RECENT_REPOS });
+  const asked = r.owner?.repositories.nodes ?? [];
+  const byName = new Map((full ? [] : kept!.repos).map(x => [x.name, x]));
+  for (const x of asked) byName.set(x.name, x);
+  const repos = [...byName.values()];
+  await setSetting(d, RELEASES_KEY, JSON.stringify({ full: full ? now : kept!.full, repos }));
+  return { owner: { repositories: { nodes: repos } } };
+}
+
 // Asked for at the same time rather than as one big query, which took 6 seconds.
 const SITE_QUERY = `query ($owner: String!, $site: String!, $since: GitTimestamp!) {
   site: repository(owner: $owner, name: $site) {
@@ -81,9 +105,9 @@ const SITE_QUERY = `query ($owner: String!, $site: String!, $since: GitTimestamp
     }
   }
 }`;
-const RELEASES_QUERY = `query ($owner: String!) {
+const RELEASES_QUERY = `query ($owner: String!, $first: Int!) {
   owner: repositoryOwner(login: $owner) {
-    repositories(first: 100, orderBy: { field: PUSHED_AT, direction: DESC }) {
+    repositories(first: $first, orderBy: { field: PUSHED_AT, direction: DESC }) {
       nodes { name releases(first: 20, orderBy: { field: CREATED_AT, direction: DESC }) { nodes { name tagName publishedAt url isDraft } } }
     }
   }
@@ -152,7 +176,7 @@ export async function momentum(env: GoogleEnv, graphql: GraphQL | null, owner: s
       const day = (t: number) => new Date(t).toISOString().slice(0, 10);
       const [s, o, st, closed] = await Promise.all([
         timed('site', graphql<Pick<Data, 'site'>>(SITE_QUERY, { owner, site, since: new Date(since).toISOString() })),
-        timed('releases', graphql<Pick<Data, 'owner'>>(RELEASES_QUERY, { owner })),
+        timed('releases', releases(env, graphql, owner, now)),
         timed('stale', graphql<Pick<Data, 'stale'>>(STALE_QUERY, { staleQ: `user:${owner} is:issue is:open archived:false${notHidden(owner)} updated:<${day(now - STALE_DAYS * 86_400_000)} sort:updated-asc` })),
         timed('closed', closedIssues(env, graphql, owner, since, now)),
       ]);
