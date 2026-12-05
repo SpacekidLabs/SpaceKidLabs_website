@@ -6,7 +6,7 @@
  * GitHub parts come from one GraphQL query with the projects token; ideas from the D1 inbox (worker/ideas.ts).
  * The browser buckets events into days in its own time zone, so streaks follow your local midnight.
  */
-import type { GoogleEnv } from './google';
+import { getSetting, setSetting, type GoogleEnv } from './google';
 import { dbReady, ideasDb } from './ideas';
 import { promoEvents, promoQueue } from './ship';
 import { messageCounts } from './messages';
@@ -39,6 +39,35 @@ const CLOSED_FIELDS = `pageInfo { hasNextPage endCursor }
     nodes { ... on Issue { title number url closedAt repository { name } } }`;
 /** GitHub search gives 100 per page and 1000 in all. */
 const CLOSED_QUERY = `query ($closedQ: String!, $after: String) { closed: search(query: $closedQ, type: ISSUE, first: 100, after: $after) { ${CLOSED_FIELDS} } }`;
+
+type ClosedIssue = Closed['nodes'][number];
+/** Closed issues kept in D1: the whole year is read again once a day, otherwise only what closed since the last look. */
+const CLOSED_KEY = 'momentum_closed';
+const FULL_EVERY = 86_400_000;
+/** Overlap with the last look, so an issue closed while it was asking isn't missed. */
+const OVERLAP = 10 * 60_000;
+
+async function closedIssues(env: GoogleEnv, graphql: GraphQL, owner: string, since: number, now: number): Promise<ClosedIssue[]> {
+  const d = ideasDb(env);
+  await dbReady();
+  let kept: { at: number; full: number; items: ClosedIssue[] } | null = null;
+  try { kept = JSON.parse((await getSetting(d, CLOSED_KEY)) ?? 'null'); } catch { kept = null; }
+  const full = !kept || now - kept.full > FULL_EVERY;
+  // GitHub search takes a full time here, so the small read only gets the last few minutes' closes.
+  const from = full ? new Date(since).toISOString().slice(0, 10) : new Date(kept!.at - OVERLAP).toISOString().replace(/\.\d+Z$/, 'Z');
+  const closedQ = `user:${owner} is:issue archived:false${notHidden(owner)} is:closed reason:completed closed:>=${from} sort:updated-desc`;
+  const found = new Map<string | undefined, ClosedIssue>(full ? [] : kept!.items.map(i => [i.url, i]));
+  let after: string | null = null;
+  for (let n = 1; n <= 10; n++) {
+    const page: Closed = (await graphql<{ closed: Closed }>(CLOSED_QUERY, { closedQ, after })).closed;
+    for (const i of page.nodes) found.set(i.url, i);
+    if (!page.pageInfo.hasNextPage) break;
+    after = page.pageInfo.endCursor;
+  }
+  const items = [...found.values()].filter(i => i.closedAt && Date.parse(i.closedAt) >= since);
+  await setSetting(d, CLOSED_KEY, JSON.stringify({ at: now, full: full ? now : kept!.full, items }));
+  return items;
+}
 
 // Asked for at the same time rather than as one big query, which took 6 seconds.
 const SITE_QUERY = `query ($owner: String!, $site: String!, $since: GitTimestamp!) {
@@ -89,44 +118,40 @@ export async function momentum(env: GoogleEnv, graphql: GraphQL | null, owner: s
   let stale: StaleIssue[] = [];
   let staleCount = 0;
 
-  try {
-    const db = ideasDb(env);
-    await dbReady();
-    const rows = (await db.prepare('SELECT created, text FROM ideas WHERE created >= ? ORDER BY created').bind(since).all<{ created: number; text: string }>()).results;
-    for (const r of rows) events.push({ t: r.created, kind: 'idea', label: r.text.split('\n')[0].slice(0, 80) || 'Idea with files' });
-    const videos = await knownVideos(env);
-    videoRefs = await publicRefs(env, videos);
-    for (const v of videos) {
-      const t = Date.parse(v.published);
-      if (v.privacy === 'public' && t >= since) events.push({ t, kind: 'video', label: v.title.slice(0, 80), url: v.url });
+  // The inbox, videos and promo (D1, YouTube, Instagram) and GitHub are asked at the same time.
+  const local = async () => {
+    try {
+      const db = ideasDb(env);
+      await dbReady();
+      const rows = (await db.prepare('SELECT created, text FROM ideas WHERE created >= ? ORDER BY created').bind(since).all<{ created: number; text: string }>()).results;
+      for (const r of rows) events.push({ t: r.created, kind: 'idea', label: r.text.split('\n')[0].slice(0, 80) || 'Idea with files' });
+      const [videos, posts] = await Promise.all([knownVideos(env), knownPosts(env)]);
+      videoRefs = await publicRefs(env, videos);
+      for (const v of videos) {
+        const t = Date.parse(v.published);
+        if (v.privacy === 'public' && t >= since) events.push({ t, kind: 'video', label: v.title.slice(0, 80), url: v.url });
+      }
+      // A post linked to a ship counts once, as that ship's Instagram promo.
+      postRefs = await igRefs(env, posts);
+      for (const [, t] of postRefs) if (t >= since) events.push({ t, kind: 'promo', label: 'Instagram post' });
+      events.push(...(await promoEvents(env, since, videoRefs, postRefs)));
+    } catch (err) {
+      errors.push(`Ideas: ${err instanceof Error ? err.message : String(err)}`);
     }
-    // A post linked to a ship counts once, as that ship's Instagram promo.
-    postRefs = await igRefs(env, await knownPosts(env));
-    for (const [, t] of postRefs) if (t >= since) events.push({ t, kind: 'promo', label: 'Instagram post' });
-    events.push(...(await promoEvents(env, since, videoRefs, postRefs)));
-  } catch (err) {
-    errors.push(`Ideas: ${err instanceof Error ? err.message : String(err)}`);
-  }
+  };
 
-  if (graphql) {
+  const github = async () => {
+    if (!graphql) {
+      errors.push('GitHub: no token set, so only ideas count here (see docs/HOSTING.md).');
+      return;
+    }
     try {
       const day = (t: number) => new Date(t).toISOString().slice(0, 10);
-      const closedQ = `user:${owner} is:issue archived:false${notHidden(owner)} is:closed reason:completed closed:>=${day(since)} sort:updated-desc`;
-      const closed = new Map<string | undefined, Closed['nodes'][number]>();
-      const readClosed = async () => {
-        let after: string | null = null;
-        for (let n = 1; n <= 10; n++) {
-          const page: Closed = (await graphql<{ closed: Closed }>(CLOSED_QUERY, { closedQ, after })).closed;
-          for (const i of page.nodes) closed.set(i.url, i);
-          if (!page.pageInfo.hasNextPage) break;
-          after = page.pageInfo.endCursor;
-        }
-      };
-      const [s, o, st] = await Promise.all([
+      const [s, o, st, closed] = await Promise.all([
         graphql<Pick<Data, 'site'>>(SITE_QUERY, { owner, site, since: new Date(since).toISOString() }),
         graphql<Pick<Data, 'owner'>>(RELEASES_QUERY, { owner }),
         graphql<Pick<Data, 'stale'>>(STALE_QUERY, { staleQ: `user:${owner} is:issue is:open archived:false${notHidden(owner)} updated:<${day(now - STALE_DAYS * 86_400_000)} sort:updated-asc` }),
-        readClosed(),
+        closedIssues(env, graphql, owner, since, now),
       ]);
       const d = { ...s, ...o, ...st };
       const c = d.site?.object;
@@ -142,7 +167,7 @@ export async function momentum(env: GoogleEnv, graphql: GraphQL | null, owner: s
           events.push({ t: Date.parse(r.publishedAt), kind: 'release', label: `${repo.name} ${r.name || r.tagName}`.slice(0, 80), url: r.url });
         }
       }
-      for (const i of closed.values()) {
+      for (const i of closed) {
         if (!i.closedAt || !i.repository) continue;
         events.push({ t: Date.parse(i.closedAt), kind: 'issue', label: `${i.repository.name}#${i.number} ${i.title}`.slice(0, 80), url: i.url });
       }
@@ -153,29 +178,17 @@ export async function momentum(env: GoogleEnv, graphql: GraphQL | null, owner: s
     } catch (err) {
       errors.push(`GitHub: ${err instanceof Error ? err.message : String(err)}`);
     }
-  } else {
-    errors.push('GitHub: no token set, so only ideas count here (see docs/HOSTING.md).');
-  }
+  };
+
+  await Promise.all([local(), github()]);
 
   events.sort((a, b) => a.t - b.t);
-  let promo: Awaited<ReturnType<typeof promoQueue>> | null = null;
-  try {
-    promo = await promoQueue(env, events, videoRefs, postRefs);
-  } catch (err) {
-    errors.push(`Promo: ${err instanceof Error ? err.message : String(err)}`);
-  }
-  let messages: Awaited<ReturnType<typeof messageCounts>> | null = null;
-  try {
-    messages = await messageCounts(env);
-  } catch (err) {
-    errors.push(`Messages: ${err instanceof Error ? err.message : String(err)}`);
-  }
-  let queuedSamples = 0;
-  try {
-    queuedSamples = (await listReleases(env)).reduce((n, r) => n + r.files.length, 0);
-  } catch {
+  const [promo, messages, queuedSamples] = await Promise.all([
+    promoQueue(env, events, videoRefs, postRefs).catch(err => { errors.push(`Promo: ${err instanceof Error ? err.message : String(err)}`); return null; }),
+    messageCounts(env).catch(err => { errors.push(`Messages: ${err instanceof Error ? err.message : String(err)}`); return null; }),
     // The releases table appears with the Drive feature; nothing queued is the right answer before that.
-  }
+    listReleases(env).then(r => r.reduce((n, x) => n + x.files.length, 0)).catch(() => 0),
+  ]);
   return { events, stale, staleCount, staleDays: STALE_DAYS, promo, messages, queuedSamples, errors };
 }
 
