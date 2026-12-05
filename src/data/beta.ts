@@ -20,6 +20,15 @@ export interface BetaTool {
   checks: BetaCheck[];
 }
 
+/** When a zip was last rebuilt, from /api/beta (worker/beta.ts): tool slug → upload time (ISO) and size in bytes. */
+export type BetaBuilds = Record<string, { built: string; size: number }>;
+
+/** The repository and file name a zip link points at. */
+export function betaZipParts(url: string): { repo: string; file: string } | null {
+  const m = url.match(/^https:\/\/github\.com\/SpacekidLabs\/([^/]+)\/releases\/download\/windows-test\/([^/]+)$/);
+  return m ? { repo: m[1], file: m[2] } : null;
+}
+
 const zip = (repo: string, name: string) => `https://github.com/SpacekidLabs/${repo}/releases/download/windows-test/${name}-windows-x64.zip`;
 
 export const BETA_SHARED: Array<{ group: string; checks: BetaCheck[] }> = [

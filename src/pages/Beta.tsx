@@ -1,12 +1,13 @@
 import { useEffect, useId, useState, type FormEvent } from 'react';
-import { CheckCircle2, Download, Loader2, Send } from 'lucide-react';
+import { CheckCircle2, Download, Loader2, Send, Sparkles } from 'lucide-react';
 import { Layout } from '../components/Layout';
 import { Button, ButtonLink, TextLink } from '../components/ui/Button';
 import { fieldClass, labelClass } from '../components/ui/Field';
 import { CardTitle, Eyebrow, PageTitle, SectionTitle } from '../components/ui/Heading';
 import { Page } from '../components/ui/Page';
 import { CONTACT_FORM_ACTION, contactEmail } from '../data/contact';
-import { BETA_SHARED, BETA_TOOLS, type BetaCheck } from '../data/beta';
+import { BETA_SHARED, BETA_TOOLS, type BetaBuilds, type BetaCheck } from '../data/beta';
+import type { ToolReleases } from '../data/toolReleases';
 import { usePageTitle } from '../lib/usePageTitle';
 
 /**
@@ -18,6 +19,8 @@ import { usePageTitle } from '../lib/usePageTitle';
 
 const TESTER_KEY = 'skl-beta-tester-v1';
 const TICKS_KEY = 'skl-beta-ticks-v1';
+/** Tool slug → the build time (from /api/beta) of the zip this browser last downloaded from the page. */
+const GOT_KEY = 'skl-beta-downloaded-v1';
 
 interface Tester {
   name: string;
@@ -158,6 +161,26 @@ function SendError() {
   );
 }
 
+/**
+ * When each zip was last rebuilt (/api/beta) and each tool's latest release (/api/releases), asked for once per visit.
+ * Both follow GitHub within minutes, so a push or a release shows here without touching the site.
+ */
+function useBuilds() {
+  const [builds, setBuilds] = useState<BetaBuilds>({});
+  const [releases, setReleases] = useState<ToolReleases>({});
+  useEffect(() => {
+    let current = true;
+    // no-cache: Cloudflare stretches the browser's copy to hours; the Worker keeps its own 5-minute copy.
+    const get = <T,>(url: string) => fetch(url, { cache: 'no-cache' }).then(r => (r.ok ? (r.json() as Promise<T>) : null)).catch(() => null);
+    get<BetaBuilds>('/api/beta').then(b => { if (current && b) setBuilds(b); });
+    get<ToolReleases>('/api/releases').then(r => { if (current && r) setReleases(r); });
+    return () => { current = false; };
+  }, []);
+  return { builds, releases };
+}
+
+const day = (iso: string) => new Date(iso).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
+
 function Tested({ tester, onForget }: { tester: Tester; onForget: () => void }) {
   const [ticks, setTicks] = useState<Record<string, boolean>>(() => read<Record<string, boolean>>(TICKS_KEY) ?? {});
   const toggle = (checkId: string) =>
@@ -168,6 +191,19 @@ function Tested({ tester, onForget }: { tester: Tester; onForget: () => void }) 
     });
   const total = BETA_SHARED.reduce((n, g) => n + g.checks.length, 0) + BETA_TOOLS.reduce((n, t) => n + t.checks.length, 0);
   const done = Object.values(ticks).filter(Boolean).length;
+  const { builds, releases } = useBuilds();
+  const [got, setGot] = useState<Record<string, string>>(() => read<Record<string, string>>(GOT_KEY) ?? {});
+  const downloaded = (slug: string) => {
+    const built = builds[slug]?.built;
+    if (!built) return;
+    setGot(prev => {
+      const next = { ...prev, [slug]: built };
+      write(GOT_KEY, next);
+      return next;
+    });
+  };
+  const isNew = (slug: string) => !!got[slug] && !!builds[slug] && builds[slug].built > got[slug];
+  const newCount = BETA_TOOLS.filter(t => isNew(t.slug)).length;
 
   return (
     <>
@@ -180,18 +216,42 @@ function Tested({ tester, onForget }: { tester: Tester; onForget: () => void }) 
         <SectionTitle className="mb-3">Downloads</SectionTitle>
         <p className="font-sans font-light text-zinc-400 leading-relaxed mb-6">
           Pick the ones you'd actually use. Each zip has an INSTALL.txt. The builds aren't code-signed, so if Windows blocks a zip,
-          right-click it, choose Properties, tick Unblock and press OK before unzipping. Builds update as I fix things, so
-          download again when I tell you there's a new one.
+          right-click it, choose Properties, tick Unblock and press OK before unzipping. Builds update as I fix things: a
+          tool you downloaded here gets a <span className="text-brand-orange">New build</span> mark when there's a newer one.
         </p>
+        {newCount > 0 && (
+          <p role="status" className="mb-6 border border-brand-orange/40 bg-brand-orange/5 px-4 py-3 rounded-sm font-sans text-sm text-zinc-200">
+            {newCount === 1 ? 'A tool you downloaded has a new build.' : `${newCount} tools you downloaded have new builds.`} Download it again and
+            replace the old plugin (or app) with the new one.
+          </p>
+        )}
         <ul className="grid gap-3 sm:grid-cols-2">
           {BETA_TOOLS.map(t => (
             <li key={t.slug} className="border border-zinc-800 bg-zinc-950 p-5 rounded-sm flex flex-col gap-4">
               <div>
-                <CardTitle as="h3">{t.title}</CardTitle>
+                <div className="flex items-start justify-between gap-2">
+                  <CardTitle as="h3">{t.title}</CardTitle>
+                  {isNew(t.slug) && (
+                    <span className="shrink-0 inline-flex items-center gap-1 border border-brand-orange/60 text-brand-orange px-2 py-0.5 rounded-sm font-mono text-[11px] uppercase tracking-widest">
+                      <Sparkles className="w-3 h-3" aria-hidden /> New build
+                    </span>
+                  )}
+                </div>
                 <p className="font-mono text-xs text-zinc-500 mt-1">{t.kind}</p>
+                {(builds[t.slug] || releases[t.slug]) && (
+                  <p className="font-mono text-xs text-zinc-400 mt-2">
+                    {builds[t.slug] && <>Built {day(builds[t.slug].built)}</>}
+                    {builds[t.slug] && releases[t.slug] && ' · '}
+                    {releases[t.slug] && (
+                      <a href={releases[t.slug].pageUrl} target="_blank" rel="noreferrer" className="underline underline-offset-2 hover:text-brand-orange">
+                        {releases[t.slug].version}: what's new
+                      </a>
+                    )}
+                  </p>
+                )}
               </div>
               <div className="mt-auto flex flex-wrap items-center gap-x-4 gap-y-2">
-                <ButtonLink href={t.zip} size="sm">Download zip <Download className="w-4 h-4" aria-hidden /></ButtonLink>
+                <ButtonLink href={t.zip} size="sm" onClick={() => downloaded(t.slug)}>Download zip <Download className="w-4 h-4" aria-hidden /></ButtonLink>
                 {t.page && <TextLink to={t.page} className="font-mono text-xs">What it is</TextLink>}
               </div>
             </li>
@@ -231,7 +291,7 @@ function Tested({ tester, onForget }: { tester: Tester; onForget: () => void }) 
         </div>
       </section>
 
-      <Report tester={tester} ticks={ticks} />
+      <Report tester={tester} ticks={ticks} got={got} />
     </>
   );
 }
@@ -266,7 +326,7 @@ function tickedLines(ticks: Record<string, boolean>) {
   return lines;
 }
 
-function Report({ tester, ticks }: { tester: Tester; ticks: Record<string, boolean> }) {
+function Report({ tester, ticks, got }: { tester: Tester; ticks: Record<string, boolean>; got: Record<string, string> }) {
   const id = useId();
   const [status, setStatus] = useState<'idle' | 'sending' | 'sent' | 'error'>('idle');
 
@@ -278,6 +338,7 @@ function Report({ tester, ticks }: { tester: Tester; ticks: Record<string, boole
     const message = [
       `Tool: ${get('tool')}`,
       `Format: ${get('format')}`,
+      ...BETA_TOOLS.filter(t => t.title === get('tool') && got[t.slug]).map(t => `Build: downloaded from /beta, built ${got[t.slug]}`),
       ...systemLines(tester),
       '',
       get('notes'),
