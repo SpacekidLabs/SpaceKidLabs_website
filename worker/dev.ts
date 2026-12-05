@@ -33,11 +33,11 @@ import {
 } from './drive';
 import {
   callback as youtubeCallback, commentToSave, connectUrl as youtubeConnect, disconnect as youtubeDisconnect, embeddable, linkVideo, listComments,
-  markCommentSaved, overview, publishVideo, quoteComment, setThumbnail, startUpload as startVideo, updateVideo, uploadStatus, videoStats, youtubeStatus,
+  markCommentSaved, overview, publishVideo, quoteComment, replyToComment, setThumbnail, startUpload as startVideo, updateVideo, uploadStatus, videoStats, youtubeStatus,
 } from './youtube';
 import {
   commentToSave as igCommentToSave, InstagramError, linkPost, listComments as igComments, markCommentSaved as igMarkSaved, overview as igOverview,
-  checkStatus as instagramStatus, postStats, quoteComment as igQuote, type InstagramEnv,
+  checkStatus as instagramStatus, postStats, quoteComment as igQuote, replyToComment as igReply, type InstagramEnv,
 } from './instagram';
 import { createDraft, dropDraft, fileState, getDraft, listDrafts as igDrafts, publishDraft, unschedule, updateDraft } from './igdrafts';
 import { deleteMessage, listMessages, markMessage, MessageError } from './messages';
@@ -1035,6 +1035,7 @@ export async function handleDev(request: Request, rawEnv: DevEnv, pathname: stri
         if (action === 'youtube-update') return json(200, await updateVideo(env, input));
         if (action === 'youtube-publish') return json(200, await publishVideo(env, input));
         if (action === 'youtube-link') return json(200, await linkVideo(env, input));
+        if (action === 'youtube-reply') return json(200, await replyToComment(env, input));
       }
       // The rest needs GitHub.
       if (!env.GITHUB_TOKEN || !env.GITHUB_REPO) return json(503, { error: 'GITHUB_TOKEN or GITHUB_REPO is not set (see docs/HOSTING.md)' });
@@ -1109,6 +1110,7 @@ export async function handleDev(request: Request, rawEnv: DevEnv, pathname: stri
       if (method === 'POST') {
         const input = (await request.json().catch(() => ({}))) as Record<string, unknown>;
         if (action === 'instagram-link') return json(200, await linkPost(env, input));
+        if (action === 'instagram-reply') return json(200, await igReply(env, input));
         if (action === 'instagram-draft') {
           const { how: _h, ...made } = await createDraft(env, input, siteOrigin(env, url));
           return json(200, made);

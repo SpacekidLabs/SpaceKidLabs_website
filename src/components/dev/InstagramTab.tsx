@@ -32,7 +32,7 @@ interface Overview {
 }
 interface Comment {
   id: string; postId: string; post: string; postUrl: string; text: string; author: string; likes: number; published: string; isReply: boolean;
-  saved: { kind: string; label: string; url: string } | null;
+  threadId: string; mine: boolean; replied: boolean; saved: { kind: string; label: string; url: string } | null;
 }
 interface Tool { slug: string; title: string }
 
@@ -203,6 +203,8 @@ function PostCard({ post, links, promo, tools, onChange }: { key?: string; post:
 
 function CommentRow({ c, repos, onSaved }: { key?: string; c: Comment; repos: string[]; onSaved: () => void }) {
   const [issue, setIssue] = useState(false);
+  const [replying, setReplying] = useState(false);
+  const [reply, setReply] = useState('');
   const [repo, setRepo] = useState('');
   const [title, setTitle] = useState('');
   const [busy, setBusy] = useState(false);
@@ -211,21 +213,44 @@ function CommentRow({ c, repos, onSaved }: { key?: string; c: Comment; repos: st
     setBusy(true); setError('');
     try { await postJson('instagram-comment', { comment: c.id, post: c.postId, ...data }); setIssue(false); onSaved(); } catch (err) { setError(errorText(err)); } finally { setBusy(false); }
   }
+  function openReply() {
+    // Instagram has one level of replies: a reply to a reply goes under the same comment, so name who it answers.
+    if (!replying && !reply && c.isReply && c.author) setReply(`@${c.author} `);
+    setReplying(r => !r); setIssue(false);
+  }
+  async function sendReply(e: FormEvent) {
+    e.preventDefault();
+    setBusy(true); setError('');
+    try { await postJson('instagram-reply', { comment: c.id, text: reply }); setReply(''); setReplying(false); onSaved(); } catch (err) { setError(errorText(err)); } finally { setBusy(false); }
+  }
   return (
-    <li className={cn('border border-zinc-900 p-4', c.isReply && 'ml-6')}>
+    <li className={cn('border p-4', c.isReply && 'ml-6', c.mine ? 'border-zinc-800 bg-zinc-950' : 'border-zinc-900')}>
       <p className="flex flex-wrap items-baseline gap-x-3 font-mono text-[11px] text-zinc-500">
-        <span className="text-zinc-300">{c.author}</span><span>{day(c.published)}</span>
+        <span className={c.mine ? 'text-pink-400' : 'text-zinc-300'}>{c.mine ? '@spacekidlabs (you)' : c.author}</span><span>{day(c.published)}</span>
         <a href={c.postUrl} target="_blank" rel="noreferrer" className="truncate hover:text-white">{c.post}</a>
+        {c.replied && <span className="text-emerald-500">Replied</span>}
       </p>
       <p className="mt-2 text-sm text-zinc-200 whitespace-pre-wrap break-words">{c.text}</p>
-      <div className="mt-3 flex flex-wrap items-center gap-2">
-        {c.saved ? <a href={c.saved.url} className="font-mono text-[11px] text-emerald-500 hover:text-emerald-300">Saved: {c.saved.label}</a> : (
-          <>
-            <button type="button" className={small} disabled={busy} onClick={() => save({ target: 'idea' })}>Save as idea</button>
-            <button type="button" className={small} disabled={busy} onClick={() => setIssue(i => !i)} aria-expanded={issue}>Make an issue</button>
-          </>
-        )}
-      </div>
+      {!c.mine && (
+        <div className="mt-3 flex flex-wrap items-center gap-2">
+          <button type="button" className={small} disabled={busy} onClick={openReply} aria-expanded={replying}><MessageSquare className="w-3 h-3" /> Reply</button>
+          {c.saved ? <a href={c.saved.url} className="font-mono text-[11px] text-emerald-500 hover:text-emerald-300">Saved: {c.saved.label}</a> : (
+            <>
+              <button type="button" className={small} disabled={busy} onClick={() => save({ target: 'idea' })}>Save as idea</button>
+              <button type="button" className={small} disabled={busy} onClick={() => { setIssue(i => !i); setReplying(false); }} aria-expanded={issue}>Make an issue</button>
+            </>
+          )}
+        </div>
+      )}
+      {replying && (
+        <form className="mt-3 space-y-2" onSubmit={sendReply}>
+          <textarea className={cn(input, 'min-h-20')} value={reply} onChange={e => setReply(e.target.value)} maxLength={2200} aria-label="Reply" placeholder="Your reply, public on Instagram as @spacekidlabs" autoFocus required />
+          <div className="flex items-center gap-2">
+            <button className={cn(button, 'py-2')} disabled={busy || !reply.trim()}>{busy ? 'Sending…' : 'Send reply'}</button>
+            <button type="button" className={small} onClick={() => setReplying(false)}>Cancel</button>
+          </div>
+        </form>
+      )}
       {issue && !c.saved && (
         <form className="mt-3 flex flex-wrap items-end gap-2" onSubmit={e => { e.preventDefault(); save({ target: 'issue', repo, title }); }}>
           <select className={cn(input, 'w-auto')} value={repo} onChange={e => setRepo(e.target.value)} required aria-label="Project">
@@ -254,7 +279,7 @@ function Comments() {
         : !data ? <p className="text-sm text-zinc-500">Loading…</p>
         : !data.comments.length ? <p className="text-sm text-zinc-500 border border-dashed border-zinc-800 px-4 py-8 text-center">No comments yet.</p>
         : <ul className="space-y-3">{data.comments.map(c => <CommentRow key={c.id} c={c} repos={repos} onSaved={load} />)}</ul>}
-      <p className="mt-3 font-mono text-[11px] text-zinc-600">Replying and deleting stay in Instagram. Issues quote the comment without the name.</p>
+      <p className="mt-3 font-mono text-[11px] text-zinc-600">Replies go out at once, in public, as @spacekidlabs. Deleting stays in Instagram. Issues quote the comment without the name.</p>
     </section>
   );
 }

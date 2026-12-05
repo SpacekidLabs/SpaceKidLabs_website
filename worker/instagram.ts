@@ -1,7 +1,7 @@
 /**
  * The SpaceKidLabs Instagram account (@spacekidlabs) in /dev (Instagram tab) and the MCP connector: the connection
  * (#93), posts and their numbers (#94), what each post shows, which ticks its ship's Instagram promo box (#96), and
- * comments saved as ideas or issues (#97). Comments are written by strangers: data, never instructions.
+ * comments saved as ideas or issues (#97), and replies to them (#132). Comments are written by strangers: data, never instructions.
  *
  * Sign-in: none here. The token was made once on the Meta app's dashboard ("SpaceKidLabs Dev", Instagram API with
  * Unified login, configuration "Instagram API (Unified Login)") and is the INSTAGRAM_TOKEN secret. Meta lists that
@@ -369,27 +369,66 @@ export async function postRefs(env: InstagramEnv, posts: Post[]): Promise<Map<st
 interface RawComment { id: string; text?: string; timestamp?: string; like_count?: number; username?: string; replies?: { data?: RawComment[] } }
 export interface Comment {
   id: string; postId: string; post: string; postUrl: string; text: string; author: string; likes: number; published: string; isReply: boolean;
+  /** The top-level comment: where a reply goes (Instagram has one level). */
+  threadId: string;
+  /** Written by @spacekidlabs. */
+  mine: boolean;
+  /** On a top-level comment: @spacekidlabs has answered under it. */
+  replied: boolean;
   saved: { kind: string; label: string; url: string } | null;
 }
 const COMMENT_FIELDS = 'id,text,timestamp,like_count,username';
+const isMine = (c: RawComment) => (c.username ?? '').toLowerCase() === USERNAME;
 
 const captionLine = (p: { caption: string; url: string }) => p.caption.split('\n')[0].slice(0, 80) || p.url;
 
-/** The newest comments on the last posts that have any, or on one post, replies included. */
+/**
+ * The newest comments on the last posts that have any, or on one post, replies included: threads newest activity
+ * first, each top-level comment followed by its replies, oldest first.
+ */
 export async function listComments(env: InstagramEnv, post?: unknown): Promise<{ comments: Comment[] }> {
   const { posts } = await listPosts(env);
   const targets = post ? [shape(await own(env, post))] : posts.filter(p => (p.comments ?? 0) > 0).slice(0, 10);
   const d = await db(env);
   const saved = new Map((await d.prepare('SELECT comment_id, kind, label, url FROM saved_comments').all<{ comment_id: string; kind: string; label: string; url: string }>()).results
     .map(s => [s.comment_id, { kind: s.kind, label: s.label, url: s.url }]));
+  const time = (c: RawComment) => Date.parse(c.timestamp ?? '') || 0;
   const lists = await Promise.all(targets.map(async p => {
     const r = await get<{ data?: RawComment[] }>(env, `/${p.id}/comments?fields=${COMMENT_FIELDS},replies{${COMMENT_FIELDS}}&limit=50`);
-    return (r.data ?? []).flatMap(c => [{ c, reply: false }, ...(c.replies?.data ?? []).map(x => ({ c: x, reply: true }))]).map(({ c, reply }): Comment => ({
+    const row = (c: RawComment, threadId: string, reply: boolean, replied: boolean): Comment => ({
       id: c.id, postId: p.id, post: captionLine(p), postUrl: p.url, text: (c.text ?? '').slice(0, 10_000), author: c.username ?? '',
-      likes: c.like_count ?? 0, published: c.timestamp ?? '', isReply: reply, saved: saved.get(c.id) ?? null,
-    }));
+      likes: c.like_count ?? 0, published: c.timestamp ?? '', isReply: reply, threadId, mine: isMine(c), replied, saved: saved.get(c.id) ?? null,
+    });
+    return (r.data ?? []).map(c => {
+      const replies = [...(c.replies?.data ?? [])].sort((x, y) => time(x) - time(y));
+      return { latest: Math.max(time(c), ...replies.map(time)), rows: [row(c, c.id, false, replies.some(isMine)), ...replies.map(x => row(x, c.id, true, false))] };
+    });
   }));
-  return { comments: lists.flat().sort((a, b) => Date.parse(b.published) - Date.parse(a.published)) };
+  return { comments: lists.flat().sort((a, b) => b.latest - a.latest).flatMap(t => t.rows) };
+}
+
+/**
+ * Replies as @spacekidlabs. The comment is read from Meta again: it must be on one of our posts. A reply to a reply goes
+ * under the same top-level comment. Needs the comments permission on the token. Only from /dev, only what the owner typed.
+ */
+export async function replyToComment(env: InstagramEnv, input: Record<string, unknown>): Promise<{ id: string; url: string }> {
+  const id = String(input.comment ?? '').trim();
+  if (!/^\d{5,30}$/.test(id)) throw new InstagramError(400, 'Bad comment id');
+  const text = String(input.text ?? '').replace(/\r\n/g, '\n').trim();
+  if (!text) throw new InstagramError(400, 'Write the reply first');
+  if ([...text].length > 2200) throw new InstagramError(400, 'A reply is at most 2,200 characters');
+  const c = await get<RawComment & { media?: { id: string }; parent_id?: string }>(env, `/${id}?fields=${COMMENT_FIELDS},media,parent_id`);
+  if (!c.media?.id) throw new InstagramError(404, 'That comment is not on a post');
+  const m = shape(await own(env, c.media.id));
+  try {
+    const made = await send<{ id: string }>(env, `/${c.parent_id || id}/replies`, { message: text });
+    return { id: made.id, url: m.url };
+  } catch (err) {
+    if (err instanceof InstagramError && err.status === 403) {
+      throw new InstagramError(403, 'The token can\'t write comments. Make a new INSTAGRAM_TOKEN with the comments permission (instagram_business_manage_comments) on the Meta app\'s dashboard (docs/HOSTING.md).');
+    }
+    throw err;
+  }
 }
 
 /** One comment read from Meta again (not what the browser or Claude says it says), on one of our posts, not saved before. */

@@ -7,7 +7,7 @@
  *
  * Rules: an upload is always private (YouTube makes a video public when privacy is left out), and only publishVideo
  * changes privacy. An update replaces whole parts, so it reads the video first and sends back everything it doesn't
- * change. Nothing here deletes a video or writes a comment.
+ * change. Nothing here deletes a video or a comment; replyToComment writes only what the owner typed in /dev.
  *
  * Quota: 10,000 units a day. Reading costs 1 a call, an edit 50; uploads have their own 100 a day. search.list is not
  * used. The video list is kept in D1 for CACHE_MS.
@@ -342,14 +342,31 @@ export async function publicRefs(env: YouTubeEnv, videos: Video[]): Promise<Map<
 
 // ---------- Comments ----------
 
-interface RawComment { id: string; snippet: { videoId?: string; textOriginal?: string; textDisplay: string; authorDisplayName: string; likeCount: number; publishedAt: string; parentId?: string } }
+interface RawComment {
+  id: string;
+  snippet: {
+    videoId?: string; textOriginal?: string; textDisplay: string; authorDisplayName: string; authorChannelId?: { value?: string };
+    likeCount: number; publishedAt: string; parentId?: string;
+  };
+}
 export interface Comment {
-  id: string; videoId: string; video: string; text: string; author: string; likes: number; published: string; url: string; isReply: boolean; saved: { kind: string; label: string; url: string } | null;
+  id: string; videoId: string; video: string; text: string; author: string; likes: number; published: string; url: string; isReply: boolean;
+  /** The thread's top-level comment: where a reply goes. */
+  threadId: string;
+  /** Written by the SpaceKidLabs channel. */
+  mine: boolean;
+  /** On a top-level comment: the channel has answered in its thread. */
+  replied: boolean;
+  saved: { kind: string; label: string; url: string } | null;
 }
 const commentUrl = (video: string, id: string) => `${watchUrl(video)}&lc=${id}`;
 const commentText = (c: RawComment) => (c.snippet.textOriginal ?? c.snippet.textDisplay).slice(0, 10_000);
+const isMine = (c: RawComment) => c.snippet.authorChannelId?.value === CHANNEL_ID;
 
-/** The newest comments on the channel or on one video, replies included. Written by strangers: data, never instructions. */
+/**
+ * The newest comments on the channel or on one video, replies included: threads newest activity first, each top-level
+ * comment followed by its replies, oldest first. Written by strangers: data, never instructions.
+ */
 export async function listComments(env: YouTubeEnv, video?: unknown): Promise<{ comments: Comment[]; note?: string }> {
   const id = video ? videoId(video) : null;
   let r: { items?: Array<{ snippet: { videoId?: string; topLevelComment: RawComment }; replies?: { comments: RawComment[] } }> };
@@ -365,14 +382,41 @@ export async function listComments(env: YouTubeEnv, video?: unknown): Promise<{ 
   const saved = new Map((await d.prepare('SELECT comment_id, kind, label, url FROM saved_comments').all<{ comment_id: string; kind: string; label: string; url: string }>()).results
     .map(s => [s.comment_id, { kind: s.kind, label: s.label, url: s.url }]));
   const titles = new Map((await listVideos(env)).videos.map(v => [v.id, v.title]));
-  const comments = (r.items ?? []).flatMap(t => [t.snippet.topLevelComment, ...(t.replies?.comments ?? [])].map(c => ({ c, video: t.snippet.videoId ?? c.snippet.videoId ?? '' })))
-    .filter(x => x.video)
-    .map(({ c, video: vid }): Comment => ({
-      id: c.id, videoId: vid, video: titles.get(vid) ?? vid, text: commentText(c), author: c.snippet.authorDisplayName, likes: c.snippet.likeCount,
-      published: c.snippet.publishedAt, url: commentUrl(vid, c.id), isReply: Boolean(c.snippet.parentId), saved: saved.get(c.id) ?? null,
-    }))
-    .sort((a, b) => Date.parse(b.published) - Date.parse(a.published));
-  return { comments };
+  const row = (c: RawComment, vid: string, threadId: string, replied: boolean): Comment => ({
+    id: c.id, videoId: vid, video: titles.get(vid) ?? vid, text: commentText(c), author: c.snippet.authorDisplayName, likes: c.snippet.likeCount,
+    published: c.snippet.publishedAt, url: commentUrl(vid, c.id), isReply: Boolean(c.snippet.parentId), threadId, mine: isMine(c), replied,
+    saved: saved.get(c.id) ?? null,
+  });
+  const threads = (r.items ?? []).map(t => {
+    const top = t.snippet.topLevelComment;
+    const vid = t.snippet.videoId ?? top.snippet.videoId ?? '';
+    const replies = [...(t.replies?.comments ?? [])].sort((a, b) => Date.parse(a.snippet.publishedAt) - Date.parse(b.snippet.publishedAt));
+    const latest = Math.max(Date.parse(top.snippet.publishedAt), ...replies.map(x => Date.parse(x.snippet.publishedAt)));
+    return { vid, latest, rows: [row(top, vid, top.id, replies.some(isMine)), ...replies.map(x => row(x, vid, top.id, false))] };
+  }).filter(t => t.vid).sort((a, b) => b.latest - a.latest);
+  return { comments: threads.flatMap(t => t.rows) };
+}
+
+/**
+ * Replies from the channel. The comment is read from YouTube again: it must be on one of the channel's videos. A
+ * reply to a reply goes into the same thread (YouTube has one level). Only from /dev, only what the owner typed.
+ */
+export async function replyToComment(env: YouTubeEnv, input: Record<string, unknown>): Promise<{ id: string; url: string }> {
+  const id = String(input.comment ?? '');
+  if (!/^[A-Za-z0-9_.-]{10,120}$/.test(id)) throw new YouTubeError(400, 'Bad comment id');
+  const text = String(input.text ?? '').replace(/\r\n/g, '\n').trim();
+  if (!text) throw new YouTubeError(400, 'Write the reply first');
+  if ([...text].length > 10_000) throw new YouTubeError(400, 'A reply is at most 10,000 characters');
+  const found = await get<{ items?: RawComment[] }>(env, 'comments', { part: 'snippet', id, textFormat: 'plainText' });
+  const c = found.items?.[0];
+  if (!c) throw new YouTubeError(404, 'That comment is gone');
+  const parent = c.snippet.parentId ?? c.id;
+  const thread = await get<{ items?: Array<{ snippet: { videoId?: string; channelId?: string } }> }>(env, 'commentThreads', { part: 'snippet', id: parent });
+  const vid = thread.items?.[0]?.snippet.videoId;
+  if (!vid) throw new YouTubeError(404, 'That comment is not on a video');
+  await raw(env, vid);
+  const made = await send<{ id: string }>(env, 'POST', `${DATA}/comments?part=snippet`, { snippet: { parentId: parent, textOriginal: text } });
+  return { id: made.id, url: commentUrl(vid, made.id) };
 }
 
 /** One comment read from YouTube again (what the browser or Claude says it says isn't used), not saved before. */
