@@ -213,6 +213,15 @@ const FAKE = 'fake /feɪk/ adjective. Not genuine; made to look like the real th
 
 export const IN_DEVELOPMENT: UpcomingTool[] = [
   {
+    slug: 'raster',
+    title: 'RASTER',
+    subtitle: 'Spectrogram effects',
+    accent: 'indigo',
+    tags: ['VST3', 'CLAP', 'Spectral'],
+    description: 'Image processing for audio.',
+    features: ['Ten image effects on a live spectrogram: blur, edge, shift, rotate, pixel sort and more', 'A painted Mask stamp that loops in time with the song', 'Four slots in a row, 19 factory presets'],
+  },
+  {
     slug: 'pendula',
     title: 'PENDULA',
     subtitle: 'Double pendulum effect',
