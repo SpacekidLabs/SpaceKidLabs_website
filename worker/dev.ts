@@ -37,7 +37,7 @@ import {
 } from './youtube';
 import {
   commentToSave as igCommentToSave, InstagramError, linkPost, listComments as igComments, markCommentSaved as igMarkSaved, overview as igOverview,
-  postStats, quoteComment as igQuote, status as instagramStatus, type InstagramEnv,
+  checkStatus as instagramStatus, postStats, quoteComment as igQuote, type InstagramEnv,
 } from './instagram';
 import { createDraft, dropDraft, fileState, getDraft, listDrafts as igDrafts, publishDraft, unschedule, updateDraft } from './igdrafts';
 import { deleteMessage, listMessages, markMessage, MessageError } from './messages';
@@ -928,7 +928,7 @@ export async function handleDev(request: Request, rawEnv: DevEnv, pathname: stri
         }
         if (action === 'vdraft') return json(200, { draft: await getDraftVideo(env, url.searchParams.get('id')) });
         if (action === 'vdraft-file') return await streamDraft(env, url.searchParams.get('id'), request);
-        if (action === 'vdraft-thumb') return await draftThumbnail(env, url.searchParams.get('id'));
+        if (action === 'vdraft-thumb') return await draftThumbnail(env, url.searchParams.get('id'), url.searchParams.get('v'));
         if (action === 'vissues') {
           return json(200, await listVideoIssues(env, { state: url.searchParams.get('state'), label: url.searchParams.get('label'), draft: url.searchParams.get('draft') }));
         }

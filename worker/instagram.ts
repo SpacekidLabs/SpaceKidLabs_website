@@ -12,6 +12,7 @@
  * line or a response.
  */
 
+import { remembered } from './google';
 import { dbReady, ideasDb, type IdeasEnv } from './ideas';
 
 export interface InstagramEnv extends IdeasEnv {
@@ -194,6 +195,8 @@ interface RawMedia {
 const MEDIA_FIELDS = 'id,caption,media_type,media_product_type,media_url,thumbnail_url,permalink,timestamp,like_count,comments_count';
 const POST_METRICS = ['reach', 'views', 'likes', 'comments', 'saved', 'shares', 'total_interactions'];
 const CACHE_KEY = 'instagram_posts';
+const STATUS_KEY = 'instagram_status';
+const NUMBERS_KEY = 'instagram_numbers';
 const CACHE_MS = 10 * 60_000;
 /** Posts that get their numbers in the list; the rest on request (Meta allows about 200 calls an hour). */
 const WITH_NUMBERS = 12;
@@ -288,11 +291,20 @@ export async function postStats(env: InstagramEnv, v: unknown) {
   return { post: shape(m, numbers), ...(numbers ? {} : { numbersError: 'Meta wouldn\'t give this post\'s insights (the token may be missing instagram_manage_insights).' }) };
 }
 
+/** The token checked with Meta now (the tab's "Check again"); the overview then uses this answer. */
+export const checkStatus = async (env: InstagramEnv) => remembered(await db(env), STATUS_KEY, CACHE_MS, true, () => status(env));
+
 /** Everything the Instagram tab opens with. */
 export async function overview(env: InstagramEnv, fresh = false) {
-  const [st, cache, links] = await Promise.all([status(env), listPosts(env, fresh), allLinks(env)]);
+  const d = await db(env);
+  // The token check is 3-4 calls to Meta: kept for CACHE_MS, like the posts (the tab's "Check again" asks Meta at once).
+  const [st, cache, links] = await Promise.all([
+    remembered(d, STATUS_KEY, CACHE_MS, fresh, () => status(env)).then(async s => (s.connected ? s : status(env))),
+    listPosts(env, fresh), allLinks(env),
+  ]);
   let numbers: object;
-  try { numbers = { last28Days: await accountNumbers(env) }; } catch (err) { numbers = { error: err instanceof Error ? err.message : String(err) }; }
+  try { numbers = { last28Days: await remembered(d, NUMBERS_KEY, CACHE_MS, fresh, () => accountNumbers(env)) }; }
+  catch (err) { numbers = { error: err instanceof Error ? err.message : String(err) }; }
   return { status: st, ...cache, numbers, links };
 }
 

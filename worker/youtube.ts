@@ -14,7 +14,7 @@
  */
 import {
   accessToken, api, connection, connectUrl as googleConnect, db, delSetting, disconnect as googleDisconnect, finishConnect,
-  getSetting, GoogleError, open, seal, setSetting, siteOrigin, type GoogleEnv, type Service,
+  getSetting, GoogleError, open, remembered, seal, setSetting, siteOrigin, type GoogleEnv, type Service,
 } from './google';
 
 export type YouTubeEnv = GoogleEnv;
@@ -33,6 +33,7 @@ const UPLOAD = 'https://www.googleapis.com/upload/youtube/v3';
 const ANALYTICS = 'https://youtubeanalytics.googleapis.com/v2/reports';
 const CACHE_MS = 10 * 60_000;
 const CACHE_KEY = 'youtube_videos';
+const NUMBERS_KEY = 'youtube_numbers';
 const DAY = 86_400_000;
 
 // ---------- Connection ----------
@@ -46,6 +47,7 @@ export async function youtubeStatus(env: YouTubeEnv) {
 export async function disconnect(env: YouTubeEnv) {
   const r = await googleDisconnect(env, YOUTUBE);
   await delSetting(await db(env), CACHE_KEY);
+  await delSetting(await db(env), NUMBERS_KEY);
   return r;
 }
 
@@ -271,7 +273,9 @@ export async function videoStats(env: YouTubeEnv, v: unknown) {
 export async function overview(env: YouTubeEnv, fresh = false) {
   const [cache, links, uploads] = await Promise.all([listVideos(env, fresh), allLinks(env), openUploads(env)]);
   let numbers: object;
-  try { numbers = await channelNumbers(env); } catch (err) { numbers = { error: err instanceof Error ? err.message : String(err) }; }
+  // Analytics runs a day or two behind, so an hour-old answer is as good as a new one.
+  try { numbers = await remembered(await db(env), NUMBERS_KEY, 60 * 60_000, fresh, () => channelNumbers(env)); }
+  catch (err) { numbers = { error: err instanceof Error ? err.message : String(err) }; }
   return { ...cache, numbers, links, uploads };
 }
 

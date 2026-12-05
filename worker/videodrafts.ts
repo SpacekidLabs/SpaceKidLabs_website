@@ -123,13 +123,15 @@ export async function streamDraft(env: DriveEnv, id: unknown, request: Request):
 }
 
 /** Drive's thumbnail of a draft, fetched with the token (the link itself only works signed in). */
-export async function draftThumbnail(env: DriveEnv, id: unknown): Promise<Response> {
+export async function draftThumbnail(env: DriveEnv, id: unknown, version?: string | null): Promise<Response> {
   const f = await draftFile(env, id) as DriveItem & { thumbnailLink?: string };
   if (!f.thumbnailLink) return new Response('No thumbnail yet', { status: 404 });
   const res = await fetch(googleUrl(env, f.thumbnailLink.replace(/=s\d+$/, '=s640')), { headers: { Authorization: `Bearer ${await driveToken(env)}` } });
   if (!res.ok) return new Response('No thumbnail', { status: 404 });
   return new Response(res.body, {
-    headers: { 'Content-Type': res.headers.get('Content-Type') ?? 'image/jpeg', 'Cache-Control': 'private, max-age=3600', 'X-Content-Type-Options': 'nosniff' },
+    headers: { 'Content-Type': res.headers.get('Content-Type') ?? 'image/jpeg',
+      // With the file's change time in the address (?v=), the picture can't go stale, so the browser keeps it.
+      'Cache-Control': version ? 'private, max-age=31536000, immutable' : 'private, max-age=3600', 'X-Content-Type-Options': 'nosniff' },
   });
 }
 

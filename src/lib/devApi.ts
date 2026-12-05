@@ -68,7 +68,13 @@ const running = new Map<string, { promise: Promise<unknown>; changes: number }>(
 const started = new Map<string, number>();
 
 /** Slow GitHub answers also kept in this browser, so the next visit starts with them. Removed on logout. */
-const KEPT = ['momentum', 'projects', 'milestones', 'issues?repo=*&state=open', 'github', 'releases'];
+const KEPT = [
+  'momentum', 'projects', 'milestones', 'issues?repo=*&state=open', 'github', 'releases',
+  // The YouTube, Instagram and Video drafts tabs: shown at once, then the new answer from Google or Meta.
+  'youtube-status', 'youtube-overview', 'youtube-comments', 'youtube-tools',
+  'instagram-overview', 'instagram-drafts', 'instagram-comments',
+  'vdraft-list', 'vissues?state=open',
+];
 const PREFIX = 'dev-last:';
 const storageKey = (path: string) => `${PREFIX}${__BUILD_COMMIT__}:${path}`;
 

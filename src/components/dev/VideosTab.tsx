@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { CheckCircle2, Circle, CircleDot, CircleSlash, ExternalLink, Film, MessageSquare, Play, Plus, RefreshCw, Send, Trash2, Upload, X } from 'lucide-react';
 import { cn } from '../../lib/utils';
-import { api, postJson } from '../../lib/devApi';
+import { api, lastAnswer, postJson, read } from '../../lib/devApi';
 import { button, errorText, Field, ghostButton, input } from './ui';
 import { ago } from './RepoPanels';
 
@@ -17,6 +17,9 @@ interface Draft {
   id: string; name: string; group: string; size: number; type: string; durationMs: number | null; width: number | null; height: number | null;
   created: string; modified: string; driveUrl: string; hasThumbnail: boolean;
 }
+/** The draft's change time is in the address, so the browser keeps the picture until the file changes. */
+const thumbUrl = (d: Draft) => `/api/dev/vdraft-thumb?id=${encodeURIComponent(d.id)}&v=${encodeURIComponent(d.modified)}`;
+
 interface DraftList {
   folderUrl: string; groups: string[]; drafts: Draft[]; issues: Record<string, Array<{ ref: string; title: string }>>;
   /** Drafts marked ready for posting: Drive file id → when (ms). */
@@ -218,7 +221,7 @@ function Player({ draft, versions, onPlay, allReady, allPosted, issues, ready, p
       <video key={draft.id} controls autoPlay playsInline preload="metadata"
         onError={() => { setError('This draft didn\'t play: it may have been moved to the trash or out of the folder since the list loaded. Checking the folder again…'); onGone(); }}
         src={`/api/dev/vdraft-file?id=${encodeURIComponent(draft.id)}`}
-        poster={draft.hasThumbnail ? `/api/dev/vdraft-thumb?id=${encodeURIComponent(draft.id)}` : undefined}
+        poster={draft.hasThumbnail ? thumbUrl(draft) : undefined}
         className={cn('bg-black mx-auto block', tall ? 'max-h-[75vh] w-auto' : 'w-full max-h-[75vh]')} />
       <div className="flex flex-wrap items-center gap-2 mt-3">
         {posted ? (
@@ -308,11 +311,11 @@ function EarlierPosts({ posted }: { posted: NonNullable<DraftList['posted']> }) 
   const [note, setNote] = useState('');
   useEffect(() => {
     let gone = false;
-    const yt = api<{ videos: Array<{ url: string; title: string; privacy: string; published: string; duration: string; thumbnail: string }> }>('youtube-overview')
+    const yt = read<{ videos: Array<{ url: string; title: string; privacy: string; published: string; duration: string; thumbnail: string }> }>('youtube-overview', () => true)
       .then(r => r.videos.filter(v => v.privacy === 'public').map((v): EarlierPost => ({
         url: v.url, where: 'YouTube', kind: /#shorts/i.test(v.title) ? 'Short' : 'Video', title: v.title.replace(/\s*#shorts\b/i, ''), published: v.published, thumbnail: v.thumbnail || null,
       })));
-    const ig = api<{ posts: Array<{ url: string; type: string; reel: boolean; caption: string; published: string; thumbnail: string | null }> }>('instagram-overview')
+    const ig = read<{ posts: Array<{ url: string; type: string; reel: boolean; caption: string; published: string; thumbnail: string | null }> }>('instagram-overview', () => true)
       .then(r => r.posts.map((p): EarlierPost => ({
         url: p.url, where: 'Instagram', kind: p.reel ? 'Reel' : p.type === 'carousel' ? 'Carousel' : 'Post', title: p.caption.split('\n')[0] || '(no caption)', published: p.published, thumbnail: p.thumbnail,
       })));
@@ -452,7 +455,7 @@ function Drafts({ data, error, reload, playing, onPlay, onNewIssue, onIssue }: {
                   <button type="button" onClick={() => onPlay(d.id)} aria-label={`Play ${d.name}`} className="group block w-full text-left">
                     <span className="relative block aspect-video bg-zinc-900 overflow-hidden">
                       {d.hasThumbnail
-                        ? <img src={`/api/dev/vdraft-thumb?id=${encodeURIComponent(d.id)}`} alt="" loading="lazy" className="w-full h-full object-contain" />
+                        ? <img src={thumbUrl(d)} alt="" loading="lazy" className="w-full h-full object-contain" />
                         : <span className="absolute inset-0 flex items-center justify-center font-mono text-[10px] text-zinc-600">Drive is making the preview…</span>}
                       <Play className="absolute inset-0 m-auto w-8 h-8 text-white/80 opacity-0 group-hover:opacity-100 transition-opacity" aria-hidden />
                       {d.durationMs && <span className="absolute bottom-1 right-1 px-1 bg-black/80 font-mono text-[10px] text-zinc-200">{secs(d.durationMs)}</span>}
@@ -702,10 +705,10 @@ function Issues({ open, drafts, ready, newFor, onOpen, onNew, onClearNew, onChan
 }) {
   const [state, setState] = useState<'open' | 'closed'>('open');
   const [labelFilter, setLabelFilter] = useState('');
-  const [data, setData] = useState<IssueList | null>(null);
+  const [data, setData] = useState<IssueList | null>(() => lastAnswer<IssueList>('vissues?state=open'));
   const [error, setError] = useState('');
-  const load = () => api<IssueList>(`vissues?state=${state}`).then(r => { setData(r); setError(''); }).catch(e => setError(errorText(e)));
-  useEffect(() => { load(); }, [state]);
+  const load = () => read<IssueList>(`vissues?state=${state}`, () => true).then(r => { setData(r); setError(''); }).catch(e => setError(errorText(e)));
+  useEffect(() => { setData(lastAnswer<IssueList>(`vissues?state=${state}`)); load(); }, [state]);
   const changed = () => { load(); onChanged(); };
   const labels = data?.labels ?? ['video', 'promo', 'reel', 'story'];
   const shown = data?.issues.filter(i => !labelFilter || i.labels.includes(labelFilter)) ?? [];
@@ -786,10 +789,11 @@ function Issues({ open, drafts, ready, newFor, onOpen, onNew, onClearNew, onChan
 // ---------- Tab ----------
 
 export function VideosTab({ sub, onSub }: { sub: string; onSub: (sub: string) => void }) {
-  const [drafts, setDrafts] = useState<DraftList | null>(null);
+  // The last list shows at once (kept in this browser), then the one from Drive.
+  const [drafts, setDrafts] = useState<DraftList | null>(() => lastAnswer<DraftList>('vdraft-list'));
   const [error, setError] = useState('');
   const [newFor, setNewFor] = useState<Draft | null | 'blank'>(null);
-  const load = () => api<DraftList>('vdraft-list').then(r => { setDrafts(r); setError(''); }).catch(e => setError(errorText(e)));
+  const load = () => read<DraftList>('vdraft-list', () => true).then(r => { setDrafts(r); setError(''); }).catch(e => setError(errorText(e)));
   useEffect(() => { load(); }, []);
   const playing = sub.startsWith('draft:') ? sub.slice(6) : '';
   const issue = /^V-\d+$/i.test(sub) ? sub.toUpperCase() : '';

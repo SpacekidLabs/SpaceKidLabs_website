@@ -1,7 +1,7 @@
 import { useEffect, useState, type FormEvent } from 'react';
 import { ArrowUpRight, CalendarClock, ChevronDown, Heart, Instagram, Link2, MessageSquare, RefreshCw, Upload } from 'lucide-react';
 import { cn } from '../../lib/utils';
-import { api, postJson } from '../../lib/devApi';
+import { api, keepAnswer, lastAnswer, postJson, read } from '../../lib/devApi';
 import { useProjects } from './useProjects';
 import { useMomentum, type PromoItem } from './Momentum';
 import { button, errorText, Field, ghostButton, input, label } from './ui';
@@ -241,11 +241,11 @@ function CommentRow({ c, repos, onSaved }: { key?: string; c: Comment; repos: st
 }
 
 function Comments() {
-  const [data, setData] = useState<{ comments: Comment[] } | null>(null);
+  const [data, setData] = useState<{ comments: Comment[] } | null>(() => lastAnswer('instagram-comments'));
   const [error, setError] = useState('');
   const projects = useProjects();
   const repos = projects.data?.ok ? projects.data.items.filter(p => !p.archived && !p.fork).map(p => p.name) : [];
-  const load = () => api<{ comments: Comment[] }>('instagram-comments').then(r => { setData(r); setError(''); }).catch(e => setError(errorText(e)));
+  const load = () => read<{ comments: Comment[] }>('instagram-comments', () => true).then(r => { setData(r); setError(''); }).catch(e => setError(errorText(e)));
   useEffect(() => { load(); }, []);
   return (
     <section>
@@ -441,11 +441,11 @@ function DraftCard({ draft, onChange }: { key?: string; draft: Draft; onChange: 
 }
 
 function Drafts({ promo, onPublished }: { promo: PromoItem[]; onPublished: () => void }) {
-  const [drafts, setDrafts] = useState<Draft[] | null>(null);
+  const [drafts, setDrafts] = useState<Draft[] | null>(() => lastAnswer<{ drafts: Draft[] }>('instagram-drafts')?.drafts ?? null);
   const [error, setError] = useState('');
   const [inSets, setInSets] = useState<Set<string>>(new Set());
   const [setsReload, setSetsReload] = useState(0);
-  const load = () => api<{ drafts: Draft[] }>('instagram-drafts').then(r => { setDrafts(r.drafts); setError(''); }).catch(e => setError(errorText(e)));
+  const load = () => read<{ drafts: Draft[] }>('instagram-drafts', () => true).then(r => { setDrafts(r.drafts); setError(''); }).catch(e => setError(errorText(e)));
   useEffect(() => { load(); }, []);
   // While something is being published, look again every half minute.
   useEffect(() => {
@@ -481,26 +481,31 @@ function Drafts({ promo, onPublished }: { promo: PromoItem[]; onPublished: () =>
 // ---------- Tab ----------
 
 export function InstagramTab() {
-  const [status, setStatus] = useState<Status | null>(null);
-  const [data, setData] = useState<Overview | null>(null);
-  const [tools, setTools] = useState<Tool[]>([]);
+  // What this browser saw last shows at once; the new answer replaces it.
+  const [data, setData] = useState<Overview | null>(() => lastAnswer('instagram-overview'));
+  const [status, setStatus] = useState<Status | null>(() => data?.status ?? null);
+  const [tools, setTools] = useState<Tool[]>(() => lastAnswer<{ tools: Tool[] }>('youtube-tools')?.tools ?? []);
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
   const m = useMomentum(() => {});
 
-  const load = (fresh = false) => {
+  const load = (fresh = false, orCheck = true): Promise<void> => {
     setBusy(true);
-    return api<Overview>(`instagram-overview${fresh ? '?fresh=1' : ''}`)
-      .then(r => { setData(r); setStatus(r.status); setError(''); }).catch(e => setError(errorText(e))).finally(() => setBusy(false));
+    const asked = fresh ? api<Overview>('instagram-overview?fresh=1').then(r => { keepAnswer('instagram-overview', r); return r; }) : read<Overview>('instagram-overview', () => true);
+    return asked.then(r => { setData(r); setStatus(r.status); setError(''); })
+      // No overview (no token, or Meta refused it): the check says why.
+      .catch(e => (orCheck ? check() : setError(errorText(e)))).finally(() => setBusy(false));
   };
-  const check = () => {
+  /** Asks Meta about the token now ("Check again"). */
+  const check = (): Promise<void> => {
     setBusy(true);
-    api<Status>('instagram-status').then(s => { setStatus(s); if (s.connected) load(); else setData(null); })
+    return api<Status>('instagram-status').then(s => { setStatus(s); if (s.connected) return load(false, false); setData(null); })
       .catch(e => setError(errorText(e))).finally(() => setBusy(false));
   };
+  // The overview carries the connection too, so it's one request, not a check and then the overview.
   useEffect(() => {
-    check();
-    api<{ tools: Tool[] }>('youtube-tools').then(r => setTools(r.tools)).catch(() => {});
+    load();
+    read<{ tools: Tool[] }>('youtube-tools', () => true).then(r => setTools(r.tools)).catch(() => {});
   }, []);
 
   return (

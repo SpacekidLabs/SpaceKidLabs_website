@@ -51,6 +51,20 @@ export const setSetting = (d: D1Database, key: string, value: string) =>
   d.prepare('INSERT INTO settings (key, value) VALUES (?, ?) ON CONFLICT (key) DO UPDATE SET value = excluded.value').bind(key, value).run();
 export const delSetting = (d: D1Database, key: string) => d.prepare('DELETE FROM settings WHERE key = ?').bind(key).run();
 
+/** A slow answer kept in `settings` for `ms`, so opening a /dev tab doesn't wait on Google or Meta each time. `fresh` asks again. */
+export async function remembered<T>(d: D1Database, key: string, ms: number, fresh: boolean, load: () => Promise<T>): Promise<T> {
+  if (!fresh) {
+    const text = await getSetting(d, key);
+    try {
+      const kept = text ? (JSON.parse(text) as { at: number; value: T }) : null;
+      if (kept && Date.now() - kept.at < ms) return kept.value;
+    } catch { /* not readable: ask again */ }
+  }
+  const value = await load();
+  await setSetting(d, key, JSON.stringify({ at: Date.now(), value }));
+  return value;
+}
+
 export const isConfigured = (env: GoogleEnv) => Boolean(env.GOOGLE_CLIENT_ID?.trim() && env.GOOGLE_CLIENT_SECRET?.trim());
 
 function configured(env: GoogleEnv, s: Service): { id: string; secret: string } {

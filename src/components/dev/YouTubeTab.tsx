@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { ArrowUpRight, CalendarClock, ChevronDown, Eye, Link2, MessageSquare, RefreshCw, ThumbsUp, Upload, Youtube } from 'lucide-react';
 import { cn } from '../../lib/utils';
-import { api, postJson } from '../../lib/devApi';
+import { api, keepAnswer, lastAnswer, postJson, read } from '../../lib/devApi';
 import { useProjects } from './useProjects';
 import { useMomentum, type PromoItem } from './Momentum';
 import { button, errorText, Field, ghostButton, input, label } from './ui';
@@ -413,11 +413,11 @@ function CommentRow({ c, repos, onSaved }: { key?: string; c: Comment; repos: st
 }
 
 function Comments() {
-  const [data, setData] = useState<{ comments: Comment[]; note?: string } | null>(null);
+  const [data, setData] = useState<{ comments: Comment[]; note?: string } | null>(() => lastAnswer('youtube-comments'));
   const [error, setError] = useState('');
   const projects = useProjects();
   const repos = projects.data?.ok ? projects.data.items.filter(p => !p.archived && !p.fork).map(p => p.name) : [];
-  const load = () => api<{ comments: Comment[]; note?: string }>('youtube-comments').then(r => { setData(r); setError(''); }).catch(e => setError(errorText(e)));
+  const load = () => read<{ comments: Comment[]; note?: string }>('youtube-comments', () => true).then(r => { setData(r); setError(''); }).catch(e => setError(errorText(e)));
   useEffect(() => { load(); }, []);
   return (
     <section>
@@ -434,29 +434,38 @@ function Comments() {
 // ---------- Tab ----------
 
 export function YouTubeTab({ notice }: { notice: string }) {
-  const [status, setStatus] = useState<Status | null>(null);
-  const [data, setData] = useState<Overview | null>(null);
-  const [tools, setTools] = useState<Tool[]>([]);
+  // What this browser saw last shows at once; the new answers replace it as they come.
+  const [status, setStatus] = useState<Status | null>(() => lastAnswer('youtube-status'));
+  const [data, setData] = useState<Overview | null>(() => lastAnswer('youtube-overview'));
+  const [tools, setTools] = useState<Tool[]>(() => lastAnswer<{ tools: Tool[] }>('youtube-tools')?.tools ?? []);
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
   const m = useMomentum(() => {});
 
   const load = (fresh = false) => {
     setLoading(true);
-    return api<Overview>(`youtube-overview${fresh ? '?fresh=1' : ''}`).then(r => { setData(r); setError(''); }).catch(e => setError(errorText(e))).finally(() => setLoading(false));
+    const asked = fresh ? api<Overview>('youtube-overview?fresh=1').then(r => { keepAnswer('youtube-overview', r); return r; }) : read<Overview>('youtube-overview', () => true);
+    return asked.then(r => { setData(r); setError(''); }).catch(e => setError(errorText(e))).finally(() => setLoading(false));
   };
-  const loadTools = () => api<{ tools: Tool[] }>('youtube-tools').then(r => setTools(r.tools)).catch(() => {});
-  const check = () => api<Status>('youtube-status').then(s => {
+  const loadTools = () => read<{ tools: Tool[] }>('youtube-tools', () => true).then(r => setTools(r.tools)).catch(() => {});
+  const check = () => read<Status>('youtube-status', () => true).then(s => {
     setStatus(s);
-    if (s.connected) { load(); loadTools(); } else setData(null);
-  }).catch(e => setError(errorText(e)));
-  useEffect(() => { check(); }, []);
+    if (!s.connected) { setData(null); setError(''); }
+    return s;
+  }).catch(e => { setError(errorText(e)); return null; });
+  // All at once: when it's connected (nearly always) the videos needn't wait for the connection check.
+  useEffect(() => {
+    const was = lastAnswer<Status>('youtube-status');
+    if (was?.connected) { check(); load(); loadTools(); }
+    else check().then(s => { if (s?.connected) { load(); loadTools(); } });
+  }, []);
+  const reconnected = () => check().then(s => { if (s?.connected) { load(); loadTools(); } });
 
   const changed = (toolsToo = false) => { load(); m.reload(); if (toolsToo) loadTools(); };
   if (!status) return <p className="text-sm text-zinc-500">{error || 'Loading…'}</p>;
   return (
     <div className="space-y-10">
-      <Connection status={status} notice={notice} onChange={check} />
+      <Connection status={status} notice={notice} onChange={reconnected} />
       {error && <p role="status" className="font-mono text-xs text-red-400">{error}</p>}
       {status.connected && !data && !error && <p className="text-sm text-zinc-500">Loading from YouTube…</p>}
       {status.connected && data && (
