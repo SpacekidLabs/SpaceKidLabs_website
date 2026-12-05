@@ -11,7 +11,7 @@ import { ToolPreview } from '../components/ToolPreview';
 import { ButtonLink } from '../components/ui/Button';
 import { YoutubeFacade } from '../components/YoutubeFacade';
 import { TOOLS } from '../data/tools';
-import { WindowsComingSoon } from '../components/WindowsComingSoon';
+import { WindowsBeta } from '../components/WindowsBeta';
 import {
   ARCH_LABEL,
   DATABEND_RELEASE as RELEASE,
@@ -176,7 +176,7 @@ export function DatabendPage() {
                   </div>
                 );
               })}
-              <WindowsComingSoon block />
+              <WindowsBeta block />
               <p className="font-mono text-xs text-zinc-500">
                 {fromGitHub ? (
                   <a href={RELEASE.pageUrl ?? DATABEND_RELEASES_URL} target="_blank" rel="noreferrer" className="hover:text-brand-orange underline underline-offset-2">

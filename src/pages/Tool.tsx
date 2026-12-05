@@ -6,7 +6,7 @@ import { BackToTools, ToolPosts } from '../components/ToolPosts';
 import { ToolPreview } from '../components/ToolPreview';
 import { YoutubeFacade } from '../components/YoutubeFacade';
 import { accentVar, ButtonLink } from '../components/ui/Button';
-import { WindowsComingSoon } from '../components/WindowsComingSoon';
+import { WindowsBeta } from '../components/WindowsBeta';
 import { CardTitle, Eyebrow, PageTitle } from '../components/ui/Heading';
 import { Page } from '../components/ui/Page';
 import { ReleaseNotes } from '../components/ReleaseNotes';
@@ -82,7 +82,7 @@ function ToolDetails({ tool: built }: { key?: string; tool: Tool }) {
 
         <div className="mt-10 flex flex-wrap items-center gap-x-6 gap-y-4">
           {tool.download && <ButtonLink href={tool.download.url}>{tool.download.label} <Download className="w-4 h-4" aria-hidden="true" /></ButtonLink>}
-          {tool.download?.windows === 'coming-soon' && <WindowsComingSoon />}
+          {tool.download?.windows === 'coming-soon' && <WindowsBeta />}
           {tool.appUrl && <ButtonLink href={tool.appUrl}>Open {tool.title} <ExternalLink className="w-4 h-4" aria-hidden="true" /></ButtonLink>}
           {release && <ButtonLink href={release.url} variant="quiet">Release notes on GitHub</ButtonLink>}
           {tool.listedOn && <ButtonLink href={tool.listedOn.url} variant="quiet">{tool.listedOn.label} <ExternalLink className="w-4 h-4" aria-hidden="true" /></ButtonLink>}

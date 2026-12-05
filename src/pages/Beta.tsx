@@ -11,7 +11,7 @@ import type { ToolReleases } from '../data/toolReleases';
 import { usePageTitle } from '../lib/usePageTitle';
 
 /**
- * /beta: the hidden page for Windows testers. Not linked from anywhere, not in the sitemap, and served with noindex
+ * /beta: the page for Windows testers. Linked from each tool's Windows button (WindowsBeta), not in the sitemap, served with noindex
  * (worker/index.ts). A tester signs up once (the form goes through /api/contact, so it lands in the email inbox and
  * /dev Messages); the browser remembers it and shows the downloads and the checklist from then on. Ticks are kept
  * in the browser too, and the report form sends them with the tester's notes. No email asked: zero friction.
