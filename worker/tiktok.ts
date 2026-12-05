@@ -362,8 +362,10 @@ export async function listSends(env: TikTokEnv): Promise<Send[]> {
  */
 export async function reelToDraft(env: TikTokEnv, post: unknown): Promise<{ draft: string; name: string; copied: boolean }> {
   const v = await postVideo(env, post);
-  const name = `Instagram Reel ${v.published.slice(0, 10)} ${v.code}.mp4`;
-  const known = (await listDraftVideos(env)).drafts.find(d => d.name === name);
+  // A readable name (the caption's start), with the Reel's code so a copy is found again (also by /dev → TikTok).
+  const title = (v.caption.split('\n')[0] ?? '').replace(/[\\/:*?"<>|#]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 60).trim();
+  const name = `${title || 'Instagram Reel'} (Reel ${v.published.slice(0, 10)} ${v.code}).mp4`;
+  const known = (await listDraftVideos(env)).drafts.find(d => d.name.includes(v.code));
   if (known) return { draft: known.id, name, copied: false };
   const src = await fetch(v.videoUrl);
   const size = Number(src.headers.get('Content-Length') ?? 0);

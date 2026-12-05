@@ -137,6 +137,10 @@ function Connection({ status, notice, onChange }: { status: Status; notice: stri
   );
 }
 
+/** The short code in a Reel's link (instagram.com/reel/<code>/); copies in Drive carry it in their name. */
+const codeOf = (url: string) => /\/(?:reel|p)\/([A-Za-z0-9_-]+)/.exec(url)?.[1] ?? '';
+const firstLine = (caption: string) => caption.split('\n')[0].trim();
+
 const mb = (n: number) => `${(n / 1e6).toFixed(n < 1e7 ? 1 : 0)} MB`;
 
 export function TikTokTab({ notice }: { notice: string }) {
@@ -179,6 +183,13 @@ export function TikTokTab({ notice }: { notice: string }) {
     } catch (e) { setError(errorText(e)); }
   }
 
+  // Sends of Instagram Reels, found by the Reel's code in the copy's name; the newest send of each Reel wins.
+  const reelOf = (s: Send) => reels?.find(r => { const c = codeOf(r.url); return c && s.name.includes(c); });
+  const titleOf = (s: Send) => { const r = reelOf(s); return r ? `${firstLine(r.caption) || 'Instagram Reel'} (Reel)` : s.name; };
+  const sendOfReel = (r: Reel) => { const c = codeOf(r.url); return c ? sends.find(s => s.state !== 'failed' && s.name.includes(c)) : undefined; };
+  const unsent = (reels ?? []).filter(r => !sendOfReel(r));
+  const sentReels = (reels ?? []).filter(r => sendOfReel(r));
+
   // Ready drafts first, then vertical ones (TikTok is 9:16), newest first within each.
   const sorted = [...(drafts ?? [])].sort((a, b) =>
     Number(!!ready[b.id]) - Number(!!ready[a.id])
@@ -203,7 +214,7 @@ export function TikTokTab({ notice }: { notice: string }) {
             {sends.map(s => (
               <li key={s.id} className="flex flex-wrap items-center gap-x-3 gap-y-1 px-4 py-2">
                 {s.state === 'inbox' || s.state === 'posted' ? <CheckCircle2 className="w-3.5 h-3.5 text-emerald-400" aria-hidden /> : <Send className="w-3.5 h-3.5 text-zinc-500" aria-hidden />}
-                <span className="text-sm text-zinc-200 break-all">{s.name}</span>
+                <span className="text-sm text-zinc-200 line-clamp-1 max-w-[28rem]" title={s.name}>{titleOf(s)}</span>
                 <span className={cn('font-mono text-[11px]', stateColor(s.state))}>{sendLabel(s)}</span>
                 <span className="flex-grow" />
                 <span className="font-mono text-[11px] text-zinc-600">{ago(s.created)}</span>
@@ -220,16 +231,26 @@ export function TikTokTab({ notice }: { notice: string }) {
         <section>
           <h2 className="font-mono text-xs uppercase tracking-widest text-zinc-400 mb-1">Instagram Reels</h2>
           <p className="text-xs text-zinc-500 mb-3">The exact files posted on Instagram, oldest first. Sending copies one into Video drafts → Reels first.</p>
-          <ul className="divide-y divide-zinc-900 border border-zinc-900">
-            {reels.map(r => (
-              <li key={r.id} className="flex flex-wrap items-center gap-x-3 gap-y-2 px-4 py-2">
-                <a href={r.url} target="_blank" rel="noreferrer" className="text-sm text-zinc-200 hover:text-white line-clamp-1 max-w-[28rem]">{r.caption.split('\n')[0] || r.url}</a>
-                <span className="font-mono text-[11px] text-zinc-500">{new Date(r.published).toLocaleDateString(undefined, { day: 'numeric', month: 'short' })}</span>
-                <span className="flex-grow" />
-                <ReelButton post={r.id} onDone={load} />
-              </li>
-            ))}
-          </ul>
+          {unsent.length === 0 ? (
+            <p className="text-sm text-zinc-500">Every Reel is on TikTok or in its inbox.</p>
+          ) : (
+            <ul className="divide-y divide-zinc-900 border border-zinc-900">
+              {unsent.map(r => (
+                <li key={r.id} className="flex flex-wrap items-center gap-x-3 gap-y-2 px-4 py-2">
+                  <a href={r.url} target="_blank" rel="noreferrer" className="text-sm text-zinc-200 hover:text-white line-clamp-1 max-w-[28rem]">{firstLine(r.caption) || r.url}</a>
+                  <span className="font-mono text-[11px] text-zinc-500">{new Date(r.published).toLocaleDateString(undefined, { day: 'numeric', month: 'short' })}</span>
+                  <span className="flex-grow" />
+                  <ReelButton key={r.id} post={r.id} onDone={load} />
+                </li>
+              ))}
+            </ul>
+          )}
+          {sentReels.length > 0 && (
+            <p className="mt-2 font-mono text-[11px] text-zinc-500">
+              <CheckCircle2 className="inline w-3 h-3 mr-1 text-emerald-400" aria-hidden />
+              {sentReels.length} sent: {sentReels.map(r => firstLine(r.caption).split(/[:,.]/)[0]).join(' · ')} (see Sent to TikTok above)
+            </p>
+          )}
         </section>
       )}
 
@@ -252,7 +273,12 @@ export function TikTokTab({ notice }: { notice: string }) {
                     {[d.group, d.width && `${d.width}×${d.height}`, d.durationMs && `${Math.round(d.durationMs / 1000)} s`, mb(d.size)].filter(Boolean).join(' · ')}
                   </span>
                   <span className="flex-grow" />
-                  <TikTokButton draft={d.id} onDone={load} />
+                  {(() => {
+                    const sent = sends.find(x => x.draftId === d.id && x.state !== 'failed');
+                    return sent
+                      ? <span className={cn('inline-flex items-center gap-1 font-mono text-[11px]', stateColor(sent.state))}><CheckCircle2 className="w-3 h-3" aria-hidden /> {sendLabel(sent)}</span>
+                      : <TikTokButton key={d.id} draft={d.id} onDone={load} />;
+                  })()}
                 </li>
               ))}
             </ul>

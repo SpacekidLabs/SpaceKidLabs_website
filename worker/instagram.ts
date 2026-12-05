@@ -276,12 +276,12 @@ async function own(env: InstagramEnv, v: unknown): Promise<RawMedia> {
 }
 
 /** A Reel or video post of the account, with the address of its video file (Meta's link expires after a while). */
-export async function postVideo(env: InstagramEnv, v: unknown): Promise<{ id: string; url: string; published: string; videoUrl: string; code: string }> {
+export async function postVideo(env: InstagramEnv, v: unknown): Promise<{ id: string; url: string; published: string; videoUrl: string; code: string; caption: string }> {
   const m = await own(env, v);
   if (m.media_type !== 'VIDEO' || !m.media_url) throw new InstagramError(400, 'That post is not a video');
   const url = m.permalink ?? '';
   const code = /\/(?:reel|p)\/([A-Za-z0-9_-]+)/.exec(url)?.[1] ?? m.id;
-  return { id: m.id, url, published: m.timestamp ?? '', videoUrl: m.media_url, code };
+  return { id: m.id, url, published: m.timestamp ?? '', videoUrl: m.media_url, code, caption: m.caption ?? '' };
 }
 
 /** The account over the last 28 days. Needs the insights permission. */
