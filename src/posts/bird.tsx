@@ -129,7 +129,7 @@ export default function Post() {
       </p>
 
       <p>
-        Low Membrane notes with Bow, Blow or Reed, a short decay and low Energy can be flat and very quiet. The FM and wavefolding stages aren't fully band-limited, so high notes with a lot of either can alias. The formant and output filters are shared by all voices and follow the average of their modulation. There is no Audio Unit, so it doesn't load in Logic Pro or GarageBand, and there is no MPE or tempo sync. I tested 0.5.0 in Ableton Live as a VST3. The CLAP has passed an automated check but hasn't been tried in a host.
+        Low Membrane notes with Bow, Blow or Reed, a short decay and low Energy can be flat and very quiet. The FM and wavefolding stages aren't fully band-limited, so high notes with a lot of either can alias. The formant and output filters are shared by all voices and follow the average of their modulation. 0.5.0 had no Audio Unit; since 0.6.3 there is one, so BIRD loads in Logic Pro and GarageBand too. There is no MPE or tempo sync. I tested 0.5.0 in Ableton Live as a VST3. The CLAP has passed an automated check but hasn't been tried in a host.
       </p>
 
       <h3 className="text-white font-display font-medium text-lg pt-2">Sources</h3>
