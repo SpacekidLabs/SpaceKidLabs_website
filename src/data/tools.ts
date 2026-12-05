@@ -218,7 +218,7 @@ export const IN_DEVELOPMENT: UpcomingTool[] = [
     subtitle: 'Double pendulum effect',
     accent: 'orange',
     tags: ['VST3', 'CLAP', 'Physical modelling'],
-    description: 'Your sound swings the anchor of a double pendulum, and the bottom bob\'s swing is what you hear. Gravity is a million times Earth\'s, so it moves at audio rate: low notes pass straight through, the pendulum rings at its own pitch, and pushed hard the rods swing out against soft stops instead of spinning off.',
+    description: 'Your sound shakes the top of a double pendulum, and you hear the bottom weight swing. It rings at its own pitch and wobbles when you push it.',
     features: ['The input moves the anchor, the bob is the output', 'Gravity, friction and two rod lengths set its pitch', 'Live drawing of the pendulum and its trace'],
   },
   {
