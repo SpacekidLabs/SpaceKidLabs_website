@@ -71,7 +71,7 @@ const header = (p: Part | undefined, name: string) => p?.headers?.find(h => h.na
 /** "Name <a@b.c>" → its address, lower case. */
 export const address = (v: string) => (/<([^>]+)>/.exec(v)?.[1] ?? v).trim().toLowerCase();
 /** "Name <a@b.c>" → Name, or the address. */
-const display = (v: string) => (/^\s*"?([^"<]+?)"?\s*</.exec(v)?.[1] ?? v).trim();
+const display = (v: string) => (/^\s*"?([^"<]+?)"?\s*</.exec(v)?.[1] ?? address(v)).trim();
 
 const ID = /^[0-9a-f]{8,32}$/i;
 function cleanId(v: unknown, what: string): string {
@@ -244,8 +244,13 @@ export async function repliesFrom(env: GmailEnv, addresses: string[]): Promise<M
   if (!list.length) return out;
   const q = `from:(${list.join(' OR ')}) -in:sent -in:chats`;
   const found = await gmail<{ messages?: Array<{ id: string; threadId: string }> }>(env, `/messages?${new URLSearchParams({ q, maxResults: '30' })}`);
-  const meta = await Promise.all((found.messages ?? []).map(m => gmail<RawMessage>(env, `/messages/${m.id}?format=metadata&metadataHeaders=From`)));
+  const headers = ['From', 'Auto-Submitted', 'X-Autoreply', 'X-Autorespond', 'Precedence'].map(h => `metadataHeaders=${h}`).join('&');
+  const meta = await Promise.all((found.messages ?? []).map(m => gmail<RawMessage>(env, `/messages/${m.id}?format=metadata&${headers}`)));
   for (const m of meta) {
+    // An autoresponder ("I get a lot of mail…") is not an answer.
+    const auto = header(m.payload, 'Auto-Submitted').toLowerCase();
+    if ((auto && auto !== 'no') || header(m.payload, 'X-Autoreply') || header(m.payload, 'X-Autorespond')
+      || /^(auto_reply|bulk|junk)$/i.test(header(m.payload, 'Precedence').trim())) continue;
     const who = address(header(m.payload, 'From'));
     const at = Number(m.internalDate ?? 0);
     if (list.includes(who) && at > (out.get(who)?.at ?? 0)) out.set(who, { at, threadId: m.threadId });
