@@ -164,6 +164,7 @@ export async function savePlace(env: IdeasEnv, input: PlaceInput): Promise<Place
     p.status = input.status as Status;
     if (p.status === 'sent' || p.status === 'replied') p.sentAt ??= now;
     if (p.status === 'replied') p.replyAt ??= now;
+    if (p.status === 'todo' || p.status === 'sent') p.replyAt = null;
     if (p.status === 'posted') p.postedAt ??= now;
   }
   if (p.status === 'sent' && !p.sentAt) p.sentAt = now;
