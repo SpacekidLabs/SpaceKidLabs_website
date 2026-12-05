@@ -22,25 +22,25 @@
     }
   },
   "bird": {
-    "version": "0.6.1",
-    "date": "2026-12-03",
-    "pageUrl": "https://github.com/SpacekidLabs/bird-synth/releases/tag/v0.6.1",
-    "notes": "BIRD 0.6.1: an update banner\n\n- **\"Update available\" banner.** When a newer version is out, a banner at the bottom of the window says so and links to its release page. It checks spacekidlabs.com at most once a day, never while the audio runs, and shows nothing when you're offline. **Not now** hides it until the next version; **Stop checking** turns it off.\n\nNothing else changed: the sound and the 70 parameters are the same as 0.6.0, so projects open and sound the same.\n\nmacOS 11 or later, Apple Silicon and Intel. VST3 and CLAP; no Audio Unit, so not Logic Pro or GarageBand.\n\n1. Download `BIRD-0.6.1-universal.pkg` and open it. It replaces 0.6.0.\n2. It isn't signed with an Apple developer certificate, so macOS blocks it the first time. Open **System Settings → Privacy & Security**, scroll down and click **Open Anyway**.\n3. Restart your DAW or rescan its plug-ins.\n\nWindows: coming.",
+    "version": "0.6.2",
+    "date": "2026-12-05",
+    "pageUrl": "https://github.com/SpacekidLabs/bird-synth/releases/tag/v0.6.2",
+    "notes": "BIRD 0.6.2: two fixes for the Windows test build\n\n**Presets save.** Windows has no home-folder setting, so BIRD had no preset folder there and every save failed, whatever the name. Your presets now go to `%APPDATA%\\Audio\\Presets\\SpaceKidLabs\\BIRD`.\n\n**Preset names can be typed.** The name field showed \"My sound\" but took no typing in hosts such as Reaper. The window now takes the keyboard while you edit a name and gives it back to your DAW when you're done, so the spacebar and the computer keyboard still reach the DAW the rest of the time.\n\nThanks to the Windows beta tester who reported both.\n\nOn macOS nothing changed: the sound and the 70 parameters are the same as 0.6.1, so projects open and sound the same.\n\n## Install\n\nmacOS 11 or later, Apple Silicon and Intel. VST3 and CLAP; no Audio Unit, so not Logic Pro or GarageBand.\n\n1. Download **BIRD-0.6.2-universal.pkg** and open it. It replaces 0.6.1.\n2. It isn't signed with an Apple developer certificate, so macOS blocks it the first time. Open **System Settings → Privacy & Security**, scroll down and click **Open Anyway**.\n3. Restart your DAW or rescan its plug-ins.\n\nWindows: coming.",
     "installer": {
-      "name": "BIRD-0.6.1-universal.pkg",
-      "url": "https://github.com/SpacekidLabs/bird-synth/releases/download/v0.6.1/BIRD-0.6.1-universal.pkg",
-      "size": 8287669
+      "name": "BIRD-0.6.2-universal.pkg",
+      "url": "https://github.com/SpacekidLabs/bird-synth/releases/download/v0.6.2/BIRD-0.6.2-universal.pkg",
+      "size": 8292048
     }
   },
   "gendy": {
-    "version": "1.1.1",
-    "date": "2026-12-03",
-    "pageUrl": "https://github.com/SpacekidLabs/gendy/releases/tag/v1.1.1",
-    "notes": "GENDY 1.1.1: an update banner\n\n- **\"Update available\" banner.** When a newer version is out, a banner at the bottom of the window says so and links to its release page. It checks spacekidlabs.com at most once a day, never while the audio runs, and shows nothing when you're offline. **Not now** hides it until the next version; **Stop checking** turns it off.\n\nNothing else changed: the sound and the parameters are the same as 1.1.0, so projects open and sound the same.\n\n## Install\n\nmacOS 11 or later, Apple Silicon and Intel. VST3 and CLAP; no Audio Unit, so not Logic Pro or GarageBand.\n\n1. Download `GENDY-1.1.1-universal.pkg` and open it. It replaces 1.1.0 (and leaves 0.5.1 alone, for old sessions).\n2. It isn't signed with an Apple developer certificate, so macOS blocks it the first time. Open **System Settings → Privacy & Security**, scroll down and click **Open Anyway**.\n3. Restart your DAW or rescan its plug-ins.\n\nWindows: coming.",
+    "version": "1.1.2",
+    "date": "2026-12-05",
+    "pageUrl": "https://github.com/SpacekidLabs/gendy/releases/tag/v1.1.2",
+    "notes": "GENDY 1.1.2: two fixes for the Windows test build\n\n**Presets are kept.** Windows has no home-folder setting, so GENDY saved your presets into the temp folder, which Windows may empty. They now go to `%APPDATA%\\SpaceKidLabs\\GENDY\\Presets`.\n\n**Preset names can be typed.** The **Save as…** and **Rename…** name field took no typing in hosts such as Reaper. The window now takes the keyboard while you edit a name and gives it back to your DAW when you're done, so the spacebar and the computer keyboard still reach the DAW the rest of the time.\n\nOn macOS nothing changed: the sound and the parameters are the same as 1.1.1, so projects open and sound the same.\n\n## Install\n\nmacOS 11 or later, Apple Silicon and Intel. VST3 and CLAP; no Audio Unit, so not Logic Pro or GarageBand.\n\n1. Download **GENDY-1.1.2-universal.pkg** and open it. It replaces 1.1.1 (and leaves 0.5.1 alone, for old sessions).\n2. It isn't signed with an Apple developer certificate, so macOS blocks it the first time. Open **System Settings → Privacy & Security**, scroll down and click **Open Anyway**.\n3. Restart your DAW or rescan its plug-ins.\n\nWindows: coming.",
     "installer": {
-      "name": "GENDY-1.1.1-universal.pkg",
-      "url": "https://github.com/SpacekidLabs/gendy/releases/download/v1.1.1/GENDY-1.1.1-universal.pkg",
-      "size": 8289881
+      "name": "GENDY-1.1.2-universal.pkg",
+      "url": "https://github.com/SpacekidLabs/gendy/releases/download/v1.1.2/GENDY-1.1.2-universal.pkg",
+      "size": 8292552
     }
   }
 }
