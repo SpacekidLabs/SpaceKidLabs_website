@@ -19,9 +19,10 @@
 import { dbReady, ideasDb } from './ideas';
 import { delSetting, getSetting, api as googleUrl, openWith, sealWith, setSetting, siteOrigin } from './google';
 import { API as DRIVE_API, driveToken, type DriveEnv } from './drive';
-import { draftFile } from './videodrafts';
+import { draftFile, listDraftVideos, startDraftUpload } from './videodrafts';
+import { postVideo, type InstagramEnv } from './instagram';
 
-export interface TikTokEnv extends DriveEnv {
+export interface TikTokEnv extends DriveEnv, InstagramEnv {
   TIKTOK_CLIENT_KEY?: string;
   TIKTOK_CLIENT_SECRET?: string;
   /** Only for local tests: a mock that answers for www.tiktok.com and open.tiktokapis.com. */
@@ -351,4 +352,27 @@ export async function sendDraft(env: TikTokEnv, draft: unknown): Promise<Send> {
 export async function listSends(env: TikTokEnv): Promise<Send[]> {
   const rows = (await (await db(env)).prepare('SELECT * FROM tiktok_sends ORDER BY created DESC LIMIT 20').all<SendRow>()).results;
   return rows.map(shape);
+}
+
+// ---------- Instagram Reels ----------
+
+/**
+ * Copies an Instagram Reel's video (the exact file that was posted) into the Drive draft videos folder, group "Reels",
+ * so it can go to TikTok like any draft. A Reel copied before is found by its name and not copied again.
+ */
+export async function reelToDraft(env: TikTokEnv, post: unknown): Promise<{ draft: string; name: string; copied: boolean }> {
+  const v = await postVideo(env, post);
+  const name = `Instagram Reel ${v.published.slice(0, 10)} ${v.code}.mp4`;
+  const known = (await listDraftVideos(env)).drafts.find(d => d.name === name);
+  if (known) return { draft: known.id, name, copied: false };
+  const src = await fetch(v.videoUrl);
+  const size = Number(src.headers.get('Content-Length') ?? 0);
+  if (!src.ok || !src.body || !size) throw new TikTokError(502, `Instagram did not give the video file (${src.status}).`);
+  const { uploadUrl } = await startDraftUpload(env, { name, size, type: 'video/mp4', group: 'Reels' });
+  const body = new FixedLengthStream(size);
+  src.body.pipeTo(body.writable).catch(() => {});
+  const res = await fetch(uploadUrl, { method: 'PUT', headers: { 'Content-Type': 'video/mp4' }, body: body.readable });
+  const file = (await res.json().catch(() => ({}))) as { id?: string };
+  if (!res.ok || !file.id) throw new TikTokError(502, `Drive did not take the copy (${res.status}).`);
+  return { draft: file.id, name, copied: true };
 }

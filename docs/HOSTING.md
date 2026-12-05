@@ -308,6 +308,9 @@ caption and tap Post. Direct posting needs TikTok's app review and is not built.
   (the last chunk takes the rest), so no request runs long; then it asks TikTok how processing went. Each send is a row
   in D1 `tiktok_sends` (the upload link encrypted, and dropped when done). TikTok's upload link lasts an hour, and it
   holds at most 5 unposted videos in the inbox a day. Claude: `send_to_tiktok` (draft id) and `tiktok_status`.
+- **Instagram Reels**: the TikTok tab lists the Reels already on Instagram, oldest first. Sending one first copies the
+  exact posted file (Meta's `media_url`) into Video drafts → Reels as `Instagram Reel <date> <code>.mp4` (once), then
+  sends that draft. Claude: `copy_ig_reel_to_drafts`.
 - `TIKTOK_MOCK` (local tests only) sends every TikTok call to a mock.
 
 ### Video drafts (draft videos + video/promo issues)

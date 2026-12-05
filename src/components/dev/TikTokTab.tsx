@@ -67,6 +67,39 @@ export function TikTokButton({ draft, className, onDone }: { key?: string; draft
   );
 }
 
+interface Reel { id: string; url: string; type: string; reel: boolean; caption: string; published: string; thumbnail: string | null }
+
+/** "Send to TikTok drafts" for an Instagram Reel: the Worker copies the posted file into Drive drafts (Reels), then sends it. */
+function ReelButton({ post, onDone }: { key?: string; post: string; onDone: () => void }) {
+  const [send, setSend] = useState<Send | null>(null);
+  const [step, setStep] = useState('');
+  const [error, setError] = useState('');
+  const busy = Boolean(step) || send?.state === 'uploading' || send?.state === 'processing';
+  async function go() {
+    if (!confirm('Send this Reel to the @spacekidlabs TikTok inbox? Nothing is posted: you finish it in the TikTok app.')) return;
+    setError(''); setSend(null); setStep('Copying from Instagram…');
+    try {
+      const { draft } = await postJson<{ draft: string }>('tiktok-from-ig', { post });
+      setStep('');
+      await sendToTikTok(draft, setSend);
+    } catch (e) { setError(errorText(e)); }
+    setStep('');
+    onDone();
+  }
+  return (
+    <span className="inline-flex flex-wrap items-center gap-2">
+      <button type="button" disabled={busy} onClick={go} className={cn(ghostButton, 'py-1.5 inline-flex items-center gap-1.5')}>
+        <Music2 className="w-3.5 h-3.5" aria-hidden /> {busy ? 'Sending…' : 'Send to TikTok drafts'}
+      </button>
+      {(step || send || error) && (
+        <span role="status" className={cn('font-mono text-[11px]', error ? 'text-red-400' : send ? stateColor(send.state) : 'text-zinc-400')}>
+          {error || step || sendLabel(send!)}
+        </span>
+      )}
+    </span>
+  );
+}
+
 function Connection({ status, notice, onChange }: { status: Status; notice: string; onChange: () => void }) {
   const [error, setError] = useState('');
   async function connect() {
@@ -113,6 +146,7 @@ export function TikTokTab({ notice }: { notice: string }) {
   const [ready, setReady] = useState<Record<string, number>>({});
   const [error, setError] = useState('');
   const [draftError, setDraftError] = useState('');
+  const [reels, setReels] = useState<Reel[] | null>(null);
 
   async function load() {
     setError('');
@@ -129,7 +163,14 @@ export function TikTokTab({ notice }: { notice: string }) {
       setReady(d.ready ?? {});
     } catch (e) { setDraftError(errorText(e)); }
   }
-  useEffect(() => { load(); loadDrafts(); }, []);
+  async function loadReels() {
+    try {
+      const o = await api<{ posts: Reel[] }>('instagram-overview');
+      // Oldest first, the order they went out on Instagram.
+      setReels(o.posts.filter(p => p.type === 'video').sort((a, b) => a.published.localeCompare(b.published)));
+    } catch { setReels([]); }
+  }
+  useEffect(() => { load(); loadDrafts(); loadReels(); }, []);
 
   async function check(s: Send) {
     try {
@@ -174,6 +215,23 @@ export function TikTokTab({ notice }: { notice: string }) {
           </ul>
         )}
       </section>
+
+      {status?.connected && reels && reels.length > 0 && (
+        <section>
+          <h2 className="font-mono text-xs uppercase tracking-widest text-zinc-400 mb-1">Instagram Reels</h2>
+          <p className="text-xs text-zinc-500 mb-3">The exact files posted on Instagram, oldest first. Sending copies one into Video drafts → Reels first.</p>
+          <ul className="divide-y divide-zinc-900 border border-zinc-900">
+            {reels.map(r => (
+              <li key={r.id} className="flex flex-wrap items-center gap-x-3 gap-y-2 px-4 py-2">
+                <a href={r.url} target="_blank" rel="noreferrer" className="text-sm text-zinc-200 hover:text-white line-clamp-1 max-w-[28rem]">{r.caption.split('\n')[0] || r.url}</a>
+                <span className="font-mono text-[11px] text-zinc-500">{new Date(r.published).toLocaleDateString(undefined, { day: 'numeric', month: 'short' })}</span>
+                <span className="flex-grow" />
+                <ReelButton post={r.id} onDone={load} />
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
 
       {status?.connected && (
         <section>

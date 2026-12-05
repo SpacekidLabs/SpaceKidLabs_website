@@ -40,7 +40,7 @@ import {
   status as igStatus, weeklyNumbers as igWeekly,
 } from './instagram';
 import { createDraft as igCreateDraft, dropDraft as igDropDraft, listDrafts as igDraftList, publishDraft as igPublish, unschedule as igUnschedule, updateDraft as igUpdateDraft } from './igdrafts';
-import { checkSend as tiktokCheck, listSends as tiktokSends, sendDraft as tiktokSendDraft, tiktokStatus, TikTokError } from './tiktok';
+import { checkSend as tiktokCheck, listSends as tiktokSends, reelToDraft, sendDraft as tiktokSendDraft, tiktokStatus, TikTokError } from './tiktok';
 import { MilestoneError, milestoneOverview, repoMilestones, saveMilestone, setIssueMilestone } from './milestones';
 import { commentIssue, IssueError, listAllIssues, listIssues, ownRepo, readIssue, saveIssue, type Rest } from './issues';
 import { githubStats, projects } from './stats';
@@ -1328,6 +1328,15 @@ export function buildServer(rawEnv: DevEnv): McpServer {
     inputSchema: { draft: z.string().describe('Drive file id of the draft video') },
     annotations: { readOnlyHint: false, destructiveHint: false, openWorldHint: true },
   }, ({ draft }) => run(() => tiktokSendDraft(env, draft)));
+
+  server.registerTool('copy_ig_reel_to_drafts', {
+    title: 'Copy an Instagram Reel into the draft videos',
+    description:
+      'Copies the exact video file of an @spacekidlabs Instagram Reel (post id or link from list_ig_posts) into the Drive draft videos folder, ' +
+      'group Reels, so send_to_tiktok can send it. A Reel copied before is not copied again. Returns the draft id.',
+    inputSchema: { post: z.string().describe('Instagram post id or link') },
+    annotations: WRITE,
+  }, ({ post }) => run(() => reelToDraft(env, post)));
 
   // ---------- Instagram ----------
 

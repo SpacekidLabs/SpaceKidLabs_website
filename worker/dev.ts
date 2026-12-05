@@ -40,7 +40,7 @@ import {
   checkStatus as instagramStatus, postStats, quoteComment as igQuote, replyToComment as igReply, type InstagramEnv,
 } from './instagram';
 import { createDraft, dropDraft, fileState, getDraft, listDrafts as igDrafts, publishDraft, unschedule, updateDraft } from './igdrafts';
-import { callback as tiktokCallback, checkSend, connectUrl as tiktokConnect, disconnect as tiktokDisconnect, listSends, sendNext, startSend, tiktokStatus, TikTokError, type TikTokEnv } from './tiktok';
+import { callback as tiktokCallback, checkSend, reelToDraft, connectUrl as tiktokConnect, disconnect as tiktokDisconnect, listSends, sendNext, startSend, tiktokStatus, TikTokError, type TikTokEnv } from './tiktok';
 import { deleteMessage, listMessages, markMessage, MessageError } from './messages';
 import { dropFromSet, listRecipes, listSets, PromoError, publishSet, saveRecipe } from './promosets';
 import { draftFile, draftThumbnail, getDraftVideo, listDraftVideos, startDraftUpload, streamDraft, trashDraft } from './videodrafts';
@@ -1074,9 +1074,10 @@ export async function handleDev(request: Request, rawEnv: DevEnv, pathname: stri
         if (action === 'tiktok-send') return json(200, { send: await startSend(env, input.draft) });
         if (action === 'tiktok-next') return json(200, { send: await sendNext(env, input.id) });
         if (action === 'tiktok-check') return json(200, { send: await checkSend(env, input.id) });
+        if (action === 'tiktok-from-ig') return json(200, await reelToDraft(env, input.post));
       }
     } catch (err) {
-      if (err instanceof TikTokError || err instanceof DriveError) return json(err.status, { error: err.message });
+      if (err instanceof TikTokError || err instanceof DriveError || err instanceof InstagramError) return json(err.status, { error: err.message });
       console.error('TikTok:', err instanceof Error ? err.message : String(err));
       return json(500, { error: 'TikTok failed. See the Worker logs.' });
     }
