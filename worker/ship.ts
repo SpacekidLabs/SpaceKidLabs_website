@@ -11,7 +11,7 @@ import type { MomentumEvent } from './momentum';
 
 type GraphQL = <T>(query: string, variables: object) => Promise<T>;
 
-export const DEFAULT_CHANNELS = ['Instagram', 'YouTube', 'Newsletter', 'Bandcamp'];
+export const DEFAULT_CHANNELS = ['Instagram', 'YouTube', 'TikTok', 'Newsletter', 'Bandcamp'];
 const PUBLIC = new Set(['sketch', 'samples', 'post', 'release']);
 export const SKIP = 'skip';
 const isYouTube = (channel: string) => channel.toLowerCase() === 'youtube';
@@ -54,7 +54,16 @@ export async function promoQueue(env: IdeasEnv, events: MomentumEvent[], videoRe
     since = Date.now() - 7 * 86_400_000;
     await setSetting(d, 'promo_since', String(since));
   }
-  const channels = JSON.parse((await getSetting(d, 'promo_channels')) ?? 'null') as string[] | null ?? DEFAULT_CHANNELS;
+  let channels = JSON.parse((await getSetting(d, 'promo_channels')) ?? 'null') as string[] | null ?? DEFAULT_CHANNELS;
+  // TikTok came after the channels were set (#133): added once, after YouTube; removing it by hand then sticks.
+  if (!(await getSetting(d, 'promo_tiktok_added'))) {
+    if (!channels.some(c => c.toLowerCase() === 'tiktok') && channels !== DEFAULT_CHANNELS) {
+      const at = channels.findIndex(isYouTube);
+      channels = [...channels.slice(0, at + 1 || channels.length), 'TikTok', ...channels.slice(at + 1 || channels.length)];
+      await setSetting(d, 'promo_channels', JSON.stringify(channels));
+    }
+    await setSetting(d, 'promo_tiktok_added', '1');
+  }
   const ticks = (await d.prepare('SELECT ref, channel, t FROM promo_ticks').all<{ ref: string; channel: string; t: number }>()).results;
   const byRef = new Map<string, Record<string, number>>();
   for (const x of ticks) byRef.set(x.ref, { ...(byRef.get(x.ref) ?? {}), [x.channel]: x.t });

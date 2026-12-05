@@ -202,8 +202,8 @@ a year) plus the D1 inbox; without a token only ideas count.
   for 21+ days (the two oldest, with a link to the rest).
 - **Promo** (Ship tab): checklists are made from the public events above, for ships since the first time the
   momentum endpoint ran (a week back from then, kept in the D1 `settings` table as `promo_since`). Only ticks are
-  stored (D1 `promo_ticks`, keyed by the ship's GitHub URL). Channels default to Instagram, YouTube, Newsletter and
-  Bandcamp; change them under the list. The Launchpad nudges about the newest ship whose promo isn't done.
+  stored (D1 `promo_ticks`, keyed by the ship's GitHub URL). Channels default to Instagram, YouTube, TikTok, Newsletter and
+  Bandcamp (TikTok was added once to a list already set, after YouTube; D1 `settings` `promo_tiktok_added`); change them under the list. The Launchpad nudges about the newest ship whose promo isn't done.
 - When something you do makes today count for the first time, a random hit from your **VRAC** snares, claps and perc
   plays. The speaker button turns it off (remembered in this browser).
 
@@ -285,6 +285,30 @@ There is no sign-in on /dev. The token is made by hand on the Meta app and kept 
   drafts (the API has no scheduling) and finishes Reels that Instagram was still processing. Nothing deletes posts.
 - The post list is kept 10 minutes in D1 (`settings`, `instagram_posts`). Only the newest 12 posts get their numbers in
   the list (Meta allows about 200 calls an hour); the others on opening.
+
+### TikTok
+
+`worker/tiktok.ts`, for **@spacekidlabs** (website#133). /dev → TikTok connects the account and sends draft videos
+to the **TikTok inbox**: nothing is posted. TikTok shows a sent video as a notification in the app, where you add the
+caption and tap Post. Direct posting needs TikTok's app review and is not built.
+
+- App **SpaceKidLabs Dev** (individual) on developers.tiktok.com, not submitted for review. It runs from its
+  **Sandbox "dev"**: Login Kit + Content Posting API, scopes `user.info.basic` and `video.upload`, web redirect URI
+  `https://spacekidlabs.com/api/dev/tiktok-callback`, Terms `https://spacekidlabs.com/terms`, Privacy
+  `https://spacekidlabs.com/privacy`, and @spacekidlabs as the sandbox's target user (only target users can sign in).
+- Secrets: the sandbox's **Client key** and **Client secret** (Sandbox → App details), set with
+  `npx wrangler secret put TIKTOK_CLIENT_KEY` and `npx wrangler secret put TIKTOK_CLIENT_SECRET`; never paste them
+  anywhere else. Then /dev → TikTok → **Connect TikTok**, signed in as @spacekidlabs, all permissions allowed.
+- **Tokens**: the access token lasts 24 hours and is refreshed 10 minutes early; the refresh token lasts a year (connect
+  again then). Both are kept together, encrypted with a key made from `TIKTOK_CLIENT_SECRET`, in D1 `settings`
+  `tiktok_tokens`; the account's name and picture in `tiktok_account`. Disconnect also revokes the token at TikTok.
+  Changing the secret ends the connection: connect again.
+- **Sending**: only videos in the Drive draft videos folder (so Google Drive must be connected). Push by file, no domain
+  verification: the Worker opens the upload at TikTok, then copies the file from Drive one 10 MB chunk per request
+  (the last chunk takes the rest), so no request runs long; then it asks TikTok how processing went. Each send is a row
+  in D1 `tiktok_sends` (the upload link encrypted, and dropped when done). TikTok's upload link lasts an hour, and it
+  holds at most 5 unposted videos in the inbox a day. Claude: `send_to_tiktok` (draft id) and `tiktok_status`.
+- `TIKTOK_MOCK` (local tests only) sends every TikTok call to a mock.
 
 ### Video drafts (draft videos + video/promo issues)
 

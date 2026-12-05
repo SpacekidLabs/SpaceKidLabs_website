@@ -83,16 +83,20 @@ async function key(secret: string, label: string): Promise<CryptoKey> {
 const b64 = (b: Uint8Array) => btoa(String.fromCharCode(...b));
 const unb64 = (s: string) => Uint8Array.from(atob(s), c => c.charCodeAt(0));
 
-/** Encrypts something for D1. `label` keeps each use's key apart. */
-export async function seal(env: GoogleEnv, s: Service, label: string, text: string): Promise<string> {
+/** Encrypts text with a key made from `secret` and `label` (also used by worker/tiktok.ts with its own secret). */
+export async function sealWith(secret: string, label: string, text: string): Promise<string> {
   const iv = crypto.getRandomValues(new Uint8Array(12));
-  const data = new Uint8Array(await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, await key(configured(env, s).secret, label), enc.encode(text)));
+  const data = new Uint8Array(await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, await key(secret, label), enc.encode(text)));
   return `${b64(iv)}.${b64(data)}`;
 }
-export async function open(env: GoogleEnv, s: Service, label: string, sealed: string): Promise<string> {
+export async function openWith(secret: string, label: string, sealed: string): Promise<string> {
   const [iv, data] = sealed.split('.');
-  return new TextDecoder().decode(await crypto.subtle.decrypt({ name: 'AES-GCM', iv: unb64(iv) }, await key(configured(env, s).secret, label), unb64(data)));
+  return new TextDecoder().decode(await crypto.subtle.decrypt({ name: 'AES-GCM', iv: unb64(iv) }, await key(secret, label), unb64(data)));
 }
+
+/** Encrypts something for D1. `label` keeps each use's key apart. */
+export const seal = (env: GoogleEnv, s: Service, label: string, text: string) => sealWith(configured(env, s).secret, label, text);
+export const open = (env: GoogleEnv, s: Service, label: string, sealed: string) => openWith(configured(env, s).secret, label, sealed);
 const refreshLabel = (s: Service) => `${s.id}-refresh-token`;
 
 // ---------- Connect ----------

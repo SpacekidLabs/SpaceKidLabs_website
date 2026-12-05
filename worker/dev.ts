@@ -40,6 +40,7 @@ import {
   checkStatus as instagramStatus, postStats, quoteComment as igQuote, replyToComment as igReply, type InstagramEnv,
 } from './instagram';
 import { createDraft, dropDraft, fileState, getDraft, listDrafts as igDrafts, publishDraft, unschedule, updateDraft } from './igdrafts';
+import { callback as tiktokCallback, checkSend, connectUrl as tiktokConnect, disconnect as tiktokDisconnect, listSends, sendNext, startSend, tiktokStatus, TikTokError, type TikTokEnv } from './tiktok';
 import { deleteMessage, listMessages, markMessage, MessageError } from './messages';
 import { dropFromSet, listRecipes, listSets, PromoError, publishSet, saveRecipe } from './promosets';
 import { draftFile, draftThumbnail, getDraftVideo, listDraftVideos, startDraftUpload, streamDraft, trashDraft } from './videodrafts';
@@ -50,7 +51,7 @@ import { decisionsByRepo, DecisionError, listDecisions, replaceDecision, retireD
 import { releaseNotes, releases, setChannels, ShipError, tickPromo } from './ship';
 import { addIdea, deleteIdea, getIdea, IdeaError, ideaFileResponse, issueLinks, linkIssue, listIdeas, mergeIdeas, readIdeaFile, updateIdea, type IdeasEnv } from './ideas';
 
-export interface DevEnv extends AnalyticsEnv, IdeasEnv, DriveEnv, InstagramEnv {
+export interface DevEnv extends AnalyticsEnv, IdeasEnv, DriveEnv, InstagramEnv, TikTokEnv {
   DEV_PASSWORD?: string;
   GITHUB_TOKEN?: string;
   GITHUB_PROJECTS_TOKEN?: string;
@@ -841,6 +842,7 @@ export async function handleDev(request: Request, rawEnv: DevEnv, pathname: stri
   if (action === 'google-callback' && method === 'GET') return driveCallback(env, new URL(request.url));
   if (action === 'youtube-callback' && method === 'GET') return youtubeCallback(env, new URL(request.url));
   if (action === 'gmail-callback' && method === 'GET') return gmailCallback(env, new URL(request.url));
+  if (action === 'tiktok-callback' && method === 'GET') return tiktokCallback(env, new URL(request.url));
   if (action === 'logout' && method === 'POST') return logout();
   const loggedIn = await isLoggedIn(request, env);
   if (action === 'session' && method === 'GET') {
@@ -1053,6 +1055,30 @@ export async function handleDev(request: Request, rawEnv: DevEnv, pathname: stri
       console.error('YouTube:', message);
       // attachVideo's input problems come from content.ts with plain messages.
       return action === 'youtube-attach' ? json(400, { error: message.slice(0, 300) }) : json(500, { error: 'YouTube failed. See the Worker logs.' });
+    }
+    return json(404, { error: 'Not found' });
+  }
+
+  // TikTok (worker/tiktok.ts): sign-in, and sending draft videos to the TikTok inbox.
+  if (action.startsWith('tiktok-')) {
+    const url = new URL(request.url);
+    try {
+      if (method === 'GET') {
+        if (action === 'tiktok-status') return json(200, await tiktokStatus(env));
+        if (action === 'tiktok-connect') return json(200, { url: await tiktokConnect(env, siteOrigin(env, url)) });
+        if (action === 'tiktok-sends') return json(200, { sends: await listSends(env) });
+      }
+      if (method === 'POST') {
+        const input = (await request.json().catch(() => ({}))) as Record<string, unknown>;
+        if (action === 'tiktok-disconnect') return json(200, await tiktokDisconnect(env));
+        if (action === 'tiktok-send') return json(200, { send: await startSend(env, input.draft) });
+        if (action === 'tiktok-next') return json(200, { send: await sendNext(env, input.id) });
+        if (action === 'tiktok-check') return json(200, { send: await checkSend(env, input.id) });
+      }
+    } catch (err) {
+      if (err instanceof TikTokError || err instanceof DriveError) return json(err.status, { error: err.message });
+      console.error('TikTok:', err instanceof Error ? err.message : String(err));
+      return json(500, { error: 'TikTok failed. See the Worker logs.' });
     }
     return json(404, { error: 'Not found' });
   }
