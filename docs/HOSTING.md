@@ -92,6 +92,7 @@ possible), with **Done** (closes it) and **Not today** (left out until midnight,
 | Lab | YouTube | the SpaceKidLabs channel (see YouTube below): numbers, every video (private and scheduled ones too), upload (always private), edit text and thumbnail, publish or schedule, link a video to what it shows, put it on a tool page, and save comments as ideas or issues (`worker/youtube.ts`) |
 | Lab | Instagram | the @spacekidlabs account (see Instagram below): the token's state, followers and 28-day numbers, every post with its numbers, link a post to what it shows, and save comments as ideas or issues (`worker/instagram.ts`) |
 | Lab | Messages | contact form messages, oldest unanswered first: **Reply** opens your mail app with the message quoted, then **Mark answered**; delete when done. The Launchpad nudges about unanswered ones (`worker/messages.ts`) |
+| Lab | Outreach | **Places**: every channel, site, directory or account the plugins were offered to, with its status (to do, sent, replied, posted, skipped), plugins, contact and dates; **They posted** saves the link. **Mail**: the spacekidlabs@gmail.com mailbox (see Outreach mail below): inbox, unread, sent, Gmail search, threads, reply and new email (`worker/outreach.ts`, `worker/gmail.ts`) |
 | All projects | Projects | every repository you own, grouped by kind (plugins & instruments, apps & tools, research, websites) with search and public/private filters. Each card shows the project's next GitHub milestone with a progress bar. Open one for its roadmap (every milestone with its issues, a milestone picker for issues without one, and a form for a new milestone; `worker/milestones.ts`), pushes per week, recent commits, issues, pull requests, releases and Actions runs (`worker/stats.ts`). Reads only, apart from the roadmap |
 | All projects | Issues | GitHub issues of one project or all of them: list, create, edit title/text/labels, comment, close (done or not planned), reopen (`worker/issues.ts`). Changes issues, not files |
 | Website | Overview | Cloudflare traffic (`worker/analytics.ts`), plays and downloads (`worker/events.ts`), live version vs main, counts of sketches, samples and posts, DATABEND downloads, and the website repo's GitHub activity. Reads only |
@@ -228,6 +229,26 @@ Setup, in the Google Cloud project below: enable **YouTube Data API v3** and **Y
 redirect URIs `https://spacekidlabs.com/api/dev/youtube-callback` and `http://localhost:8787/api/dev/youtube-callback`
 to the OAuth client. Then /dev → YouTube → **Connect YouTube**, with the SpaceKidLabs account, all permissions ticked.
 No new secrets. `GOOGLE_MOCK` (local tests only) sends every Google call to a mock.
+
+### Outreach mail (spacekidlabs@gmail.com)
+
+`worker/gmail.ts`, on the sign-in shared with Drive and YouTube (`worker/google.ts`): same OAuth app, its **own** connection.
+Only spacekidlabs@gmail.com can be connected; Drive stays on spacekid700@ and is never touched.
+
+- Scopes: `gmail.readonly` and `gmail.send`. Nothing deletes, archives, labels or marks mail read.
+- **Sending only from /dev** (Outreach → Mail, after a confirm). Plain text. A reply goes into its thread with
+  In-Reply-To/References. Claude's connector can read (`search_mail`, `read_mail_thread`) but has no send tool.
+- **Places** (`worker/outreach.ts`, D1 `outreach_places`): a place that was sent to turns **replied** by itself when mail
+  from its address arrives after the send date (one Gmail search, at most every 10 minutes, or **Check replies**).
+  Sending from /dev to a place's address marks it sent and remembers the thread. Contact addresses live only in D1,
+  never in this repository. Connector: `list_outreach`, `save_outreach_place`.
+- **Disconnect only forgets the token**: revoking it at Google would also end YouTube, which uses the same account.
+  To cut it at Google: myaccount.google.com → Security → Third-party connections → SpaceKidLabs Dev.
+
+Setup, in the Google Cloud project below: enable the **Gmail API**, and add the redirect URIs
+`https://spacekidlabs.com/api/dev/gmail-callback` and `http://localhost:8787/api/dev/gmail-callback` to the OAuth client.
+Then /dev → Outreach → Mail → **Connect Gmail**, as spacekidlabs@gmail.com, all permissions ticked (Google says the app
+isn't verified: Advanced → Go to SpaceKidLabs Dev). No new secrets.
 
 ### Instagram
 

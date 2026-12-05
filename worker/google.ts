@@ -21,7 +21,7 @@ export class GoogleError extends Error {
 
 export interface Service {
   /** Prefix of its rows in `settings`, and part of its encryption key. Never change it: the stored token is lost. */
-  id: 'drive' | 'youtube';
+  id: 'drive' | 'youtube' | 'gmail';
   name: string;
   scopes: string[];
   /** Path Google sends the browser back to; must be listed on the OAuth client. */
@@ -164,10 +164,14 @@ export async function connection(env: GoogleEnv, s: Service) {
   return { configured: true, connected: Boolean(account && (await getSetting(d, `${s.id}_refresh`))), account };
 }
 
-export async function disconnect(env: GoogleEnv, s: Service) {
+/**
+ * Forgets the connection. `revoke` also ends the token at Google, but Google then ends everything that account gave this
+ * app: pass false when another service may be connected with the same account (Gmail and YouTube both use SpaceKidLabs).
+ */
+export async function disconnect(env: GoogleEnv, s: Service, revokeAtGoogle = true) {
   const d = await db(env);
   const sealed = await getSetting(d, `${s.id}_refresh`);
-  if (sealed && isConfigured(env)) {
+  if (sealed && isConfigured(env) && revokeAtGoogle) {
     // Also revoke at Google, so the old token is useless even if it leaked.
     const token = await open(env, s, refreshLabel(s), sealed).catch(() => null);
     if (token) await revoke(env, token);

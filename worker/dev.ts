@@ -44,6 +44,8 @@ import { deleteMessage, listMessages, markMessage, MessageError } from './messag
 import { dropFromSet, listRecipes, listSets, PromoError, publishSet, saveRecipe } from './promosets';
 import { draftFile, draftThumbnail, getDraftVideo, listDraftVideos, startDraftUpload, streamDraft, trashDraft } from './videodrafts';
 import { commentVideoIssue, createVideoIssue, getVideoIssue, listVideoIssues, openIssuesByDraft, postedDrafts, readyDrafts, setDraftPosted, setDraftReady, updateVideoIssue, VideoIssueError } from './videoissues';
+import { callback as gmailCallback, connectUrl as gmailConnect, disconnect as gmailDisconnect, getThread, gmailStatus, listThreads, sendMail } from './gmail';
+import { deletePlace, listPlaces, markSent, OutreachError, placesByAddress, savePlace } from './outreach';
 import { decisionsByRepo, DecisionError, listDecisions, replaceDecision, retireDecision, saveDecision } from './decisions';
 import { releaseNotes, releases, setChannels, ShipError, tickPromo } from './ship';
 import { addIdea, deleteIdea, getIdea, IdeaError, ideaFileResponse, issueLinks, linkIssue, listIdeas, mergeIdeas, readIdeaFile, updateIdea, type IdeasEnv } from './ideas';
@@ -838,6 +840,7 @@ export async function handleDev(request: Request, rawEnv: DevEnv, pathname: stri
   if (action === 'login' && method === 'POST') return login(request, env);
   if (action === 'google-callback' && method === 'GET') return driveCallback(env, new URL(request.url));
   if (action === 'youtube-callback' && method === 'GET') return youtubeCallback(env, new URL(request.url));
+  if (action === 'gmail-callback' && method === 'GET') return gmailCallback(env, new URL(request.url));
   if (action === 'logout' && method === 'POST') return logout();
   const loggedIn = await isLoggedIn(request, env);
   if (action === 'session' && method === 'GET') {
@@ -1049,6 +1052,42 @@ export async function handleDev(request: Request, rawEnv: DevEnv, pathname: stri
       console.error('YouTube:', message);
       // attachVideo's input problems come from content.ts with plain messages.
       return action === 'youtube-attach' ? json(400, { error: message.slice(0, 300) }) : json(500, { error: 'YouTube failed. See the Worker logs.' });
+    }
+    return json(404, { error: 'Not found' });
+  }
+
+  // Outreach: the spacekidlabs@gmail.com mailbox (worker/gmail.ts) and the places the plugins were sent to (worker/outreach.ts).
+  if (action.startsWith('gmail-') || action.startsWith('outreach')) {
+    const url = new URL(request.url);
+    try {
+      if (method === 'GET') {
+        if (action === 'gmail-status') return json(200, await gmailStatus(env));
+        if (action === 'gmail-connect') return json(200, { url: await gmailConnect(env, siteOrigin(env, url)) });
+        if (action === 'gmail-threads') {
+          const [list, places] = await Promise.all([listThreads(env, { q: url.searchParams.get('q') ?? undefined, page: url.searchParams.get('page') ?? undefined }), placesByAddress(env)]);
+          return json(200, { ...list, places });
+        }
+        if (action === 'gmail-thread') {
+          const [thread, places] = await Promise.all([getThread(env, url.searchParams.get('id')), placesByAddress(env)]);
+          return json(200, { ...thread, places });
+        }
+        if (action === 'outreach') return json(200, await listPlaces(env, { status: url.searchParams.get('status'), fresh: url.searchParams.get('fresh') === '1' }));
+      }
+      if (method === 'POST') {
+        const input = (await request.json().catch(() => ({}))) as Record<string, unknown>;
+        if (action === 'gmail-disconnect') return json(200, await gmailDisconnect(env));
+        if (action === 'gmail-send') {
+          const sent = await sendMail(env, input);
+          await markSent(env, sent.to, sent.threadId).catch(err => console.error('Outreach mark sent:', err instanceof Error ? err.message : String(err)));
+          return json(200, sent);
+        }
+        if (action === 'outreach-save') return json(200, { place: await savePlace(env, input) });
+        if (action === 'outreach-delete') return json(200, await deletePlace(env, input.id));
+      }
+    } catch (err) {
+      if (err instanceof OutreachError || err instanceof DriveError || err instanceof IdeaError) return json(err.status, { error: err.message });
+      console.error('Outreach:', err instanceof Error ? err.message : String(err));
+      return json(500, { error: 'Outreach failed. See the Worker logs.' });
     }
     return json(404, { error: 'Not found' });
   }
