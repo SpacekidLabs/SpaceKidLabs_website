@@ -59,7 +59,7 @@ export const TOOLS: Tool[] = [
     title: 'Granular Drums',
     subtitle: 'Granular drum sampler',
     accent: 'vermilion',
-    tags: ['VST3', 'CLAP', 'macOS', 'Sampler'],
+    tags: ['VST3', 'CLAP', 'AU', 'macOS', 'Sampler'],
     hook: 'Drop in any recording and play it as a drum kit.',
     description: "Granular Drums turns a recording into a 16-pad kit: kicks, snares, hats, toms and percussion, each cut from the part of the sound where that texture is loudest. Every pad has its own grains, envelope, filter and level, and a 16-step sequencer plays them. It comes with 40 sounds from the SpaceKidLabs sample packs, so a new instance plays straight away.",
     features: ['Grain size, spray, density and reverse per pad', 'A tuned low body under kicks and toms', 'Steps with velocity, chance, ratchets and locks', 'Randomise each role, with a way back', 'Drag the pattern out as MIDI and the kit as WAVs', 'Kits saved as single files'],
@@ -68,7 +68,7 @@ export const TOOLS: Tool[] = [
       url: 'https://github.com/SpacekidLabs/granular-drums/releases/download/v0.2.0/Granular-Drums-0.2.0-universal.pkg',
       label: 'Download for macOS · 155 MB',
       windows: 'coming-soon',
-      requirements: ['macOS 11 Big Sur or later, Apple Silicon or Intel', 'A DAW that hosts VST3 or CLAP instruments', "No Audio Unit, so it won't load in Logic Pro or GarageBand"],
+      requirements: ['macOS 11 Big Sur or later, Apple Silicon or Intel', 'A DAW that hosts VST3, CLAP or AU instruments: AU since 0.3.2, for Logic Pro and GarageBand'],
       install: [
         'Open the downloaded .pkg.',
         "It isn't signed with an Apple developer certificate, so macOS blocks it the first time. Open System Settings → Privacy & Security, scroll down and click Open Anyway. On macOS 14 or earlier you can right-click the file and choose Open.",
